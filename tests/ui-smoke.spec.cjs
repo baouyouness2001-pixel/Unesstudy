@@ -6,11 +6,11 @@ test.describe("Uness UI smoke checks", () => {
     await page.setViewportSize({ width: 1365, height: 900 });
     await page.goto(`${BASE_URL}/`);
     await expect(page.locator("#gate")).toBeVisible();
+    await expect(page.locator("#uness-ai-open")).toBeHidden();
     await page.locator("#name-input").fill("UI Tester");
     await page.locator("#start-btn").click();
     await expect(page.locator("#home")).toBeVisible({ timeout: 10000 });
     await expect(page.locator("#welcome")).toBeHidden();
-    await expect(page.locator("#uness-ai-open")).toBeHidden();
     await expect(page.locator("#wa-fab")).toBeVisible();
     await expect(page.locator("#uness-ai-open")).toBeVisible();
     await expect(page.locator("#uness-ai-open")).toContainText("Uness AI");
