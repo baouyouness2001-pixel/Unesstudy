@@ -194,6 +194,45 @@ function ybSetHeaderTitle(fr, ar){
     ${ar ? `<div class="h-sec-ar">${ar}</div>` : ""}`;
 }
 
+/* ---------- شريط دعوة مجموعة واتساب (فوق الهيدر في كل الصفحات) ----------
+   يُبنى مرة واحدة هنا ولا يحتاج أي تعديل في صفحات HTML.
+   النصوص والرابط ومفتاح الإظهار كلها من CONFIG في js/config.js
+   (GROUP_ENABLED=false تخفي الشريط كله بسطر واحد).
+   الشريط يُدرَج في التدفق الطبيعي قبل #site-header: يمرّ مع التمرير
+   والهيدر الثابت يبقى في مكانه، فلا يغطي الهيدر ولا شريط التقدم.
+   عند الضغط على × يُحفظ تاريخ الإغلاق في localStorage لمدة 7 أيام
+   (المفتاح yb-group-bar-hide-until) وبعدها يظهر الشريط من جديد. */
+function buildGroupBar(){
+  if(!CONFIG.GROUP_ENABLED) return;
+  const header = $("#site-header");
+  if(!header) return;
+  /* أُغلق الزائر الشريط سابقاً؟ لا نعرضه قبل انتهاء المدة المحفوظة */
+  const hiddenUntil = lsGet("yb-group-bar-hide-until", 0);
+  if(typeof hiddenUntil === "number" && hiddenUntil > Date.now()) return;
+
+  const bar = document.createElement("div");
+  bar.id = "group-bar";
+  bar.setAttribute("role", "region");
+  bar.setAttribute("aria-label", CONFIG.GROUP_TEXT);
+  bar.innerHTML = `
+    <div class="group-bar-inner">
+      <span class="group-bar-icon" aria-hidden="true">${ICON_WA}</span>
+      <span class="group-bar-text">${CONFIG.GROUP_TEXT}</span>
+      <span class="group-bar-text-short">${CONFIG.GROUP_TEXT_SHORT || CONFIG.GROUP_TEXT}</span>
+      <a class="group-bar-btn" href="${CONFIG.GROUP_URL}" target="_blank" rel="noopener noreferrer">${CONFIG.GROUP_BTN}</a>
+      <button class="group-bar-close" type="button" aria-label="إغلاق شريط الدعوة" title="إغلاق">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>`;
+  header.parentNode.insertBefore(bar, header);
+
+  bar.querySelector(".group-bar-close").addEventListener("click", () => {
+    /* تذكّر الإغلاق 7 أيام ثم يعود الشريط من جديد */
+    lsSet("yb-group-bar-hide-until", Date.now() + 7 * 24 * 60 * 60 * 1000);
+    bar.remove();
+  });
+}
+
 /* ---------- الفوتر ----------
    اسم المالك يظهر مرة واحدة فقط هنا، في الجملة الثابتة CONFIG.footerCredit */
 function buildFooter(){
@@ -409,6 +448,7 @@ document.addEventListener("keydown", (e) => {
 document.addEventListener("DOMContentLoaded", () => {
   initTheme();
   buildHeader();
+  buildGroupBar();
   buildFooter();
   buildMenu();
   buildFab();
