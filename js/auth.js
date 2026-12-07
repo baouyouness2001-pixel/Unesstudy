@@ -66,6 +66,14 @@
     return credential && credential.user ? credential.user : null;
   }
 
+  async function signInWithGoogle() {
+    if (!API_KEY_READY) throw new Error("Firebase configuration is not complete");
+    const auth = await initFirebase();
+    const provider = new firebase.auth.GoogleAuthProvider();
+    const credential = await auth.signInWithPopup(provider);
+    return credential && credential.user ? credential.user : null;
+  }
+
   async function getIdToken(forceRefresh) {
     if (!API_KEY_READY) throw new Error("Firebase configuration is not complete");
     const auth = await initFirebase();
