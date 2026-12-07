@@ -105,6 +105,17 @@ const CONFIG = {
   AD_MSG_FIELDS: "المادة: ...\nعدد الصفحات: ...\nالموعد المطلوب: ...",
   AD_MSG_DISCOUNT: "أريد الاستفادة من خصم 20% لأول 10 طلبة",
   AD_MINI_TEXT: "عندك ملف؟ نحوّله لك إلى ملخص احترافي — استفسر على واتساب",
+
+  /* ----- المصادقة الاختيارية (Firebase) ----- */
+  AUTH: {
+    API_BASE_URL: "https://uness-ai-backend.baouyouness2001.workers.dev",
+    FIREBASE_CONFIG: {
+      apiKey: "AIzaSyDkKIWvS85J-cy5onsVzbU5o2IF0tRd7MY",
+      authDomain: "unesstudy.firebaseapp.com",
+      projectId: "unesstudy",
+      appId: "1:16859043263:web:db901e88c45942c826bd0a",
+    },
+  },
 };
 
 /* اسم الزائر المحفوظ (إن وُجد) — يُقرأ من main.js عبر localStorage */
