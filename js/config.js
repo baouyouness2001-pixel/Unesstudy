@@ -110,10 +110,10 @@ const CONFIG = {
   AUTH: {
     API_BASE_URL: "https://uness-ai-backend.baouyouness2001.workers.dev",
     FIREBASE_CONFIG: {
-      apiKey: "REPLACE_WITH_FIREBASE_WEB_API_KEY",
+      apiKey: "AIzaSyDkKIWvS85J-cy5onsVzbU5o2IF0tRd7MY",
       authDomain: "unesstudy.firebaseapp.com",
       projectId: "unesstudy",
-      appId: "REPLACE_WITH_FIREBASE_WEB_APP_ID",
+      appId: "1:16859043263:web:db901e88c45942c826bd0a",
     },
   },
 };
