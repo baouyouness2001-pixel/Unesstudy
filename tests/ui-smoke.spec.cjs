@@ -13,9 +13,16 @@ test.describe("Uness UI smoke checks", () => {
     await expect(page.locator("#welcome")).toBeHidden();
     await expect(page.locator("#wa-fab")).toBeVisible();
     await expect(page.locator("#uness-ai-open")).toBeVisible();
-    await expect(page.locator("#uness-ai-open")).toContainText("Uness AI");
+    await expect(page.locator("#uness-ai-open")).toHaveAttribute("aria-label", "افتح Uness AI");
+    await expect(page.locator("#uness-ai-open")).toHaveCSS("border-radius", "50%");
     await page.locator("#uness-ai-open").click();
     await expect(page.locator("#uness-ai-panel")).toBeVisible();
+    await page.route("**/chat", route => route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({answer:"Test reply"})}));
+    await page.evaluate(() => Object.defineProperty(window, "UnesstudyAuth", {configurable:true,value:{getIdToken:async()=>"test-token",getApiBaseUrl:()=>"https://uness-ai-backend.baouyouness2001.workers.dev"}}));
+    await page.locator("#uness-ai-input").fill("Hello Uness AI");
+    await page.locator("#uness-ai-input").press("Enter");
+    await expect(page.locator(".uness-ai-message.user")).toContainText("Hello Uness AI");
+    await expect(page.locator(".uness-ai-message.assistant").last()).toContainText("Test reply");
     await page.locator("#uness-ai-close").click();
     await expect(page.locator("#uness-ai-panel")).toBeHidden();
     await expect(page.locator(".soon")).toContainText("البحث داخل الموقع");
