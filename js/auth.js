@@ -66,11 +66,35 @@
     return credential && credential.user ? credential.user : null;
   }
 
+  async function getRestoredUser(auth) {
+    if (auth.currentUser) return auth.currentUser;
+    return new Promise((resolve, reject) => {
+      let unsubscribe = null;
+      let settled = false;
+      const finish = (user) => {
+        if (settled) return;
+        settled = true;
+        if (unsubscribe) unsubscribe();
+        resolve(user || null);
+      };
+      unsubscribe = auth.onAuthStateChanged(finish, (error) => {
+        if (settled) return;
+        settled = true;
+        if (unsubscribe) unsubscribe();
+        reject(error);
+      });
+    });
+  }
+
   async function getIdToken(forceRefresh) {
     if (!API_KEY_READY) throw new Error("Firebase configuration is not complete");
     const auth = await initFirebase();
-    const user = auth.currentUser;
-    if (!user) throw new Error("Google sign-in is required");
+    const user = await getRestoredUser(auth);
+    if (!user) {
+      const error = new Error("Google sign-in is required");
+      error.code = "auth/no-current-user";
+      throw error;
+    }
     return user.getIdToken(!!forceRefresh);
   }
 
