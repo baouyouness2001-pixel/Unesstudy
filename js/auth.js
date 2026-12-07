@@ -58,6 +58,14 @@
     }
   }
 
+  async function signInWithGoogle() {
+    if (!API_KEY_READY) throw new Error("Firebase configuration is not complete");
+    const auth = await initFirebase();
+    const provider = new firebase.auth.GoogleAuthProvider();
+    const credential = await auth.signInWithPopup(provider);
+    return credential && credential.user ? credential.user : null;
+  }
+
   async function getIdToken(forceRefresh) {
     if (!API_KEY_READY) throw new Error("Firebase configuration is not complete");
     const auth = await initFirebase();
@@ -74,6 +82,7 @@
 
   window.UnesstudyAuth = Object.freeze({
     getIdToken,
+    signInWithGoogle,
     signOut,
     getApiBaseUrl: () => API_BASE_URL || "",
   });
@@ -126,10 +135,7 @@
       button.disabled = true;
       status.textContent = "جارٍ الاتصال بـ Google...";
       try {
-        const auth = await initFirebase();
-        const provider = new firebase.auth.GoogleAuthProvider();
-        const credential = await auth.signInWithPopup(provider);
-        const user = credential && credential.user;
+        const user = await signInWithGoogle();
         const displayName = user && user.displayName
           ? user.displayName
           : (user && user.email ? user.email.split("@")[0] : "Google");
