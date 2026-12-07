@@ -470,6 +470,7 @@ document.addEventListener("keydown", (e) => {
 
 /* ---------- التشغيل الأولي ---------- */
 document.addEventListener("DOMContentLoaded", () => {
+  buildGroupInviteBar();
   initTheme();
   buildHeader();
   buildFooter();
