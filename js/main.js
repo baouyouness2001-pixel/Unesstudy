@@ -388,6 +388,69 @@ function resetMyData(){
   setTimeout(() => { location.href = "index.html"; }, 600);
 }
 
+
+/* ---------- شريط دعوة مجموعة واتساب ---------- */
+const GROUP_INVITE_DISMISS_KEY = "uness-group-invite-dismissed-until";
+
+function groupInviteWasDismissed(){
+  try{
+    const dismissedUntil = Number(localStorage.getItem(GROUP_INVITE_DISMISS_KEY) || 0);
+    if(dismissedUntil > Date.now()) return true;
+    if(dismissedUntil) localStorage.removeItem(GROUP_INVITE_DISMISS_KEY);
+  }catch(e){}
+  return false;
+}
+
+function buildGroupInviteBar(){
+  if(!CONFIG.GROUP_ENABLED || groupInviteWasDismissed()) return;
+  const header = $("#site-header");
+  if(!header || $("#group-invite-bar")) return;
+
+  const style = document.createElement("style");
+  style.id = "group-invite-bar-styles";
+  style.textContent = [
+    "#group-invite-bar{width:100%;background:#25D366;color:#fff;direction:rtl;line-height:1.35;font-family:inherit;padding:6px 12px;}",
+    "#group-invite-bar *{box-sizing:border-box;}",
+    "#group-invite-bar .group-invite-inner{width:min(1120px,100%);min-width:0;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:10px;}",
+    "#group-invite-bar .group-invite-icon{display:flex;align-items:center;justify-content:center;flex:0 0 22px;width:22px;height:22px;}",
+    "#group-invite-bar .group-invite-icon svg{display:block;width:22px;height:22px;}",
+    "#group-invite-bar .group-invite-text{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;font-size:.88rem;font-weight:800;}",
+    "#group-invite-bar .group-invite-join{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:4px 13px;border:1px solid rgba(255,255,255,.65);border-radius:99px;color:#fff;font-size:.78rem;font-weight:800;text-decoration:none;white-space:nowrap;}",
+    "#group-invite-bar .group-invite-join:hover{background:rgba(0,0,0,.10);}",
+    "#group-invite-bar .group-invite-close{flex:0 0 28px;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:50%;background:transparent;color:#fff;font:inherit;font-size:22px;line-height:1;cursor:pointer;}",
+    "#group-invite-bar .group-invite-close:hover{background:rgba(0,0,0,.12);}",
+    "#group-invite-bar a:focus-visible,#group-invite-bar button:focus-visible{outline:2px solid #fff;outline-offset:2px;}",
+    "@media(max-width:480px){#group-invite-bar{padding:5px 8px;}#group-invite-bar .group-invite-inner{gap:6px;}#group-invite-bar .group-invite-icon,#group-invite-bar .group-invite-icon svg{width:19px;height:19px;}#group-invite-bar .group-invite-icon{flex-basis:19px;}#group-invite-bar .group-invite-text{font-size:.76rem;text-align:start;}#group-invite-bar .group-invite-join{min-height:28px;padding:4px 9px;font-size:.7rem;}#group-invite-bar .group-invite-close{flex-basis:24px;width:24px;height:24px;font-size:20px;}}",
+    "@media print{#group-invite-bar{display:none!important;}}"
+  ].join("\n");
+  document.head.appendChild(style);
+
+  const bar = document.createElement("div");
+  bar.id = "group-invite-bar";
+  bar.setAttribute("role", "region");
+  bar.setAttribute("aria-label", CONFIG.GROUP_TEXT);
+  bar.dir = "rtl";
+  bar.innerHTML =
+    '<div class="group-invite-inner">' +
+      '<span class="group-invite-icon">' + ICON_WA.replace("<svg ", '<svg aria-hidden="true" focusable="false" ') + '</span>' +
+      '<span class="group-invite-text"></span>' +
+      '<a class="group-invite-join" target="_blank" rel="noopener noreferrer"></a>' +
+      '<button class="group-invite-close" id="group-invite-close" type="button" aria-label="إغلاق" title="إغلاق">×</button>' +
+    '</div>';
+  bar.querySelector(".group-invite-text").textContent = CONFIG.GROUP_TEXT;
+  const joinLink = bar.querySelector(".group-invite-join");
+  joinLink.href = CONFIG.GROUP_URL;
+  joinLink.textContent = CONFIG.GROUP_BTN;
+  header.parentNode.insertBefore(bar, header);
+
+  bar.querySelector("#group-invite-close").addEventListener("click", () => {
+    try{
+      localStorage.setItem(GROUP_INVITE_DISMISS_KEY, String(Date.now() + 7 * 24 * 60 * 60 * 1000));
+    }catch(e){}
+    bar.remove();
+  });
+}
+
 /* ---------- اختصارات لوحة المفاتيح ----------
    M : القائمة   |   D : الوضع الداكن
    الأسهم ← → : التنقل بين الشرائح (تُدار في slides.js داخل صفحات الفقرات)
@@ -407,6 +470,7 @@ document.addEventListener("keydown", (e) => {
 
 /* ---------- التشغيل الأولي ---------- */
 document.addEventListener("DOMContentLoaded", () => {
+  buildGroupInviteBar();
   initTheme();
   buildHeader();
   buildFooter();
