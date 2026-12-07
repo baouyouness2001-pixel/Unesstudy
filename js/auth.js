@@ -1,7 +1,6 @@
 /* ==========================================================================
-   auth.js — Optional Firebase Google Sign-In for Unesstudy.
-   This module never blocks the existing name-entry flow or offline browsing.
-   Firebase credentials are public web-app configuration, NOT API secrets.
+   auth.js — Firebase Google Sign-In for Unesstudy.
+   The existing name-entry flow remains available and unchanged.
    ========================================================================== */
 (function () {
   "use strict";
@@ -79,6 +78,21 @@
     getApiBaseUrl: () => API_BASE_URL || "",
   });
 
+  function explainAuthError(error) {
+    const code = error && error.code ? error.code : "unknown";
+    const messages = {
+      "auth/unauthorized-domain": "رابط الموقع غير مضاف إلى Authorized domains في Firebase.",
+      "auth/operation-not-allowed": "تسجيل Google غير مفعّل في Firebase Authentication.",
+      "auth/popup-blocked": "المتصفح منع النافذة المنبثقة؛ اسمح بالنوافذ المنبثقة لهذا الموقع.",
+      "auth/popup-closed-by-user": "تم إغلاق نافذة Google قبل إكمال تسجيل الدخول.",
+      "auth/network-request-failed": "تعذّر الاتصال بالإنترنت أو بخدمة Firebase.",
+      "auth/invalid-api-key": "مفتاح Firebase API غير صالح أو عليه قيود تمنع هذا الموقع.",
+      "auth/api-key-not-valid.-please-pass-a-valid-api-key.": "مفتاح Firebase API غير صالح.",
+    };
+    const explanation = messages[code] || (error && error.message) || "خطأ غير معروف أثناء تسجيل الدخول.";
+    return { code, explanation };
+  }
+
   function addSignInControl() {
     if (!API_KEY_READY) return;
     const card = document.querySelector("#gate .gate-card");
@@ -88,7 +102,14 @@
     button.type = "button";
     button.id = "uness-google-signin";
     button.className = "btn btn-ghost btn-big";
-    button.textContent = "تسجيل اختياري بواسطة Google";
+    button.setAttribute("aria-label", "المتابعة باستخدام Google");
+    button.innerHTML =
+      '<svg aria-hidden="true" viewBox="0 0 48 48" width="22" height="22" style="flex:none">' +
+      '<path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>' +
+      '<path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.91c-.58 2.96-2.25 5.48-4.73 7.18l7.64 5.93c4.46-4.12 7.16-10.2 7.16-17.58z"/>' +
+      '<path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.88.93 7.55 2.56 10.78l7.97-6.19z"/>' +
+      '<path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.87l-7.64-5.93c-2.12 1.42-4.84 2.27-8.27 2.27-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>' +
+      '</svg><span>المتابعة باستخدام Google</span>';
 
     const status = document.createElement("p");
     status.id = "uness-auth-status";
@@ -108,9 +129,11 @@
         const auth = await initFirebase();
         const provider = new firebase.auth.GoogleAuthProvider();
         await auth.signInWithPopup(provider);
-        status.textContent = "تم تسجيل الدخول اختيارياً. يمكنك متابعة الدخول باسمك.";
+        status.textContent = "تم تسجيل الدخول بنجاح باستخدام Google.";
       } catch (error) {
-        status.textContent = "تعذر تسجيل الدخول الآن. يمكنك متابعة استعمال الموقع بشكل عادي.";
+        const detail = explainAuthError(error);
+        status.textContent = detail.explanation + " (رمز الخطأ: " + detail.code + ")";
+        console.error("[Unesstudy Google Sign-In]", error);
       } finally {
         button.disabled = false;
       }
