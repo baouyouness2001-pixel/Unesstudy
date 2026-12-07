@@ -628,3 +628,10 @@ body::-webkit-scrollbar-track{ background:transparent; }
   body{ background:#fff; color:#000; }
   .card,.box{ box-shadow:none; border:1px solid #ccc; }
 }
+
+/* Keep course navigation hidden until the visitor enters the site. */
+body.entry-pending #menu-btn,
+body.entry-pending #bottom-nav,
+body.entry-pending #menu-root{
+  display:none !important;
+}
