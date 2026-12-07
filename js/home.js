@@ -247,6 +247,7 @@
   /* ---------- عرض الرئيسية (صفحة الدروس) ---------- */
   function showHome(){
     const name = getMyName();
+    document.body.classList.remove("entry-pending");
     $("#gate").hidden = true;
     $("#welcome").hidden = true;
     $("#home").hidden = false;
