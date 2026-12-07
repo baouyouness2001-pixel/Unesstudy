@@ -477,5 +477,5 @@ body.no-scroll{ overflow:hidden; }
 .uness-ai-status{min-height:18px;padding:0 13px 5px;background:var(--card);font-size:.69rem;color:var(--muted);}
 body.entry-pending .uness-ai-fab,body.entry-pending .uness-ai-panel{display:none!important;}
 @media(max-width:768px){.fab-stack{bottom:calc(76px + env(safe-area-inset-bottom,0px));inset-inline-end:14px;gap:10px;}.fab-stack .fab{bottom:auto;}.uness-ai-panel{inset-inline-end:12px;bottom:calc(210px + env(safe-area-inset-bottom,0px));width:calc(100vw - 24px);height:min(540px,calc(100dvh - 250px));min-height:300px;}}
-@media(max-width:380px){.uness-ai-fab{min-width:132px;height:54px;padding-inline:12px 7px;}.uness-ai-avatar{width:39px;height:39px;}}
+@media(max-width:380px){.uness-ai-fab{width:54px;min-width:54px;height:54px;padding:0;}.uness-ai-avatar{width:44px;height:44px;}}
 @media(prefers-reduced-motion:reduce){.uness-ai-fab,.uness-ai-panel{animation:none!important;transition:none!important;}}
