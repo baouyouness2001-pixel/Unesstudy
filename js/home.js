@@ -267,6 +267,20 @@
     };
   }
 
+  /* ---------- دخول Google: تجاوز شاشة إدخال الاسم ---------- */
+  window.UnesstudyGoogleEntry = function (googleName) {
+    const name = String(googleName || "Google").trim() || "Google";
+    saveMyName(name);
+    const gate = $("#gate");
+    if (!gate || !$("#home")) return;
+    gate.classList.add("gate-out");
+    setTimeout(() => {
+      gate.hidden = true;
+      gate.classList.remove("gate-out");
+      playWelcome(name, false).then(showHome);
+    }, 380);
+  };
+
   /* ---------- الإقلاع ---------- */
   document.addEventListener("DOMContentLoaded", () => {
     fillStatic();
