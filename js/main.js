@@ -357,6 +357,7 @@ function buildMenu(){
 }
 
 function openMenu(){
+  if(document.body.classList.contains("entry-pending")) return;
   const p = $("#menu-panel"), b = $("#menu-backdrop");
   if(!p) return;
   p.classList.add("show");
