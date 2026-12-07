@@ -128,8 +128,17 @@
       try {
         const auth = await initFirebase();
         const provider = new firebase.auth.GoogleAuthProvider();
-        await auth.signInWithPopup(provider);
-        status.textContent = "تم تسجيل الدخول بنجاح باستخدام Google.";
+        const credential = await auth.signInWithPopup(provider);
+        const user = credential && credential.user;
+        const displayName = user && user.displayName
+          ? user.displayName
+          : (user && user.email ? user.email.split("@")[0] : "Google");
+        status.textContent = "تم تسجيل الدخول بنجاح باستخدام Google. جارٍ فتح الموقع...";
+        if (typeof window.UnesstudyGoogleEntry === "function") {
+          window.UnesstudyGoogleEntry(displayName);
+        } else {
+          throw new Error("The site entry handler is not available");
+        }
       } catch (error) {
         const detail = explainAuthError(error);
         status.textContent = detail.explanation + " (رمز الخطأ: " + detail.code + ")";
