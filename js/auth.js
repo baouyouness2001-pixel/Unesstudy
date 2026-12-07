@@ -6,7 +6,7 @@
 (function () {
   "use strict";
 
-  const AUTH = window.CONFIG && CONFIG.AUTH;
+  const AUTH = typeof CONFIG !== "undefined" ? CONFIG.AUTH : null;
   const FIREBASE_CONFIG = AUTH && AUTH.FIREBASE_CONFIG;
   const API_BASE_URL = AUTH && AUTH.API_BASE_URL;
   const API_KEY_READY = FIREBASE_CONFIG &&
