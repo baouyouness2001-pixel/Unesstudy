@@ -140,6 +140,65 @@ body::-webkit-scrollbar-track{ background:transparent; }
 [data-theme="dark"] #theme-btn .sun{ display:block; }
 [data-theme="dark"] #theme-btn .moon{ display:none; }
 
+/* ---------- 3-ب) شريط دعوة مجموعة واتساب (فوق الهيدر — كل الصفحات) ----------
+   أخضر واتساب الثابت ونص أبيض في الوضعين الفاتح والداكن.
+   الشريط في التدفق الطبيعي قبل الهيدر: يمرّ مع التمرير والهيدر يبقى ثابتاً،
+   فلا يغطي الهيدر ولا شريط التقدم ولا يكسر التصميم الورقي ولا RTL.
+   على الهاتف يُستبدل النص الكامل بالنسخة المختصرة ليبقى سطراً واحداً. */
+#group-bar{
+  background:#25d366;
+  color:#fff;
+  border-bottom:1px solid rgba(0,0,0,.08);
+}
+.group-bar-inner{
+  max-width:1120px; margin:0 auto;
+  min-height:42px;
+  padding:5px 16px;
+  display:flex; align-items:center; gap:12px;
+  line-height:1.6;
+}
+.group-bar-icon{ flex:none; display:inline-flex; }
+.group-bar-icon svg{ width:18px; height:18px; }
+.group-bar-text{
+  flex:1; min-width:0;
+  font-weight:700; font-size:.86rem;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.group-bar-text-short{ display:none; }
+.group-bar-btn{
+  flex:none;
+  display:inline-flex; align-items:center;
+  background:#fff; color:#075e54;
+  font-weight:800; font-size:.82rem;
+  padding:5px 14px; border-radius:99px;
+  transition:transform .15s ease, box-shadow .15s ease;
+}
+.group-bar-btn:hover{ transform:translateY(-1px); box-shadow:0 4px 12px rgba(0,0,0,.18); }
+.group-bar-btn:active{ transform:scale(.96); }
+.group-bar-close{
+  flex:none;
+  width:26px; height:26px; border-radius:8px;
+  display:inline-flex; align-items:center; justify-content:center;
+  color:#fff; opacity:.85;
+  transition:opacity .15s ease, background .15s ease;
+}
+.group-bar-close:hover{ opacity:1; background:rgba(255,255,255,.18); }
+.group-bar-close:active{ transform:scale(.94); }
+.group-bar-close svg{ width:15px; height:15px; }
+.group-bar-btn:focus-visible,
+.group-bar-close:focus-visible{ outline:2px solid #fff; outline-offset:2px; }
+
+@media (max-width:640px){
+  .group-bar-text{ display:none; }
+  .group-bar-text-short{
+    display:block; flex:1; min-width:0;
+    font-weight:700; font-size:.8rem;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .group-bar-inner{ gap:9px; padding:5px 12px; }
+  .group-bar-btn{ padding:4px 12px; font-size:.78rem; }
+}
+
 /* ---------- 4) شريط تقدم الفقرة ---------- */
 .progress-track{
   position:sticky; top:var(--header-h); z-index:55;
@@ -624,7 +683,7 @@ body::-webkit-scrollbar-track{ background:transparent; }
 
 /* ---------- 19) طباعة نظيفة ---------- */
 @media print{
-  #site-header,#site-footer,.nav-row,.section-actions,.progress-track,.menu-panel,.menu-backdrop,.toast,.nav-hint{ display:none !important; }
+  #group-bar,#site-header,#site-footer,.nav-row,.section-actions,.progress-track,.menu-panel,.menu-backdrop,.toast,.nav-hint{ display:none !important; }
   body{ background:#fff; color:#000; }
   .card,.box{ box-shadow:none; border:1px solid #ccc; }
 }

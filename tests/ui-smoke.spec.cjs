@@ -122,4 +122,59 @@ test.describe("Uness UI smoke checks", () => {
     await expect(page.locator(".ad-banner-whatsapp")).toBeVisible();
     await expect(page.locator(".ad-banner-email")).toBeVisible();
   });
+
+  test("WhatsApp group invite bar on home and an inner page, with the clean invite link", async ({ page }) => {
+    const bar = page.locator("#group-bar");
+    const link = page.locator("#group-bar a.group-bar-btn");
+
+    await page.setViewportSize({ width: 1365, height: 900 });
+    await page.goto(`${BASE_URL}/`);
+    await expect(bar).toBeVisible();
+    await expect(link).toHaveAttribute("href", "https://chat.whatsapp.com/EiLBxikYgSx48D5xlfBTtr");
+    await expect(link).toHaveAttribute("target", "_blank");
+    await expect(link).toHaveAttribute("rel", /noopener\s+noreferrer/);
+    await expect(bar.locator(".group-bar-text")).toContainText("انضم إلى مجموعة Uness على واتساب");
+
+    /* الشريط فوق الهيدر في التدفق الطبيعي — لا يغطيه أبداً */
+    const pos = await page.evaluate(() => {
+      const barRect = document.getElementById("group-bar").getBoundingClientRect();
+      const headerRect = document.getElementById("site-header").getBoundingClientRect();
+      return { barBottom: barRect.bottom, headerTop: headerRect.top };
+    });
+    expect(pos.barBottom).toBeLessThanOrEqual(pos.headerTop + 1);
+
+    /* صفحة داخلية: نفس الشريط ونفس الرابط */
+    await page.goto(`${BASE_URL}/about.html`);
+    await expect(bar).toBeVisible();
+    await expect(link).toHaveAttribute("href", "https://chat.whatsapp.com/EiLBxikYgSx48D5xlfBTtr");
+  });
+
+  test("WhatsApp group bar × hides it, and it stays hidden after reload for 7 days", async ({ page }) => {
+    await page.goto(`${BASE_URL}/`);
+    const bar = page.locator("#group-bar");
+    await expect(bar).toBeVisible();
+    await bar.locator(".group-bar-close").click();
+    await expect(bar).toHaveCount(0);
+    await page.reload();
+    await expect(page.locator("#group-bar")).toHaveCount(0);
+    const hideUntil = await page.evaluate(() => {
+      try { return JSON.parse(localStorage.getItem("yb-group-bar-hide-until") || "0"); }
+      catch (e) { return 0; }
+    });
+    expect(hideUntil).toBeGreaterThan(Date.now() + 6 * 24 * 60 * 60 * 1000);
+  });
+
+  test("WhatsApp group bar stays one line on mobile without horizontal overflow", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`${BASE_URL}/`);
+    const bar = page.locator("#group-bar");
+    await expect(bar).toBeVisible();
+    const box = await bar.boundingBox();
+    expect(box.height).toBeLessThanOrEqual(52);
+    const metrics = await page.evaluate(() => ({
+      width: document.documentElement.clientWidth,
+      scrollWidth: document.documentElement.scrollWidth
+    }));
+    expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.width + 1);
+  });
 });
