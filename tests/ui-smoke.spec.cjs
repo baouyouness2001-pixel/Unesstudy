@@ -122,4 +122,49 @@ test.describe("Uness UI smoke checks", () => {
     await expect(page.locator(".ad-banner-whatsapp")).toBeVisible();
     await expect(page.locator(".ad-banner-email")).toBeVisible();
   });
+
+  test("WhatsApp group invitation appears on every page and remembers dismissal", async ({ page }) => {
+    await page.setViewportSize({ width: 1365, height: 900 });
+    const paths = [
+      "/", "/section.html", "/qcm.html?chap=chap2", "/flashcards.html?chap=chap2",
+      "/fiche.html?chap=chap2", "/tools.html", "/about.html", "/contact.html",
+      "/privacy.html", "/terms.html"
+    ];
+
+    for (const path of paths) {
+      await page.goto(BASE_URL + path);
+      const bar = page.locator("#group-invite-bar");
+      await expect(bar).toBeVisible();
+      const link = bar.locator(".group-invite-join");
+      await expect(link).toHaveAttribute("href", "https://chat.whatsapp.com/EiLBxikYgSx48D5xlfBTtr");
+      await expect(link).toHaveAttribute("target", "_blank");
+      await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+      await expect(link).toContainText("انضم الآن");
+    }
+
+    await page.goto(BASE_URL + "/");
+    await page.locator("#group-invite-close").click();
+    await expect(page.locator("#group-invite-bar")).toHaveCount(0);
+    await page.reload();
+    await expect(page.locator("#group-invite-bar")).toHaveCount(0);
+    const dismissedUntil = Number(await page.evaluate(() => localStorage.getItem("uness-group-invite-dismissed-until")));
+    expect(dismissedUntil).toBeGreaterThan(Date.now() + 6 * 24 * 60 * 60 * 1000);
+
+    await page.evaluate(() => localStorage.removeItem("uness-group-invite-dismissed-until"));
+    await page.setViewportSize({ width: 320, height: 740 });
+    await page.reload();
+    const mobileBar = page.locator("#group-invite-bar");
+    await expect(mobileBar).toBeVisible();
+    const mobileMetrics = await page.evaluate(() => ({
+      width: document.documentElement.clientWidth,
+      scrollWidth: document.documentElement.scrollWidth,
+      barHeight: document.querySelector("#group-invite-bar").getBoundingClientRect().height,
+      barBottom: document.querySelector("#group-invite-bar").getBoundingClientRect().bottom,
+      headerTop: document.querySelector("#site-header").getBoundingClientRect().top
+    }));
+    expect(mobileMetrics.scrollWidth).toBeLessThanOrEqual(mobileMetrics.width + 1);
+    expect(mobileMetrics.barHeight).toBeLessThanOrEqual(48);
+    expect(mobileMetrics.headerTop).toBeGreaterThanOrEqual(mobileMetrics.barBottom - 1);
+  });
+
 });
