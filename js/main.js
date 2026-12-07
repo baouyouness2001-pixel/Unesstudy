@@ -228,11 +228,11 @@ function buildFooter(){
 function buildFab(){
   const root = $("#fab-root");
   if(!root) return;
-  const aiFace = '<span class="uness-ai-avatar" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="19" fill="#203d86" stroke="#fff" stroke-width="1.2"/><path d="M15 20a9 9 0 0 1 18 0v8a9 9 0 0 1-18 0z" fill="#f8fbff"/><path d="M19 24h.1m9.8 0h.1" stroke="#16265b" stroke-width="3.5" stroke-linecap="round"/><path d="M20 30c2.2 2.2 5.8 2.2 8 0" stroke="#e02027" stroke-width="1.8" stroke-linecap="round"/><path d="M24 11V6m-2-1h4" stroke="#f5d36b" stroke-width="1.8" stroke-linecap="round"/></svg></span>';
+  const aiFace = '<span class="uness-ai-avatar" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="21" fill="#101d3d" stroke="#d9b86c" stroke-width="1.4"/><path d="M13.5 37c1.8-6.2 5.3-9.2 10.5-9.2s8.7 3 10.5 9.2" stroke="#e8edf8" stroke-width="2.2" stroke-linecap="round"/><path d="M16.5 21.5c0-5 3.2-8.5 7.5-8.5s7.5 3.5 7.5 8.5v3.2c0 4.3-3.2 7.3-7.5 7.3s-7.5-3-7.5-7.3z" fill="#e8edf8"/><path d="M20.5 23.5h.1m6.8 0h.1" stroke="#152447" stroke-width="2.6" stroke-linecap="round"/><path d="M21 28c1.8 1.2 4.2 1.2 6 0" stroke="#9a7740" stroke-width="1.5" stroke-linecap="round"/><path d="m36.5 10 .9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9z" fill="#e5c477"/></svg></span>';
   root.innerHTML = `
     <div class="fab-stack" id="fab-stack">
-      <button class="uness-ai-fab" id="uness-ai-open" type="button" aria-label="افتح Uness AI" aria-controls="uness-ai-panel" aria-expanded="false">
-        ${aiFace}<span class="uness-ai-label">Uness AI</span><span class="uness-ai-spark" aria-hidden="true">✦</span>
+      <button class="uness-ai-fab" id="uness-ai-open" type="button" aria-label="افتح Uness AI" title="Uness AI" aria-controls="uness-ai-panel" aria-expanded="false">
+        ${aiFace}
       </button>
       <a class="fab" id="wa-fab" href="${whatsappLink()}" target="_blank" rel="noopener" aria-label="راسلني على واتساب" title="راسلني على واتساب">
         ${ICON_WA}<span class="fab-tip">راسلني على واتساب</span>
@@ -270,7 +270,17 @@ function buildFab(){
     let token=knownToken||"";
     if(!token){
       try{ token=await window.UnesstudyAuth.getIdToken(false); }
-      catch(error){ pendingMessage=message; authBox.hidden=false; status.textContent="تسجيل الدخول مطلوب قبل بدء المحادثة."; return; }
+      catch(error){
+        if(error && error.code === "auth/no-current-user"){
+          pendingMessage=message;
+          authBox.hidden=false;
+          status.textContent="سجّل الدخول بحساب Google للمتابعة.";
+        }else{
+          addMessage("تعذّر التحقق من جلسة الدخول: "+(error.message||"حاول تحديث الصفحة."),"assistant error");
+          status.textContent="تحقق من اتصال Firebase ثم أعد المحاولة.";
+        }
+        return;
+      }
     }
     authBox.hidden=true; addMessage(message,"user"); input.value=""; input.style.height="auto";
     send.disabled=true; input.disabled=true; status.textContent="Uness AI كايحضّر الجواب...";
@@ -283,7 +293,11 @@ function buildFab(){
         body:JSON.stringify({message})
       });
       let data={}; try{data=await response.json();}catch(e){}
-      if(!response.ok) throw new Error(data.error||data.message||("HTTP "+response.status));
+      if(!response.ok){
+        const detail=data.error||data.message||("HTTP "+response.status);
+        if(response.status>=500) throw new Error("خدمة Uness AI واجهت خطأ داخلياً في الخادم (HTTP "+response.status+").");
+        throw new Error(detail);
+      }
       typing.textContent=String(data.answer||"لم يصلني جواب واضح. حاول مرة أخرى.");
       typing.classList.remove("typing"); status.textContent="";
     }catch(error){
@@ -295,6 +309,12 @@ function buildFab(){
   $("#uness-ai-close").addEventListener("click",closeChat);
   $("#uness-ai-form").addEventListener("submit",event=>{event.preventDefault();if(!send.disabled)sendMessage(input.value);});
   input.addEventListener("input",()=>{input.style.height="auto";input.style.height=Math.min(input.scrollHeight,112)+"px";});
+  input.addEventListener("keydown",event=>{
+    if(event.key==="Enter"&&!event.shiftKey&&!event.isComposing){
+      event.preventDefault();
+      if(!send.disabled && input.value.trim()) $("#uness-ai-form").requestSubmit();
+    }
+  });
   google.addEventListener("click",async()=>{
     google.disabled=true; google.textContent="جارٍ الاتصال بـ Google...";
     try{
