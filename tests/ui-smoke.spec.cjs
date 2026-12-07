@@ -6,10 +6,18 @@ test.describe("Uness UI smoke checks", () => {
     await page.setViewportSize({ width: 1365, height: 900 });
     await page.goto(`${BASE_URL}/`);
     await expect(page.locator("#gate")).toBeVisible();
+    await expect(page.locator("#uness-ai-open")).toBeHidden();
     await page.locator("#name-input").fill("UI Tester");
     await page.locator("#start-btn").click();
     await expect(page.locator("#home")).toBeVisible({ timeout: 10000 });
     await expect(page.locator("#welcome")).toBeHidden();
+    await expect(page.locator("#wa-fab")).toBeVisible();
+    await expect(page.locator("#uness-ai-open")).toBeVisible();
+    await expect(page.locator("#uness-ai-open")).toContainText("Uness AI");
+    await page.locator("#uness-ai-open").click();
+    await expect(page.locator("#uness-ai-panel")).toBeVisible();
+    await page.locator("#uness-ai-close").click();
+    await expect(page.locator("#uness-ai-panel")).toBeHidden();
     await expect(page.locator(".soon")).toContainText("البحث داخل الموقع");
     await expect(page.locator(".soon")).toContainText("Algorithme et Programmation en langage C — قريباً");
     await expect(page.locator(".soon")).toContainText("مساعد بالذكاء الاصطناعي — قريباً");
@@ -112,6 +120,10 @@ test.describe("Uness UI smoke checks", () => {
     await page.locator("#name-input").fill("Mobile Tester");
     await page.locator("#start-btn").click();
     await expect(page.locator("#home")).toBeVisible({ timeout:10000 });
+    await expect(page.locator("#uness-ai-open")).toBeVisible();
+    const aiBox = await page.locator("#uness-ai-open").boundingBox();
+    const waBox = await page.locator("#wa-fab").boundingBox();
+    expect(aiBox.y).toBeLessThan(waBox.y);
     const metrics=await page.evaluate(()=>({
       width:document.documentElement.clientWidth,
       scrollWidth:document.documentElement.scrollWidth
