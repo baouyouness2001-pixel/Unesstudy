@@ -51,7 +51,7 @@ Do not state that unrelated features were tested unless they were actually teste
 
 ## 5. Deployment and live verification
 - After merge, verify the GitHub Pages deployment workflow/run and its final status.
-- Open the production site at https://baouyouness2001-pixel.github.io/Maths_Un/.
+- Open the production site at https://baouyouness2001-pixel.github.io/Unesstudy/.
 - Verify that the deployed commit includes the intended change and test the affected feature on production.
 - Check production console/network errors when browser access is available.
 - A successful deployment only proves deployment completed; it does not prove the website is functionally correct.
