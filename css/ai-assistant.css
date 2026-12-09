@@ -49,7 +49,7 @@
 .uness-ai-fab:active{ transform:scale(.95); transition:transform .08s ease; }
 .uness-ai-fab:focus-visible{ outline:2px solid var(--gold,#F5B301); outline-offset:3px; }
 
-/* طفو بطيء لأيقونة البومة نفسها (لا للزر كله، حتى لا يزح خارج مكانه) */
+/* طفو بطيء لأيقونة البومة نفسها (لا للزر كله، حتى لا يزحف خارج مكانه) */
 .uness-ai-fab .uness-ai-avatar{
   display:flex; align-items:center; justify-content:center;
   flex:none; width:44px; height:44px; border-radius:50%;
