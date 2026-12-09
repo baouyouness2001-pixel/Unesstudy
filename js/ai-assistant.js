@@ -496,7 +496,7 @@
             handle.bubble.innerHTML = renderMarkdown(item.content).map(function (block) {
               return block.html || '<p dir="auto">' + inlineMd(block.text || "") + '</p>';
             }).join("");
-            handle.actions.hidden = false; rawMap.set(handle.row, item.content);
+            rawMap.set(handle.row, item.content); afterMathAndActions(handle);
           }
         });
         if (!data.messages || !data.messages.length) renderWelcome();
@@ -944,8 +944,7 @@
       stopReveal(); messages.textContent = ""; renderWelcome();
       status.textContent = ""; lastUserMessage = ""; currentConversationId = null;
       menu.hidden = true; menuBtn.setAttribute("aria-expanded", "false");
-      try { await createConversation(""); status.textContent = "تم إنشاء محادثة جديدة."; }
-      catch (error) { status.textContent = "تعذر إنشاء المحادثة. سجّل الدخول وحاول مجدداً."; }
+      status.textContent = "محادثة جديدة — اكتب رسالتك للبدء.";
       input.focus({ preventScroll: true });
     });
     historyBtn.addEventListener("click", function () {
