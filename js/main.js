@@ -224,236 +224,31 @@ function buildFooter(){
     </div>`;
 }
 
-/* ---------- زر واتساب ثابت أنيق (يظهر في كل الصفحات) ---------- */
-
+/* ---------- زر واتساب ثابت أنيق + أيقونة مساعد Uness ----------
+   واجهة المساعد («عالم المحادثة»: البومة، الفقاعات، الكشف التدريجي)
+   تُبنى بالكامل في js/ai-assistant.js (window.UnesstudyAI).
+   هنا نُركّبها فقط داخل #fab-root، ثم نضيف زر واتساب إلى نفس المكدس
+   حتى يبقى واتساب يعمل حتى لو تعذر تحميل واجهة المساعد لأي سبب. */
 function buildFab(){
   const root = $("#fab-root");
   if(!root) return;
-  const aiFace = '<span class="uness-ai-avatar" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="19" fill="#203d86" stroke="#fff" stroke-width="1.2"/><path d="M15 20a9 9 0 0 1 18 0v8a9 9 0 0 1-18 0z" fill="#f8fbff"/><path d="M19 24h.1m9.8 0h.1" stroke="#16265b" stroke-width="3.5" stroke-linecap="round"/><path d="M20 30c2.2 2.2 5.8 2.2 8 0" stroke="#e02027" stroke-width="1.8" stroke-linecap="round"/><path d="M24 11V6m-2-1h4" stroke="#f5d36b" stroke-width="1.8" stroke-linecap="round"/></svg></span>';
-  root.innerHTML = '<div class="fab-stack" id="fab-stack">' +
-    '<button class="uness-ai-fab" id="uness-ai-open" type="button" aria-label="افتح Uness AI" aria-controls="uness-ai-panel" aria-expanded="false">' +
-      aiFace + '<span class="uness-ai-label">Uness AI</span><span class="uness-ai-spark" aria-hidden="true">✦</span></button>' +
-    '<a class="fab" id="wa-fab" href="' + whatsappLink() + '" target="_blank" rel="noopener" aria-label="راسلني على واتساب" title="راسلني على واتساب">' +
-      ICON_WA + '<span class="fab-tip">راسلني على واتساب</span></a></div>' +
-    '<section class="uness-ai-panel" id="uness-ai-panel" role="dialog" aria-labelledby="uness-ai-title" hidden>' +
-      '<header class="uness-ai-head">' + aiFace.replace("uness-ai-avatar","uness-ai-avatar uness-ai-avatar-large") +
-        '<div class="uness-ai-head-copy"><strong id="uness-ai-title">Uness AI</strong><span><i></i> مساعدك الدراسي الذكي</span></div>' +
-        '<button class="uness-ai-logout" id="uness-ai-logout" type="button" aria-label="تسجيل الخروج" title="تسجيل الخروج" hidden>خروج</button>' +
-        '<button class="uness-ai-close" id="uness-ai-close" type="button" aria-label="إغلاق المحادثة">×</button></header>' +
-      '<div class="uness-ai-conversations" id="uness-ai-conversations" hidden>' +
-        '<label class="uness-ai-conversation-label" for="uness-ai-conversation-select">المحادثات السابقة</label>' +
-        '<select id="uness-ai-conversation-select" aria-label="اختر محادثة"></select>' +
-        '<button id="uness-ai-new" type="button">＋ محادثة جديدة</button></div>' +
-      '<div class="uness-ai-messages" id="uness-ai-messages" aria-live="polite">' +
-        '<div class="uness-ai-welcome"><span class="uness-ai-welcome-icon">✦</span><strong>مرحباً بك في Uness AI</strong><p>أنا مساعدك الدراسي. اسألني على الدروس أو التمارين أو أي فكرة بغيتي تفهمها.</p></div></div>' +
-      '<div class="uness-ai-auth" id="uness-ai-auth" hidden><p>باش تستعمل المساعد، سجّل الدخول بحساب Google أولاً.</p><button id="uness-ai-google" type="button">المتابعة باستخدام Google</button></div>' +
-      '<form class="uness-ai-compose" id="uness-ai-form">' +
-        '<textarea id="uness-ai-input" rows="1" maxlength="4000" placeholder="اكتب سؤالك هنا..." aria-label="رسالتك إلى Uness AI" required></textarea>' +
-        '<button id="uness-ai-send" type="submit" aria-label="إرسال الرسالة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4 20-7Z"/><path d="M22 2 11 13"/></svg></button></form>' +
-      '<p class="uness-ai-status" id="uness-ai-status" role="status"></p></section>';
 
-  const panel=$("#uness-ai-panel"), open=$("#uness-ai-open"), input=$("#uness-ai-input");
-  const messages=$("#uness-ai-messages"), status=$("#uness-ai-status");
-  const authBox=$("#uness-ai-auth"), google=$("#uness-ai-google"), send=$("#uness-ai-send");
-  const logout=$("#uness-ai-logout");
-  const conversationsBar=$("#uness-ai-conversations");
-  const conversationSelect=$("#uness-ai-conversation-select");
-  const newConversationButton=$("#uness-ai-new");
-  let pendingMessage="", activeConversationId=null, conversations=[], historyRequest=0;
-
-  let authModulePromise=null;
-  function ensureAuthModule(){
-    if(window.UnesstudyAuth) return Promise.resolve(window.UnesstudyAuth);
-    if(authModulePromise) return authModulePromise;
-    authModulePromise=new Promise((resolve,reject)=>{
-      const script=document.createElement("script");
-      script.src="js/auth.js";
-      script.async=true;
-      script.onload=()=>{
-        if(window.UnesstudyAuth) resolve(window.UnesstudyAuth);
-        else reject(new Error("تعذر تحميل خدمة تسجيل الدخول."));
-      };
-      script.onerror=()=>reject(new Error("تعذر تحميل ملف تسجيل الدخول."));
-      document.head.appendChild(script);
-    }).catch(error=>{authModulePromise=null;throw error;});
-    return authModulePromise;
+  if(window.UnesstudyAI && typeof window.UnesstudyAI.mount === "function"){
+    try{ window.UnesstudyAI.mount(root); }
+    catch(e){ console.error("Uness AI init failed:", e); }
   }
 
-  function showWelcome(){
-    messages.innerHTML='<div class="uness-ai-welcome"><span class="uness-ai-welcome-icon">✦</span><strong>مرحباً بك في Uness AI</strong><p>أنا مساعدك الدراسي. اسألني على الدروس أو التمارين أو أي فكرة بغيتي تفهمها.</p></div>';
+  let stack = $("#fab-stack");
+  if(!stack){
+    stack = document.createElement("div");
+    stack.className = "fab-stack";
+    stack.id = "fab-stack";
+    root.appendChild(stack);
   }
-  function addMessage(value,role){
-    const node=document.createElement("div");
-    node.className="uness-ai-message "+role;
-    node.textContent=String(value==null?"":value);
-    messages.appendChild(node);
-    messages.scrollTop=messages.scrollHeight;
-    return node;
-  }
-  function setBusy(busy){
-    send.disabled=busy; input.disabled=busy;
-    newConversationButton.disabled=busy; conversationSelect.disabled=busy;
-  }
-  async function apiRequest(path,options){
-    const auth=await ensureAuthModule();
-    const token=await auth.getIdToken(false);
-    const base=auth.getApiBaseUrl();
-    if(!base) throw new Error("رابط خدمة Uness AI غير مضبوط.");
-    const response=await fetch(base.replace(/\/+$/,"")+path,{
-      method:(options&&options.method)||"GET",
-      headers:Object.assign({"Authorization":"Bearer "+token},(options&&options.body?{"Content-Type":"application/json"}:{}),(options&&options.headers)||{}),
-      body:options&&options.body?JSON.stringify(options.body):undefined
-    });
-    let data={}; try{data=await response.json();}catch(e){}
-    if(!response.ok) throw new Error(data.error||data.message||("HTTP "+response.status));
-    return data;
-  }
-  function renderConversationOptions(){
-    conversationSelect.innerHTML="";
-    conversations.forEach(item=>{
-      const option=document.createElement("option");
-      option.value=String(item.id);
-      option.textContent=item.title||"محادثة";
-      conversationSelect.appendChild(option);
-    });
-    conversationSelect.value=activeConversationId==null?"":String(activeConversationId);
-    conversationsBar.hidden=false;
-  }
-  async function loadConversationMessages(id){
-    const requestId=++historyRequest;
-    const data=await apiRequest("/conversations/"+encodeURIComponent(id)+"/messages");
-    if(requestId!==historyRequest||String(activeConversationId)!==String(id)) return;
-    messages.replaceChildren();
-    const rows=Array.isArray(data.messages)?data.messages:[];
-    if(!rows.length){showWelcome();return;}
-    rows.forEach(row=>{
-      if((row.role==="user"||row.role==="assistant")&&typeof row.content==="string") addMessage(row.content,row.role);
-    });
-    messages.scrollTop=messages.scrollHeight;
-  }
-  async function loadConversations(preferredId){
-    const data=await apiRequest("/conversations");
-    conversations=Array.isArray(data.conversations)?data.conversations:[];
-    if(!conversations.length){
-      const created=await apiRequest("/conversations",{method:"POST",body:{title:"محادثة جديدة"}});
-      if(created.conversation) conversations=[created.conversation];
-    }
-    const wanted=preferredId==null?null:String(preferredId);
-    const selected=conversations.find(item=>String(item.id)===wanted)||conversations[0]||null;
-    activeConversationId=selected?Number(selected.id):null;
-    renderConversationOptions();
-    if(activeConversationId!=null) await loadConversationMessages(activeConversationId);
-    else showWelcome();
-  }
-  async function createConversation(){
-    setBusy(true); status.textContent="جارٍ إنشاء محادثة جديدة...";
-    try{
-      const data=await apiRequest("/conversations",{method:"POST",body:{title:"محادثة جديدة"}});
-      if(!data.conversation||!data.conversation.id) throw new Error("لم يتم إنشاء المحادثة.");
-      await loadConversations(data.conversation.id);
-      status.textContent="تم إنشاء محادثة جديدة."; input.focus();
-    }catch(error){status.textContent="تعذر إنشاء المحادثة: "+(error.message||"حاول مرة أخرى.");}
-    finally{setBusy(false);}
-  }
-  async function handleAuthUser(user){
-    if(!user){
-      activeConversationId=null; conversations=[]; conversationsBar.hidden=true;
-      logout.hidden=true;
-      showWelcome(); authBox.hidden=false; status.textContent="سجّل الدخول لعرض محادثاتك.";
-      return;
-    }
-    logout.hidden=false;
-    authBox.hidden=true;
-    status.textContent="مسجل الدخول باسم "+(user.displayName||(user.email?user.email.split("@")[0]:"Google"))+".";
-    try{await loadConversations();status.textContent="";}
-    catch(error){conversationsBar.hidden=true;status.textContent="تعذر تحميل المحادثات: "+(error.message||"حاول تحديث الصفحة.");}
-  }
-  async function openChat(){
-    if(document.body.classList.contains("entry-pending")) return;
-    panel.hidden=false; open.setAttribute("aria-expanded","true");
-    try{
-      const auth=await ensureAuthModule();
-      await handleAuthUser(await auth.getCurrentUser());
-    }catch(error){authBox.hidden=false;status.textContent="تعذر التحقق من جلسة Google. حاول تحديث الصفحة.";}
-    input.focus();
-  }
-  function closeChat(){panel.hidden=true;open.setAttribute("aria-expanded","false");open.focus();}
-  async function sendMessage(value){
-    const message=String(value||"").trim(); if(!message) return;
-    try{await (await ensureAuthModule()).getIdToken(false);}
-    catch(error){
-      if(error&&error.code==="auth/no-current-user"){
-        pendingMessage=message;authBox.hidden=false;status.textContent="تسجيل الدخول مطلوب قبل بدء المحادثة.";
-      }else status.textContent="تعذر التحقق من جلسة Google. حدّث الصفحة وحاول مجدداً.";
-      return;
-    }
-    authBox.hidden=true;
-    if(activeConversationId==null){
-      try{await loadConversations();}
-      catch(error){status.textContent="تعذر تحميل المحادثات: "+error.message;return;}
-    }
-    addMessage(message,"user"); input.value=""; input.style.height="auto";
-    setBusy(true); status.textContent="Uness AI كايحضّر الجواب...";
-    const typing=addMessage("...","assistant typing");
-    try{
-      const data=await apiRequest("/chat",{method:"POST",body:{message,conversationId:activeConversationId}});
-      if(data.conversationId) activeConversationId=Number(data.conversationId);
-      typing.textContent=String(data.answer||"لم يصلني جواب واضح. حاول مرة أخرى.");
-      typing.classList.remove("typing"); status.textContent="";
-      await loadConversations(activeConversationId);
-    }catch(error){
-      typing.remove();
-      addMessage("وقع مشكل أثناء الاتصال: "+(error.message||"حاول مرة أخرى."),"assistant error");
-      status.textContent="تحقق من الإنترنت وحاول مجدداً.";
-    }finally{setBusy(false);input.focus();messages.scrollTop=messages.scrollHeight;}
-  }
-
-  open.addEventListener("click",openChat);
-  $("#uness-ai-close").addEventListener("click",closeChat);
-  logout.addEventListener("click",async()=>{
-    if(!window.confirm("واش متأكد بغيتي تسجل الخروج من Uness AI؟")) return;
-    logout.disabled=true;
-    status.textContent="جارٍ تسجيل الخروج...";
-    try{
-      const auth=await ensureAuthModule();
-      await auth.signOut();
-      activeConversationId=null; conversations=[]; pendingMessage="";
-      conversationsBar.hidden=true;
-      showWelcome();
-      authBox.hidden=false;
-      status.textContent="تم تسجيل الخروج بنجاح.";
-      logout.hidden=true;
-    }catch(error){
-      status.textContent="تعذر تسجيل الخروج: "+(error.message||"حاول مرة أخرى.");
-    }finally{logout.disabled=false;}
-  });
-  $("#uness-ai-form").addEventListener("submit",event=>{event.preventDefault();if(!send.disabled)sendMessage(input.value);});
-  input.addEventListener("input",()=>{input.style.height="auto";input.style.height=Math.min(input.scrollHeight,112)+"px";});
-  conversationSelect.addEventListener("change",async()=>{
-    const id=Number(conversationSelect.value);
-    if(!Number.isSafeInteger(id)||id<=0) return;
-    activeConversationId=id; setBusy(true); status.textContent="جارٍ تحميل المحادثة...";
-    try{await loadConversationMessages(id);status.textContent="";}
-    catch(error){status.textContent="تعذر تحميل المحادثة: "+(error.message||"حاول مرة أخرى.");}
-    finally{setBusy(false);}
-  });
-  newConversationButton.addEventListener("click",createConversation);
-  google.addEventListener("click",async()=>{
-    google.disabled=true;google.textContent="جارٍ الاتصال بـ Google...";
-    try{
-      const auth=await ensureAuthModule();
-      await auth.signInWithGoogle();
-      await handleAuthUser(await auth.getCurrentUser());
-      const pending=pendingMessage;pendingMessage="";
-      if(pending) await sendMessage(pending);
-      else status.textContent="تم تسجيل الدخول. اكتب سؤالك الآن.";
-    }catch(error){status.textContent=error.message||"تعذر تسجيل الدخول باستخدام Google.";}
-    finally{google.disabled=false;google.textContent="المتابعة باستخدام Google";}
-  });
-  ensureAuthModule().then(auth=>{
-    if(typeof auth.onAuthStateChanged==="function") auth.onAuthStateChanged(user=>{handleAuthUser(user);});
-  }).catch(error=>{status.textContent=error.message||"تعذر تحميل خدمة تسجيل الدخول.";});
-  document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!panel.hidden)closeChat();});
+  stack.insertAdjacentHTML("beforeend",
+    `<a class="fab" id="wa-fab" href="${whatsappLink()}" target="_blank" rel="noopener" aria-label="راسلني على واتساب" title="راسلني على واتساب">
+      ${ICON_WA}<span class="fab-tip">راسلني على واتساب</span>
+    </a>`);
 }
 
 /* ---------- القائمة الجانبية (Menu drawer) — تحترم أقفال الشوابتر ---------- */
@@ -592,7 +387,7 @@ function closeMenu(){
   p.setAttribute("aria-hidden", "true");
 }
 function toggleMenu(){
-  ($("#menu-panel") && $("#menu-panel").classList.contains("show")) ? closeMenu() : openMenu();
+  (($("#menu-panel") && $("#menu-panel").classList.contains("show"))) ? closeMenu() : openMenu();
 }
 
 /* ---------- مسح البيانات الشخصية ---------- */
@@ -641,8 +436,8 @@ function buildGroupInviteBar(){
     "#group-invite-bar .group-invite-close{flex:0 0 28px;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:50%;background:transparent;color:#fff;font:inherit;font-size:22px;line-height:1;cursor:pointer;}",
     "#group-invite-bar .group-invite-close:hover{background:rgba(0,0,0,.12);}",
     "#group-invite-bar a:focus-visible,#group-invite-bar button:focus-visible{outline:2px solid #fff;outline-offset:2px;}",
-    "@media(max-width:480px){#group-invite-bar{padding:5px 8px;}#group-invite-bar .group-invite-inner{gap:6px;}#group-invite-bar .group-invite-icon,#group-invite-bar .group-invite-icon svg{width:19px;height:19px;}#group-invite-bar .group-invite-icon{flex-basis:19px;}#group-invite-bar .group-invite-text{font-size:.76rem;text-align:start;}#group-invite-bar .group-invite-join{min-height:28px;padding:4px 9px;font-size:.7rem;}#group-invite-bar .group-invite-close{flex-basis:24px;width:24px;height:24px;font-size:20px;}}",
-    "@media print{#group-invite-bar{display:none!important;}}"
+    "@media(max-width:480px){#group-invite-bar{padding:5px 8px;}#group-invite-bar .group-invite-inner{gap:6px;}#group-invite-bar .group-invite-icon,#group-invite-bar .group-invite-icon svg{width:19px;height:19px;}#group-invite-bar .group-invite-icon{flex-basis:19px;}#group-invite-bar .group-invite-text{font-size:.76rem;text-align:start;}#group-invite-bar .group-invite-join{min-height:28px;padding:4px 9px;font-size:.7rem;}#group-invite-bar .group-invite-close{flex-basis:24px;width:24px;height:24px;font-size:20px;}",
+    "@media print{#group-invite-bar{display:none!important;}"
   ].join("\n");
   document.head.appendChild(style);
 
