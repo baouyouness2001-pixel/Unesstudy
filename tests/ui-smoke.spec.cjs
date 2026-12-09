@@ -60,95 +60,6 @@ test.describe("Uness UI smoke checks", () => {
     expect(await page.evaluate(()=>localStorage.getItem("yb-name"))).toBeTruthy();
   });
 
-
-  test("Uness AI loads saved conversations, creates a new one and switches history", async ({ page }) => {
-    await page.goto(`${BASE_URL}/`);
-    await page.locator("#name-input").fill("Conversation Tester");
-    await page.locator("#start-btn").click();
-    await expect(page.locator("#home")).toBeVisible({ timeout: 10000 });
-
-    let nextId = 2;
-    const conversations = [{ id: 1, title: "المحادثة السابقة", updated_at: "2026-12-09" }];
-    const messageStore = {
-      1: [
-        { id: 1, role: "user", content: "السؤال القديم" },
-        { id: 2, role: "assistant", content: "الجواب القديم" }
-      ],
-      2: []
-    };
-
-    await page.evaluate(() => {
-      const user = { displayName: "Test User", email: "test@example.com" };
-      window.UnesstudyAuth = {
-        getIdToken: async () => "test-only-token",
-        getApiBaseUrl: () => "https://fake-uness-api.test",
-        getCurrentUser: async () => user,
-        onAuthStateChanged: (listener) => { window.__unessAuthListener = listener; listener(user); return () => {}; },
-        signInWithGoogle: async () => user,
-        signOut: async () => { if (window.__unessAuthListener) window.__unessAuthListener(null); }
-      };
-    });
-
-    await page.route("https://fake-uness-api.test/**", async route => {
-      const request = route.request();
-      const url = new URL(request.url());
-      const method = request.method();
-
-      if (url.pathname === "/conversations" && method === "GET") {
-        return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ conversations }) });
-      }
-      if (url.pathname === "/conversations" && method === "POST") {
-        const id = nextId++;
-        const conversation = { id, title: "محادثة جديدة", updated_at: "2026-12-09" };
-        conversations.unshift(conversation);
-        messageStore[id] = [];
-        return route.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify({ conversation }) });
-      }
-      const historyMatch = url.pathname.match(/^\/conversations\/(\d+)\/messages$/);
-      if (historyMatch && method === "GET") {
-        const id = Number(historyMatch[1]);
-        return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ conversation: conversations.find(item => item.id === id), messages: messageStore[id] || [] }) });
-      }
-      if (url.pathname === "/chat" && method === "POST") {
-        const body = request.postDataJSON();
-        const id = Number(body.conversationId);
-        messageStore[id].push(
-          { id: messageStore[id].length + 1, role: "user", content: body.message },
-          { id: messageStore[id].length + 2, role: "assistant", content: "جواب تجريبي محفوظ" }
-        );
-        return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ answer: "جواب تجريبي محفوظ", conversationId: id }) });
-      }
-      return route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ error: "Not mocked" }) });
-    });
-
-    await page.locator("#uness-ai-open").click();
-    await expect(page.locator("#uness-ai-conversations")).toBeVisible();
-    await expect(page.locator("#uness-ai-messages")).toContainText("السؤال القديم");
-    await expect(page.locator("#uness-ai-messages")).toContainText("الجواب القديم");
-
-    await page.locator("#uness-ai-new").click();
-    await expect(page.locator("#uness-ai-conversation-select")).toHaveValue("2");
-    await expect(page.locator("#uness-ai-messages")).toContainText("مرحباً بك في Uness AI");
-
-    await page.locator("#uness-ai-input").fill("سؤال جديد");
-    await page.locator("#uness-ai-send").click();
-    await expect(page.locator("#uness-ai-messages")).toContainText("جواب تجريبي محفوظ");
-
-    await page.locator("#uness-ai-conversation-select").selectOption("1");
-    await expect(page.locator("#uness-ai-messages")).toContainText("السؤال القديم");
-    await expect(page.locator("#uness-ai-messages")).not.toContainText("سؤال جديد");
-    await page.locator("#uness-ai-conversation-select").selectOption("2");
-    await expect(page.locator("#uness-ai-messages")).toContainText("سؤال جديد");
-
-    await page.locator("#uness-ai-close").click();
-    await page.evaluate(() => { window.confirm = () => true; });
-    await page.locator("#menu-btn").click();
-    await expect(page.locator("#menu-logout")).toBeVisible();
-    await page.locator("#menu-logout").click();
-    await expect(page.locator("#gate")).toBeVisible({ timeout: 10000 });
-    expect(await page.evaluate(() => localStorage.getItem("yb-name"))).toBeNull();
-  });
-
   test("Contact page displays the banner and unchanged Instagram reel", async ({ page }) => {
     await page.goto(`${BASE_URL}/contact.html`);
     await expect(page.locator("main .ad-banner")).toBeVisible();
@@ -225,6 +136,30 @@ test.describe("Uness UI smoke checks", () => {
     await expect(page.locator(".ad-banner-email")).toBeVisible();
   });
 
+  test("site-wide Google sign-out from the menu clears the session and returns to the gate", async ({ page }) => {
+    await page.goto(`${BASE_URL}/`);
+    await page.evaluate(() => {
+      const box = { cb: null };
+      window.UnesstudyAuth = {
+        getIdToken: async () => "test-only-token",
+        getApiBaseUrl: () => "https://fake-uness-api.test",
+        getCurrentUser: async () => ({ displayName: "Auth Tester", email: "auth@example.com" }),
+        onAuthStateChanged: (cb) => { box.cb = cb; setTimeout(() => { try { cb({ displayName: "Auth Tester" }); } catch (e) {} }, 0); return () => {}; },
+        signInWithGoogle: async () => ({ displayName: "Auth Tester", email: "auth@example.com" }),
+        signOut: async () => { if (box.cb) box.cb(null); }
+      };
+    });
+    await page.locator("#name-input").fill("Signout Tester");
+    await page.locator("#start-btn").click();
+    await expect(page.locator("#home")).toBeVisible({ timeout: 10000 });
+    await page.locator("#menu-btn").click();
+    await expect(page.locator("#menu-logout")).toBeVisible();
+    await page.evaluate(() => { window.confirm = () => true; });
+    await page.locator("#menu-logout").click();
+    await expect(page.locator("#gate")).toBeVisible({ timeout: 10000 });
+    expect(await page.evaluate(() => localStorage.getItem("yb-name"))).toBeNull();
+  });
+
   test("WhatsApp group invitation appears on every page and remembers dismissal", async ({ page }) => {
     await page.setViewportSize({ width: 1365, height: 900 });
     const paths = [
@@ -267,6 +202,141 @@ test.describe("Uness UI smoke checks", () => {
     expect(mobileMetrics.scrollWidth).toBeLessThanOrEqual(mobileMetrics.width + 1);
     expect(mobileMetrics.barHeight).toBeLessThanOrEqual(48);
     expect(mobileMetrics.headerTop).toBeGreaterThanOrEqual(mobileMetrics.barBottom - 1);
+  });
+
+});
+
+/* ==========================================================================
+   Uness AI — «عالم المحادثة» (إعادة التصميم الكاملة)
+   كل اختبارات هذا المجموعة تستعمل وهمياً للمصادقة (window.UnesstudyAuth)
+   ووهمياً للخادم (اعتراض route على رابط chat): لا يوجد أي اتصال حقيقي بجوجل
+   أو بخدمة الذكاء الاصطناعي داخل CI أبداً.
+   ========================================================================== */
+
+const AI_AUTH_STUB = `
+  (() => {
+    const stub = {
+      getIdToken: async () => "test-token",
+      getCurrentUser: async () => ({ displayName: "Tester", email: "tester@example.com" }),
+      onAuthStateChanged: (cb) => {
+        setTimeout(() => { try { cb({ displayName: "Tester" }); } catch (e) {} }, 0);
+        return () => {};
+      },
+      signInWithGoogle: async () => ({}),
+      signOut: async () => {},
+      getApiBaseUrl: () => "https://ai-backend.test",
+    };
+    try {
+      /* auth.js يحاول استبدال window.UnesstudyAuth عند تحميله — نُبقي الوهم فقط */
+      Object.defineProperty(window, "UnesstudyAuth", {
+        configurable: true,
+        get() { return stub; },
+        set() {},
+      });
+    } catch (e) {}
+  })();
+`;
+
+const AI_MOCK_ANSWER =
+  "هذا **شرح مبسط** لنظرية فيثاغورس.\n\n" +
+  "وسنطبق القانون على مثلث قائم بسيط داخل الامتحان دون تعقيد.\n\n" +
+  "$$a^2 + b^2 = c^2$$\n\n" +
+  "Et maintenant en français : la fonction $f(x)=2x+1$ est affine.";
+
+test.describe("Uness AI chat world (redesign)", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(AI_AUTH_STUB);
+    await page.route("**/chat", route => route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ answer: AI_MOCK_ANSWER })
+    }));
+    await page.setViewportSize({ width: 1365, height: 900 });
+    await page.goto(`${BASE_URL}/`);
+    await page.locator("#name-input").fill("AI Tester");
+    await page.locator("#start-btn").click();
+    await expect(page.locator("#home")).toBeVisible({ timeout: 10000 });
+  });
+
+  test("world opens, mocked answer reveals with math, copy/regen actions and mixed directions", async ({ page }) => {
+    await expect(page.locator("#uness-ai-open")).toBeVisible();
+    await expect(page.locator("#uness-ai-open")).toContainText("Uness AI");
+    await page.locator("#uness-ai-open").click();
+    await expect(page.locator("#uness-ai-panel")).toBeVisible();
+    await expect(page.locator("#uness-ai-title")).toContainText("مساعد Uness");
+
+    await page.locator("#uness-ai-input").fill("اشرح لي نظرية فيثاغورس");
+    await page.locator("#uness-ai-send").click();
+    await expect(page.locator(".ai-bubble-user")).toContainText("نظرية فيثاغورس");
+
+    const bubble = page.locator(".ai-bubble-assistant").last();
+    await expect(bubble).toContainText("شرح مبسط", { timeout: 15000 });
+    await expect(bubble).toContainText("Et maintenant en français");
+    await expect(bubble.locator(".katex").first()).toBeVisible();
+    await expect(page.locator(".ai-msg-actions").last()).toBeVisible();
+
+    /* كل فقرة تحمل dir="auto": العربية rtl والفرنسية ltr */
+    const dirs = await bubble.locator("[dir='auto']").evaluateAll(els =>
+      els.map(e => getComputedStyle(e).direction));
+    expect(dirs).toContain("rtl");
+    expect(dirs).toContain("ltr");
+  });
+
+  test("clicking the revealing bubble skips the typing animation instantly", async ({ page }) => {
+    const longAnswer = Array(160).fill("جملة تجريبية للكشف التدريجي الطويل في مساعد Uness للجبر الأول.").join(" ");
+    await page.route("**/chat", route => route.fulfill({
+      status: 200, contentType: "application/json",
+      body: JSON.stringify({ answer: longAnswer })
+    }));
+    await page.locator("#uness-ai-open").click();
+    await expect(page.locator("#uness-ai-panel")).toBeVisible();
+    await page.locator("#uness-ai-input").fill("أعطني شرحاً طويلاً");
+    await page.locator("#uness-ai-send").click();
+
+    await expect(page.locator(".ai-bubble.is-revealing")).toBeVisible({ timeout: 10000 });
+    await page.locator(".ai-bubble.is-revealing").click();
+    await expect(page.locator(".ai-bubble.is-revealing")).toHaveCount(0, { timeout: 3000 });
+    await expect(page.locator(".ai-bubble-assistant").last()).toContainText("للجبر الأول.");
+  });
+
+  test("closing via the X button or Escape hides the world", async ({ page }) => {
+    await page.locator("#uness-ai-open").click();
+    await expect(page.locator("#uness-ai-panel")).toBeVisible();
+    await page.locator("#uness-ai-close").click();
+    await expect(page.locator("#uness-ai-panel")).toBeHidden();
+
+    await page.locator("#uness-ai-open").click();
+    await expect(page.locator("#uness-ai-panel")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#uness-ai-panel")).toBeHidden();
+    await expect(page.locator("#uness-ai-open")).toBeFocused();
+  });
+
+  test("no horizontal overflow with the world open at 360/390/768/1440", async ({ page }) => {
+    for (const width of [360, 390, 768, 1440]) {
+      await page.setViewportSize({ width, height: width >= 768 ? 900 : 780 });
+      await page.locator("#uness-ai-open").click();
+      await expect(page.locator("#uness-ai-panel")).toBeVisible();
+      const m = await page.evaluate(() => ({
+        w: document.documentElement.clientWidth,
+        sw: document.documentElement.scrollWidth
+      }));
+      expect(m.sw).toBeLessThanOrEqual(m.w + 1);
+      await page.locator("#uness-ai-close").click();
+      await expect(page.locator("#uness-ai-panel")).toBeHidden();
+    }
+  });
+
+  test("launcher works on inner pages and sits above the WhatsApp button", async ({ page }) => {
+    await page.goto(`${BASE_URL}/tools.html`);
+    await expect(page.locator("#uness-ai-open")).toBeVisible();
+    const aiBox = await page.locator("#uness-ai-open").boundingBox();
+    const waBox = await page.locator("#wa-fab").boundingBox();
+    expect(aiBox.y).toBeLessThan(waBox.y);
+    await page.locator("#uness-ai-open").click();
+    await expect(page.locator("#uness-ai-panel")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#uness-ai-panel")).toBeHidden();
   });
 
 });
