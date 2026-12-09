@@ -203,7 +203,7 @@ body.no-scroll{ overflow:hidden; }
   background:rgba(10,14,30,.55);
   backdrop-filter:blur(4px);
   -webkit-backdrop-filter:blur(4px);
-  display:flex; align-items:center;justify-content:center;
+  display:flex; align-items:center; justify-content:center;
   padding:18px;
   opacity:0; transition:opacity .25s ease;
 }
