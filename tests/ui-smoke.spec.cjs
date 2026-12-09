@@ -119,7 +119,7 @@ test.describe("Uness UI smoke checks", () => {
     await page.goto(`${BASE_URL}/`);
     await page.locator("#name-input").fill("Mobile Tester");
     await page.locator("#start-btn").click();
-    await expect(page.locator("#home")).toBeVisible({ timeout: 10000 });
+    await expect(page.locator("#home")).toBeVisible({ timeout:10000 });
     await expect(page.locator("#uness-ai-open")).toBeVisible();
     const aiBox = await page.locator("#uness-ai-open").boundingBox();
     const waBox = await page.locator("#wa-fab").boundingBox();
