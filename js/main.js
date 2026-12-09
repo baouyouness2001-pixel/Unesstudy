@@ -504,7 +504,7 @@ function buildGroupInviteBar(){
     "#group-invite-bar .group-invite-close:hover{background:rgba(0,0,0,.12);}",
     "#group-invite-bar a:focus-visible,#group-invite-bar button:focus-visible{outline:2px solid #fff;outline-offset:2px;}",
     "@media(max-width:480px){#group-invite-bar{padding:5px 8px;}#group-invite-bar .group-invite-inner{gap:6px;}#group-invite-bar .group-invite-icon,#group-invite-bar .group-invite-icon svg{width:19px;height:19px;}#group-invite-bar .group-invite-icon{flex-basis:19px;}#group-invite-bar .group-invite-text{font-size:.76rem;text-align:start;}#group-invite-bar .group-invite-join{min-height:28px;padding:4px 9px;font-size:.7rem;}#group-invite-bar .group-invite-close{flex-basis:24px;width:24px;height:24px;font-size:20px;}}",
-    "@media print{#group-invite-bar{display:none!important;}"
+    "@media print{#group-invite-bar{display:none!important;}}"
   ].join("\n");
   document.head.appendChild(style);
 
