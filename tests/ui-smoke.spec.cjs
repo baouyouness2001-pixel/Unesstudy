@@ -140,16 +140,12 @@ test.describe("Uness UI smoke checks", () => {
     await page.locator("#uness-ai-conversation-select").selectOption("2");
     await expect(page.locator("#uness-ai-messages")).toContainText("سؤال جديد");
 
-    console.log("logout-flow: before opening menu");
+    await page.locator("#uness-ai-close").click();
     await page.evaluate(() => { window.confirm = () => true; });
     await page.locator("#menu-btn").click();
-    console.log("logout-flow: menu opened");
     await expect(page.locator("#menu-logout")).toBeVisible();
-    console.log("logout-flow: logout button visible");
     await page.locator("#menu-logout").click();
-    console.log("logout-flow: logout clicked");
     await expect(page.locator("#gate")).toBeVisible({ timeout: 10000 });
-    console.log("logout-flow: returned to entry gate");
     expect(await page.evaluate(() => localStorage.getItem("yb-name"))).toBeNull();
   });
 
