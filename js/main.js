@@ -371,7 +371,6 @@ function buildFab(){
       const auth=await ensureAuthModule();
       await handleAuthUser(await auth.getCurrentUser());
     }catch(error){authBox.hidden=false;status.textContent="تعذر التحقق من جلسة Google. حاول تحديث الصفحة.";}
-    }
     input.focus();
   }
   function closeChat(){panel.hidden=true;open.setAttribute("aria-expanded","false");open.focus();}
