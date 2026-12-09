@@ -460,11 +460,19 @@ function syncMenuAuthControl(){
   const button = $("#menu-logout");
   if(!button || button.dataset.authObserver === "true") return;
   button.dataset.authObserver = "true";
-  loadMenuAuthModule().then(auth=>{
-    if(typeof auth.onAuthStateChanged !== "function") return;
-    auth.onAuthStateChanged(user=>{
-      button.hidden = !user;
-    });
+  loadMenuAuthModule().then(async auth=>{
+    if(typeof auth.getCurrentUser === "function"){
+      try{
+        button.hidden = !(await auth.getCurrentUser());
+      }catch(error){
+        button.hidden = true;
+      }
+    }
+    if(typeof auth.onAuthStateChanged === "function"){
+      auth.onAuthStateChanged(user=>{
+        button.hidden = !user;
+      });
+    }
   }).catch(()=>{
     button.hidden = true;
     button.dataset.authObserver = "";
