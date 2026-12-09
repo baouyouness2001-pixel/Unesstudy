@@ -390,6 +390,7 @@
     var activeConversationId = null;
     var conversations = [];
     var historyRequest = 0;
+    var historyLoadPromise = Promise.resolve();
     var busy = false;
     var stick = true;              /* الالتصاق بالأسفل أثناء الكشف */
     var lastUserMessage = "";      /* لإعادة التوليد */
@@ -901,6 +902,7 @@
         }
       }
       authBox.hidden = true;
+      try { await historyLoadPromise; } catch (e) {}
 
       if (!navigator.onLine) {
         addErrorBubble("أنت غير متصل بالإنترنت الآن. تحقق من الاتصال ثم حاول مجدداً.", message);
@@ -984,7 +986,7 @@
       document.body.classList.add("ai-chat-open");
       if (!atmos) atmos = startAtmosphere($("#uness-ai-canvas"));
       if (!messages.childElementCount) renderWelcome();
-      syncAuthAndHistory();
+      historyLoadPromise = syncAuthAndHistory();
       input.focus({ preventScroll: true });
       trapFocusStart();
     }
