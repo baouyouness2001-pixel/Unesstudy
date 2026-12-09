@@ -66,11 +66,75 @@
     return credential && credential.user ? credential.user : null;
   }
 
-  async function getIdToken(forceRefresh) {
+  let authObserverStarted = false;
+  let authObserverError = null;
+  let currentUser = null;
+  let authStateSettled = false;
+  let resolveAuthState;
+  const authStateReady = new Promise((resolve) => { resolveAuthState = resolve; });
+  const authStateListeners = new Set();
+
+  function startAuthObserver() {
+    if (authObserverStarted) return;
+    authObserverStarted = true;
+    initFirebase().then((auth) => {
+      auth.onAuthStateChanged((user) => {
+        currentUser = user || null;
+        authStateSettled = true;
+        if (resolveAuthState) {
+          resolveAuthState(currentUser);
+          resolveAuthState = null;
+        }
+        authStateListeners.forEach((listener) => {
+          try { listener(currentUser); } catch (error) {
+            console.error("[Unesstudy Auth Listener]", error);
+          }
+        });
+      }, (error) => {
+        authObserverError = error;
+        authStateSettled = true;
+        if (resolveAuthState) {
+          resolveAuthState(null);
+          resolveAuthState = null;
+        }
+      });
+    }).catch((error) => {
+      authObserverError = error;
+      authStateSettled = true;
+      if (resolveAuthState) {
+        resolveAuthState(null);
+        resolveAuthState = null;
+      }
+    });
+  }
+
+  async function waitForAuthState() {
     if (!API_KEY_READY) throw new Error("Firebase configuration is not complete");
-    const auth = await initFirebase();
-    const user = auth.currentUser;
-    if (!user) throw new Error("Google sign-in is required");
+    startAuthObserver();
+    await authStateReady;
+    if (authObserverError) throw authObserverError;
+    return currentUser;
+  }
+
+  function onAuthStateChanged(listener) {
+    if (typeof listener !== "function") return () => {};
+    authStateListeners.add(listener);
+    startAuthObserver();
+    if (authStateSettled) listener(currentUser);
+    return () => authStateListeners.delete(listener);
+  }
+
+  async function getCurrentUser() {
+    return waitForAuthState();
+  }
+
+  async function getIdToken(forceRefresh) {
+    const user = await waitForAuthState();
+    if (!user) {
+      const error = new Error("Google sign-in is required");
+      error.code = "auth/no-current-user";
+      throw error;
+    }
     return user.getIdToken(!!forceRefresh);
   }
 
@@ -82,6 +146,8 @@
 
   window.UnesstudyAuth = Object.freeze({
     getIdToken,
+    getCurrentUser,
+    onAuthStateChanged,
     signInWithGoogle,
     signOut,
     getApiBaseUrl: () => API_BASE_URL || "",
