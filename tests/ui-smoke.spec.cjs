@@ -217,6 +217,7 @@ const AI_AUTH_STUB = `
   (() => {
     let currentUser = { displayName: "Tester", email: "tester@example.com" };
     let authListener = null;
+    sessionStorage.setItem("uness-ai-google-approved", "1");
     const stub = {
       getIdToken: async () => {
         if (!currentUser) throw new Error("Google sign-in is required");
@@ -229,6 +230,7 @@ const AI_AUTH_STUB = `
         return () => { authListener = null; };
       },
       signInWithGoogle: async () => {
+        sessionStorage.setItem("uness-ai-google-approved", "1");
         currentUser = { displayName: "Tester", email: "tester@example.com" };
         if (authListener) authListener(currentUser);
         return currentUser;
@@ -288,8 +290,11 @@ test.describe("Uness AI chat world (redesign)", () => {
     await expect(page.locator("#home")).toBeVisible({ timeout: 10000 });
   });
 
-  test("AI stays locked until Google login and locks again after sign-out", async ({ page }) => {
-    await page.evaluate(() => window.__setAIAuthUser(null));
+  test("AI requires explicit Google approval in this browser session, even with a remembered Firebase user", async ({ page }) => {
+    await page.evaluate(() => {
+      sessionStorage.removeItem("uness-ai-google-approved");
+      window.__setAIAuthUser({ displayName: "Tester", email: "tester@example.com" });
+    });
     await page.locator("#uness-ai-open").click();
     await expect(page.locator("#uness-ai-auth")).toBeVisible();
     await expect(page.locator("#uness-ai-form")).toBeHidden();
@@ -300,7 +305,7 @@ test.describe("Uness AI chat world (redesign)", () => {
     page.on("request", request => {
       if (request.url().includes("/chat")) chatRequests++;
     });
-    await page.evaluate(() => window.__setAIAuthUser({ displayName: "Tester", email: "tester@example.com" }));
+    await page.locator("#uness-ai-google").click();
     await expect(page.locator("#uness-ai-auth")).toBeHidden();
     await expect(page.locator("#uness-ai-form")).toBeVisible();
     await page.locator("#uness-ai-input").fill("سؤال تجريبي");
