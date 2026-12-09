@@ -372,11 +372,11 @@ test.describe("Uness AI chat world (redesign)", () => {
           body: JSON.stringify({ conversation })
         });
       }
-      const match = url.pathname.match(/^\\/conversations\\/(\\d+)\\/messages$/);
-      if (match && method === "GET") {
+      const pathParts = url.pathname.split("/");
+      if (pathParts.length === 4 && pathParts[1] === "conversations" && pathParts[3] === "messages" && method === "GET") {
         return route.fulfill({
           status: 200, contentType: "application/json",
-          body: JSON.stringify({ messages: messagesById[match[1]] || [] })
+          body: JSON.stringify({ messages: messagesById[pathParts[2]] || [] })
         });
       }
       return route.continue();
