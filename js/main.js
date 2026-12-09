@@ -420,6 +420,7 @@ function buildFab(){
       activeConversationId=null; conversations=[]; pendingMessage="";
       conversationsBar.hidden=true;
       showWelcome();
+      authBox.hidden=false;
       status.textContent="تم تسجيل الخروج بنجاح.";
       logout.hidden=true;
     }catch(error){
