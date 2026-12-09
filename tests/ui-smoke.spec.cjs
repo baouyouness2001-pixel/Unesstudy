@@ -246,36 +246,28 @@ const AI_MOCK_ANSWER =
 test.describe("Uness AI chat world (redesign)", () => {
   test.beforeEach(async ({ page }) => {
     await page.addInitScript(AI_AUTH_STUB);
-    await page.route("**/chat", route => {
-      const origin = route.request().headers().origin || "http://127.0.0.1:4173";
-      if (route.request().method() === "OPTIONS") {
-        return route.fulfill({ status: 204, headers: {
-          "Access-Control-Allow-Origin": origin,
-          "Access-Control-Allow-Methods": "POST, OPTIONS",
-          "Access-Control-Allow-Headers": "Authorization, Content-Type"
-        }});
-      }
-      return route.fulfill({
-        status: 200, contentType: "application/json",
-        headers: { "Access-Control-Allow-Origin": origin },
-        body: JSON.stringify({ answer: AI_MOCK_ANSWER })
-      });
-    });
+    const defaultConversations = [];
+    let nextDefaultConversationId = 1;
+    await page.route("**/chat", route => route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ answer: AI_MOCK_ANSWER })
+    }));
     await page.route("**/conversations**", route => {
-      const url = new URL(route.request().url());
-      const origin = route.request().headers().origin || "http://127.0.0.1:4173";
-      if (route.request().method() === "OPTIONS") {
-        return route.fulfill({ status: 204, headers: {
-          "Access-Control-Allow-Origin": origin,
-          "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-          "Access-Control-Allow-Headers": "Authorization, Content-Type"
-        }});
+      const request = route.request();
+      const url = new URL(request.url());
+      if (url.pathname.endsWith("/messages")) {
+        return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ messages: [] }) });
       }
-      const body = url.pathname.endsWith("/messages") ? { messages: [] } : { conversations: [] };
+      if (url.pathname === "/conversations" && request.method() === "POST") {
+        const body = request.postDataJSON();
+        const conversation = { id: nextDefaultConversationId++, title: body.title };
+        defaultConversations.push(conversation);
+        return route.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify({ conversation }) });
+      }
       return route.fulfill({
         status: 200, contentType: "application/json",
-        headers: { "Access-Control-Allow-Origin": origin },
-        body: JSON.stringify(body)
+        body: JSON.stringify({ conversations: defaultConversations.slice().reverse() })
       });
     });
     await page.setViewportSize({ width: 1365, height: 900 });
