@@ -246,17 +246,37 @@ const AI_MOCK_ANSWER =
 test.describe("Uness AI chat world (redesign)", () => {
   test.beforeEach(async ({ page }) => {
     await page.addInitScript(AI_AUTH_STUB);
-    await page.route("**/chat", route => route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: JSON.stringify({ answer: AI_MOCK_ANSWER })
-    }));
+    await page.route("**/chat", route => {
+      const origin = route.request().headers().origin || "http://127.0.0.1:4173";
+      if (route.request().method() === "OPTIONS") {
+        return route.fulfill({ status: 204, headers: {
+          "Access-Control-Allow-Origin": origin,
+          "Access-Control-Allow-Methods": "POST, OPTIONS",
+          "Access-Control-Allow-Headers": "Authorization, Content-Type"
+        }});
+      }
+      return route.fulfill({
+        status: 200, contentType: "application/json",
+        headers: { "Access-Control-Allow-Origin": origin },
+        body: JSON.stringify({ answer: AI_MOCK_ANSWER })
+      });
+    });
     await page.route("**/conversations**", route => {
       const url = new URL(route.request().url());
-      if (url.pathname.endsWith("/messages")) {
-        return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ messages: [] }) });
+      const origin = route.request().headers().origin || "http://127.0.0.1:4173";
+      if (route.request().method() === "OPTIONS") {
+        return route.fulfill({ status: 204, headers: {
+          "Access-Control-Allow-Origin": origin,
+          "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+          "Access-Control-Allow-Headers": "Authorization, Content-Type"
+        }});
       }
-      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ conversations: [] }) });
+      const body = url.pathname.endsWith("/messages") ? { messages: [] } : { conversations: [] };
+      return route.fulfill({
+        status: 200, contentType: "application/json",
+        headers: { "Access-Control-Allow-Origin": origin },
+        body: JSON.stringify(body)
+      });
     });
     await page.setViewportSize({ width: 1365, height: 900 });
     await page.goto(`${BASE_URL}/`);
@@ -356,9 +376,18 @@ test.describe("Uness AI chat world (redesign)", () => {
       const request = route.request();
       const url = new URL(request.url());
       const method = request.method();
+      const origin = request.headers().origin || "http://127.0.0.1:4173";
+      if (method === "OPTIONS") {
+        return route.fulfill({ status: 204, headers: {
+          "Access-Control-Allow-Origin": origin,
+          "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+          "Access-Control-Allow-Headers": "Authorization, Content-Type"
+        }});
+      }
+      const cors = { "Access-Control-Allow-Origin": origin };
       if (url.pathname === "/conversations" && method === "GET") {
         return route.fulfill({
-          status: 200, contentType: "application/json",
+          status: 200, contentType: "application/json", headers: cors,
           body: JSON.stringify({ conversations: conversations.slice().reverse() })
         });
       }
@@ -368,14 +397,14 @@ test.describe("Uness AI chat world (redesign)", () => {
         conversations.push(conversation);
         messagesById[String(conversation.id)] = [];
         return route.fulfill({
-          status: 201, contentType: "application/json",
+          status: 201, contentType: "application/json", headers: cors,
           body: JSON.stringify({ conversation })
         });
       }
       const pathParts = url.pathname.split("/");
       if (pathParts.length === 4 && pathParts[1] === "conversations" && pathParts[3] === "messages" && method === "GET") {
         return route.fulfill({
-          status: 200, contentType: "application/json",
+          status: 200, contentType: "application/json", headers: cors,
           body: JSON.stringify({ messages: messagesById[pathParts[2]] || [] })
         });
       }
@@ -383,12 +412,22 @@ test.describe("Uness AI chat world (redesign)", () => {
     });
 
     await page.route("**/chat", async route => {
-      const body = route.request().postDataJSON();
+      const request = route.request();
+      const origin = request.headers().origin || "http://127.0.0.1:4173";
+      if (request.method() === "OPTIONS") {
+        return route.fulfill({ status: 204, headers: {
+          "Access-Control-Allow-Origin": origin,
+          "Access-Control-Allow-Methods": "POST, OPTIONS",
+          "Access-Control-Allow-Headers": "Authorization, Content-Type"
+        }});
+      }
+      const body = request.postDataJSON();
       const id = String(body.conversationId);
       messagesById[id].push({ role: "user", content: body.message });
       messagesById[id].push({ role: "assistant", content: "جواب محفوظ من Uness AI" });
       return route.fulfill({
         status: 200, contentType: "application/json",
+        headers: { "Access-Control-Allow-Origin": origin },
         body: JSON.stringify({ answer: "جواب محفوظ من Uness AI", conversationId: Number(id) })
       });
     });
