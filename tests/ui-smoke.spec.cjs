@@ -83,7 +83,8 @@ test.describe("Uness UI smoke checks", () => {
         getApiBaseUrl: () => "https://fake-uness-api.test",
         getCurrentUser: async () => user,
         onAuthStateChanged: () => () => {},
-        signInWithGoogle: async () => user
+        signInWithGoogle: async () => user,
+        signOut: async () => {}
       };
     });
 
