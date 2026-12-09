@@ -395,6 +395,12 @@
     var lastUserMessage = "";      /* لإعادة التوليد */
     var revealTimers = [];
 
+    function setBusy(value) {
+      busy = !!value;
+      input.disabled = busy;
+      syncComposer();
+    }
+
     /* ---------- حالة الحجم ---------- */
     var sizes = ["sm", "md", "lg"];
     var sizeIdx = Math.max(0, sizes.indexOf(aiGet("yb-ai-font", "md")));
@@ -1126,7 +1132,10 @@
         await loadConversations(null, true);
         var pending = pendingMessage;
         pendingMessage = "";
-        if (pending) await submitMessage(pending, { knownToken: token });
+        if (pending) {
+          activeConversationId = null;
+          await submitMessage(pending, { knownToken: token });
+        }
         else status.textContent = "تم تسجيل الدخول. اكتب سؤالك الآن.";
       } catch (error) {
         status.textContent = error.message || "تعذر تسجيل الدخول باستخدام Google.";
