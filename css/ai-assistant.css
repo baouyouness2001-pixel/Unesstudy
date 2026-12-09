@@ -613,3 +613,31 @@ body.ai-chat-open{ overflow:hidden; }
   .ai-panel{ opacity:1; transform:none; }
   .ai-overlay:not(.show) .ai-panel{ opacity:0; }
 }
+
+
+/* ---------- 6-b) لائحة المحادثات المحفوظة ---------- */
+.ai-history-list{
+  display:flex; flex-direction:column; gap:4px;
+  max-height:220px; overflow:auto;
+  margin:4px 0 6px; padding:5px;
+  border-radius:11px;
+  background:rgba(255,255,255,.055);
+  overscroll-behavior:contain;
+}
+.ai-history-list[hidden]{ display:none!important; }
+.ai-history-item{
+  display:block; width:100%; min-width:0;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  padding:9px 10px; border:1px solid transparent; border-radius:8px;
+  background:transparent; color:#e7ecff;
+  text-align:right; font:inherit; font-size:.78rem; cursor:pointer;
+}
+.ai-history-item:hover,
+.ai-history-item[aria-current="true"]{
+  background:rgba(129,166,255,.16);
+  border-color:rgba(129,166,255,.22);
+}
+.ai-history-empty{
+  margin:0; padding:10px 8px;
+  color:#b9c8f2; font-size:.76rem; text-align:center;
+}
