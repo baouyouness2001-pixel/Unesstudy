@@ -259,6 +259,24 @@ function buildFab(){
   const newConversationButton=$("#uness-ai-new");
   let pendingMessage="", activeConversationId=null, conversations=[], historyRequest=0;
 
+  let authModulePromise=null;
+  function ensureAuthModule(){
+    if(window.UnesstudyAuth) return Promise.resolve(window.UnesstudyAuth);
+    if(authModulePromise) return authModulePromise;
+    authModulePromise=new Promise((resolve,reject)=>{
+      const script=document.createElement("script");
+      script.src="js/auth.js";
+      script.async=true;
+      script.onload=()=>{
+        if(window.UnesstudyAuth) resolve(window.UnesstudyAuth);
+        else reject(new Error("تعذر تحميل خدمة تسجيل الدخول."));
+      };
+      script.onerror=()=>reject(new Error("تعذر تحميل ملف تسجيل الدخول."));
+      document.head.appendChild(script);
+    }).catch(error=>{authModulePromise=null;throw error;});
+    return authModulePromise;
+  }
+
   function showWelcome(){
     messages.innerHTML='<div class="uness-ai-welcome"><span class="uness-ai-welcome-icon">✦</span><strong>مرحباً بك في Uness AI</strong><p>أنا مساعدك الدراسي. اسألني على الدروس أو التمارين أو أي فكرة بغيتي تفهمها.</p></div>';
   }
@@ -275,9 +293,9 @@ function buildFab(){
     newConversationButton.disabled=busy; conversationSelect.disabled=busy;
   }
   async function apiRequest(path,options){
-    if(!window.UnesstudyAuth) throw new Error("خدمة تسجيل الدخول غير متاحة.");
-    const token=await window.UnesstudyAuth.getIdToken(false);
-    const base=window.UnesstudyAuth.getApiBaseUrl();
+    const auth=await ensureAuthModule();
+    const token=await auth.getIdToken(false);
+    const base=auth.getApiBaseUrl();
     if(!base) throw new Error("رابط خدمة Uness AI غير مضبوط.");
     const response=await fetch(base.replace(/\/+$/,"")+path,{
       method:(options&&options.method)||"GET",
@@ -349,17 +367,17 @@ function buildFab(){
   async function openChat(){
     if(document.body.classList.contains("entry-pending")) return;
     panel.hidden=false; open.setAttribute("aria-expanded","true");
-    if(window.UnesstudyAuth&&typeof window.UnesstudyAuth.getCurrentUser==="function"){
-      try{await handleAuthUser(await window.UnesstudyAuth.getCurrentUser());}
-      catch(error){authBox.hidden=false;status.textContent="تعذر التحقق من جلسة Google. حاول تحديث الصفحة.";}
+    try{
+      const auth=await ensureAuthModule();
+      await handleAuthUser(await auth.getCurrentUser());
+    }catch(error){authBox.hidden=false;status.textContent="تعذر التحقق من جلسة Google. حاول تحديث الصفحة.";}
     }
     input.focus();
   }
   function closeChat(){panel.hidden=true;open.setAttribute("aria-expanded","false");open.focus();}
   async function sendMessage(value){
     const message=String(value||"").trim(); if(!message) return;
-    if(!window.UnesstudyAuth){status.textContent="خدمة تسجيل الدخول غير متاحة.";return;}
-    try{await window.UnesstudyAuth.getIdToken(false);}
+    try{await (await ensureAuthModule()).getIdToken(false);}
     catch(error){
       if(error&&error.code==="auth/no-current-user"){
         pendingMessage=message;authBox.hidden=false;status.textContent="تسجيل الدخول مطلوب قبل بدء المحادثة.";
@@ -403,17 +421,18 @@ function buildFab(){
   google.addEventListener("click",async()=>{
     google.disabled=true;google.textContent="جارٍ الاتصال بـ Google...";
     try{
-      await window.UnesstudyAuth.signInWithGoogle();
-      await handleAuthUser(await window.UnesstudyAuth.getCurrentUser());
+      const auth=await ensureAuthModule();
+      await auth.signInWithGoogle();
+      await handleAuthUser(await auth.getCurrentUser());
       const pending=pendingMessage;pendingMessage="";
       if(pending) await sendMessage(pending);
       else status.textContent="تم تسجيل الدخول. اكتب سؤالك الآن.";
     }catch(error){status.textContent=error.message||"تعذر تسجيل الدخول باستخدام Google.";}
     finally{google.disabled=false;google.textContent="المتابعة باستخدام Google";}
   });
-  if(window.UnesstudyAuth&&typeof window.UnesstudyAuth.onAuthStateChanged==="function"){
-    window.UnesstudyAuth.onAuthStateChanged(user=>{handleAuthUser(user);});
-  }
+  ensureAuthModule().then(auth=>{
+    if(typeof auth.onAuthStateChanged==="function") auth.onAuthStateChanged(user=>{handleAuthUser(user);});
+  }).catch(error=>{status.textContent=error.message||"تعذر تحميل خدمة تسجيل الدخول.";});
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!panel.hidden)closeChat();});
 }
 
