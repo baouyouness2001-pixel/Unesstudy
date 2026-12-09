@@ -490,6 +490,8 @@
 .ai-auth button:disabled{ opacity:.55; cursor:wait; }
 
 /* ---------- 10) المُركِّب (منطقة الكتابة) ---------- */
+.ai-compose[hidden],.ai-head-btn[hidden]{display:none!important}
+
 .ai-compose{
   position:relative; z-index:2;
   display:flex; align-items:flex-end; gap:8px;
