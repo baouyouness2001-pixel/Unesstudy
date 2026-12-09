@@ -246,11 +246,30 @@ const AI_MOCK_ANSWER =
 test.describe("Uness AI chat world (redesign)", () => {
   test.beforeEach(async ({ page }) => {
     await page.addInitScript(AI_AUTH_STUB);
+    const defaultConversations = [];
+    let nextDefaultConversationId = 1;
     await page.route("**/chat", route => route.fulfill({
       status: 200,
       contentType: "application/json",
       body: JSON.stringify({ answer: AI_MOCK_ANSWER })
     }));
+    await page.route("**/conversations**", route => {
+      const request = route.request();
+      const url = new URL(request.url());
+      if (url.pathname.endsWith("/messages")) {
+        return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ messages: [] }) });
+      }
+      if (url.pathname === "/conversations" && request.method() === "POST") {
+        const body = request.postDataJSON();
+        const conversation = { id: nextDefaultConversationId++, title: body.title };
+        defaultConversations.push(conversation);
+        return route.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify({ conversation }) });
+      }
+      return route.fulfill({
+        status: 200, contentType: "application/json",
+        body: JSON.stringify({ conversations: defaultConversations.slice().reverse() })
+      });
+    });
     await page.setViewportSize({ width: 1365, height: 900 });
     await page.goto(`${BASE_URL}/`);
     await page.locator("#name-input").fill("AI Tester");
@@ -337,6 +356,97 @@ test.describe("Uness AI chat world (redesign)", () => {
     await expect(page.locator("#uness-ai-panel")).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(page.locator("#uness-ai-panel")).toBeHidden();
+  });
+
+
+  test("creates uniquely titled conversations, saves messages and restores history after reload", async ({ page }) => {
+    const conversations = [];
+    const messagesById = {};
+    let nextId = 1;
+
+    await page.route("**/conversations**", async route => {
+      const request = route.request();
+      const url = new URL(request.url());
+      const method = request.method();
+      const origin = request.headers().origin || "http://127.0.0.1:4173";
+      if (method === "OPTIONS") {
+        return route.fulfill({ status: 204, headers: {
+          "Access-Control-Allow-Origin": origin,
+          "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+          "Access-Control-Allow-Headers": "Authorization, Content-Type"
+        }});
+      }
+      const cors = { "Access-Control-Allow-Origin": origin };
+      if (url.pathname === "/conversations" && method === "GET") {
+        return route.fulfill({
+          status: 200, contentType: "application/json", headers: cors,
+          body: JSON.stringify({ conversations: conversations.slice().reverse() })
+        });
+      }
+      if (url.pathname === "/conversations" && method === "POST") {
+        const body = request.postDataJSON();
+        const conversation = { id: nextId++, title: body.title, updated_at: new Date().toISOString() };
+        conversations.push(conversation);
+        messagesById[String(conversation.id)] = [];
+        return route.fulfill({
+          status: 201, contentType: "application/json", headers: cors,
+          body: JSON.stringify({ conversation })
+        });
+      }
+      const pathParts = url.pathname.split("/");
+      if (pathParts.length === 4 && pathParts[1] === "conversations" && pathParts[3] === "messages" && method === "GET") {
+        return route.fulfill({
+          status: 200, contentType: "application/json", headers: cors,
+          body: JSON.stringify({ messages: messagesById[pathParts[2]] || [] })
+        });
+      }
+      return route.continue();
+    });
+
+    await page.route("**/chat", async route => {
+      const request = route.request();
+      const origin = request.headers().origin || "http://127.0.0.1:4173";
+      if (request.method() === "OPTIONS") {
+        return route.fulfill({ status: 204, headers: {
+          "Access-Control-Allow-Origin": origin,
+          "Access-Control-Allow-Methods": "POST, OPTIONS",
+          "Access-Control-Allow-Headers": "Authorization, Content-Type"
+        }});
+      }
+      const body = request.postDataJSON();
+      const id = String(body.conversationId);
+      messagesById[id].push({ role: "user", content: body.message });
+      messagesById[id].push({ role: "assistant", content: "جواب محفوظ من Uness AI" });
+      return route.fulfill({
+        status: 200, contentType: "application/json",
+        headers: { "Access-Control-Allow-Origin": origin },
+        body: JSON.stringify({ answer: "جواب محفوظ من Uness AI", conversationId: Number(id) })
+      });
+    });
+
+    await page.locator("#uness-ai-open").click();
+    await expect(page.locator("#uness-ai-panel")).toBeVisible();
+    await page.locator("#uness-ai-input").fill("اشرح قانون نيوتن");
+    await page.locator("#uness-ai-send").click();
+    await expect(page.locator(".ai-bubble-assistant").last()).toContainText("جواب محفوظ من Uness AI", { timeout: 10000 });
+    expect(conversations).toHaveLength(1);
+    expect(conversations[0].title).toContain("اشرح قانون نيوتن");
+
+    await page.locator("#uness-ai-menu-btn").click();
+    await page.locator("#uness-ai-history-btn").click();
+    await expect(page.locator(".ai-history-item")).toHaveText("اشرح قانون نيوتن");
+
+    await page.locator("#uness-ai-newchat").click();
+    await page.locator("#uness-ai-input").fill("اشرح قانون نيوتن");
+    await page.locator("#uness-ai-send").click();
+    await expect(page.locator(".ai-bubble-assistant").last()).toContainText("جواب محفوظ من Uness AI", { timeout: 10000 });
+    expect(conversations).toHaveLength(2);
+    expect(conversations[1].title).not.toBe(conversations[0].title);
+
+    await page.reload();
+    await page.locator("#uness-ai-open").click();
+    await expect(page.locator(".ai-bubble-user").first()).toContainText("اشرح قانون نيوتن", { timeout: 10000 });
+    await expect(page.locator(".ai-bubble-assistant").first()).toContainText("جواب محفوظ من Uness AI");
   });
 
 });
