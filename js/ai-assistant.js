@@ -168,7 +168,7 @@
         i++;
       }
       var pText = p.join("\n");
-      var hasSyntax = /\*\*|`|\\(|\\\[|\$\$|^\s*[-*#>|]|\|/.test(pText);
+      var hasSyntax = /\*\*|`|\\\(|\\\[|\$\$|^\s*[-*#>|]|\|/.test(pText);
       blocks.push({
         type: hasSyntax ? "rich" : "text",
         text: pText,
@@ -184,7 +184,7 @@
 
   /* هل الكتلة قابلة للكشف كلمة بكلمة؟ (نص عادي بلا أي صيغة أو رمز تنسيق) */
   function isPlainRevealable(block) {
-    return block.type === "text" && !/[*`~#>|$\\]|<|&/.test(block.text);
+    return block.type === "text" && !/[*`~#>|\$\\]|<|&/.test(block.text);
   }
 
   /* ======================================================================
