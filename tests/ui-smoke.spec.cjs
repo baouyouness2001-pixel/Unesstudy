@@ -59,6 +59,86 @@ test.describe("Uness UI smoke checks", () => {
     expect(await page.evaluate(()=>localStorage.getItem("yb-name"))).toBeTruthy();
   });
 
+
+  test("Uness AI loads saved conversations, creates a new one and switches history", async ({ page }) => {
+    await page.goto(`${BASE_URL}/`);
+    await page.locator("#name-input").fill("Conversation Tester");
+    await page.locator("#start-btn").click();
+    await expect(page.locator("#home")).toBeVisible({ timeout: 10000 });
+
+    let nextId = 2;
+    const conversations = [{ id: 1, title: "المحادثة السابقة", updated_at: "2026-12-09" }];
+    const messageStore = {
+      1: [
+        { id: 1, role: "user", content: "السؤال القديم" },
+        { id: 2, role: "assistant", content: "الجواب القديم" }
+      ],
+      2: []
+    };
+
+    await page.evaluate(() => {
+      const user = { displayName: "Test User", email: "test@example.com" };
+      window.UnesstudyAuth = {
+        getIdToken: async () => "test-only-token",
+        getApiBaseUrl: () => "https://fake-uness-api.test",
+        getCurrentUser: async () => user,
+        onAuthStateChanged: () => () => {},
+        signInWithGoogle: async () => user
+      };
+    });
+
+    await page.route("https://fake-uness-api.test/**", async route => {
+      const request = route.request();
+      const url = new URL(request.url());
+      const method = request.method();
+
+      if (url.pathname === "/conversations" && method === "GET") {
+        return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ conversations }) });
+      }
+      if (url.pathname === "/conversations" && method === "POST") {
+        const id = nextId++;
+        const conversation = { id, title: "محادثة جديدة", updated_at: "2026-12-09" };
+        conversations.unshift(conversation);
+        messageStore[id] = [];
+        return route.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify({ conversation }) });
+      }
+      const historyMatch = url.pathname.match(/^\/conversations\/(\d+)\/messages$/);
+      if (historyMatch && method === "GET") {
+        const id = Number(historyMatch[1]);
+        return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ conversation: conversations.find(item => item.id === id), messages: messageStore[id] || [] }) });
+      }
+      if (url.pathname === "/chat" && method === "POST") {
+        const body = request.postDataJSON();
+        const id = Number(body.conversationId);
+        messageStore[id].push(
+          { id: messageStore[id].length + 1, role: "user", content: body.message },
+          { id: messageStore[id].length + 2, role: "assistant", content: "جواب تجريبي محفوظ" }
+        );
+        return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ answer: "جواب تجريبي محفوظ", conversationId: id }) });
+      }
+      return route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ error: "Not mocked" }) });
+    });
+
+    await page.locator("#uness-ai-open").click();
+    await expect(page.locator("#uness-ai-conversations")).toBeVisible();
+    await expect(page.locator("#uness-ai-messages")).toContainText("السؤال القديم");
+    await expect(page.locator("#uness-ai-messages")).toContainText("الجواب القديم");
+
+    await page.locator("#uness-ai-new").click();
+    await expect(page.locator("#uness-ai-conversation-select")).toHaveValue("2");
+    await expect(page.locator("#uness-ai-messages")).toContainText("مرحباً بك في Uness AI");
+
+    await page.locator("#uness-ai-input").fill("سؤال جديد");
+    await page.locator("#uness-ai-send").click();
+    await expect(page.locator("#uness-ai-messages")).toContainText("جواب تجريبي محفوظ");
+
+    await page.locator("#uness-ai-conversation-select").selectOption("1");
+    await expect(page.locator("#uness-ai-messages")).toContainText("السؤال القديم");
+    await expect(page.locator("#uness-ai-messages")).not.toContainText("سؤال جديد");
+    await page.locator("#uness-ai-conversation-select").selectOption("2");
+    await expect(page.locator("#uness-ai-messages")).toContainText("سؤال جديد");
+  });
+
   test("Contact page displays the banner and unchanged Instagram reel", async ({ page }) => {
     await page.goto(`${BASE_URL}/contact.html`);
     await expect(page.locator("main .ad-banner")).toBeVisible();
