@@ -49,6 +49,7 @@ test.describe("Uness UI smoke checks", () => {
 
     await page.locator("#menu-btn").click();
     await expect(page.locator("#menu-panel")).toHaveClass(/show/);
+    await expect(page.locator("#menu-logout")).toBeHidden();
     await page.locator("#menu-close").click();
     await expect(page.locator("#menu-panel")).toHaveCSS("pointer-events","none");
     await page.locator("#theme-btn").click();
@@ -82,9 +83,9 @@ test.describe("Uness UI smoke checks", () => {
         getIdToken: async () => "test-only-token",
         getApiBaseUrl: () => "https://fake-uness-api.test",
         getCurrentUser: async () => user,
-        onAuthStateChanged: () => () => {},
+        onAuthStateChanged: (listener) => { window.__unessAuthListener = listener; listener(user); return () => {}; },
         signInWithGoogle: async () => user,
-        signOut: async () => {}
+        signOut: async () => { if (window.__unessAuthListener) window.__unessAuthListener(null); }
       };
     });
 
@@ -139,10 +140,13 @@ test.describe("Uness UI smoke checks", () => {
     await page.locator("#uness-ai-conversation-select").selectOption("2");
     await expect(page.locator("#uness-ai-messages")).toContainText("سؤال جديد");
 
+    await page.locator("#uness-ai-close").click();
     await page.evaluate(() => { window.confirm = () => true; });
-    await page.locator("#uness-ai-logout").click();
-    await expect(page.locator("#uness-ai-logout")).toBeHidden();
-    await expect(page.locator("#uness-ai-auth")).toBeVisible();
+    await page.locator("#menu-btn").click();
+    await expect(page.locator("#menu-logout")).toBeVisible();
+    await page.locator("#menu-logout").click();
+    await expect(page.locator("#gate")).toBeVisible({ timeout: 10000 });
+    expect(await page.evaluate(() => localStorage.getItem("yb-name"))).toBeNull();
   });
 
   test("Contact page displays the banner and unchanged Instagram reel", async ({ page }) => {
