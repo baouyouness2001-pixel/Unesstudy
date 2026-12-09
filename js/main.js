@@ -549,11 +549,12 @@ function buildMenu(){
           ${document.documentElement.lang === "fr" ? "Contact" : "تواصل معي"}
         </a>
         <div class="menu-sep"></div>
-        ${chaptersHTML}
         <button class="menu-logout" id="menu-logout" type="button" hidden>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>
           ${isFrench ? "Se déconnecter de Unesstudy" : "تسجيل الخروج من Unesstudy"}
         </button>
+        <div class="menu-sep"></div>
+        ${chaptersHTML}
         <button class="menu-danger" id="menu-reset" type="button">${isFrench ? "Modifier mon nom / Effacer mes données" : "تغيير الاسم / مسح بياناتي"}</button>
         <p class="menu-note">${isFrench ? "Le nom et la progression sont conservés dans ce navigateur. Le compte Google et les conversations IA sont traités séparément ; consultez la politique de confidentialité." : "الاسم والتقدم الدراسي محفوظان في هذا المتصفح، أما حساب Google ومحادثات المساعد فتُعالج بشكل منفصل؛ راجع سياسة الخصوصية."}</p>
       </div>
