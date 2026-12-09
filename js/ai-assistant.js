@@ -389,6 +389,8 @@
 
     var atmos = null;
     var pendingMessage = "";
+    var isAuthenticated = false;
+    var authStateUnsubscribe = null;
     var currentConversationId = null;
     var conversationList = [];
     var historyLoading = false;
@@ -427,6 +429,43 @@
     /* ---------- حالة الخط العمودي/الشريط ---------- */
     function setStatusLine(txt) { statusline.textContent = txt; }
     function setBusyAvatar(on) { avatar.classList.toggle("is-thinking", !!on); }
+
+    /* ---------- قفل المساعد حتى تأكيد تسجيل الدخول ---------- */
+    function applyAuthState(user) {
+      isAuthenticated = !!user;
+      authBox.hidden = isAuthenticated;
+      $("#uness-ai-form").hidden = !isAuthenticated;
+      historyBtn.hidden = !isAuthenticated;
+      historyPanel.hidden = true;
+      historyBtn.setAttribute("aria-expanded", "false");
+      $("#uness-ai-newchat").disabled = !isAuthenticated;
+      if (!isAuthenticated) {
+        pendingMessage = "";
+        currentConversationId = null;
+        conversationList = [];
+        stopReveal();
+        messages.textContent = "";
+        input.value = "";
+        input.disabled = true;
+        sendBtn.disabled = true;
+        menu.hidden = true;
+        menuBtn.setAttribute("aria-expanded", "false");
+        status.textContent = "خاصك تسجّل الدخول بحساب Google قبل استعمال Uness AI.";
+        setStatusLine("تسجيل الدخول مطلوب");
+      } else {
+        input.disabled = false;
+        syncComposer();
+        status.textContent = "تم تأكيد تسجيل الدخول. تقدر تستعمل المساعد دابا.";
+        setStatusLine("متصل وجاهز لأسئلتك");
+        if (!messages.childElementCount) renderWelcome();
+      }
+    }
+
+    if (window.UnesstudyAuth && typeof window.UnesstudyAuth.onAuthStateChanged === "function") {
+      authStateUnsubscribe = window.UnesstudyAuth.onAuthStateChanged(applyAuthState);
+    } else {
+      applyAuthState(null);
+    }
 
     /* ---------- D1 conversations ---------- */
     function getApiBase() {
@@ -787,7 +826,13 @@
     async function submitMessage(value, opts) {
       opts = opts || {};
       var message = String(value || "").trim();
-      if (!message || busy) return;
+      if (!message || busy || !isAuthenticated) {
+        if (!isAuthenticated) {
+          authBox.hidden = false;
+          status.textContent = "تسجيل الدخول مطلوب قبل استعمال المساعد.";
+        }
+        return;
+      }
 
       var token = typeof opts.knownToken === "string" ? opts.knownToken : "";
       if (!token) {
@@ -874,14 +919,20 @@
     function openChat() {
       if (document.body.classList.contains("entry-pending")) return;
       if (!overlay.hidden) return;
+      if (!isAuthenticated) {
+        authBox.hidden = false;
+        $("#uness-ai-form").hidden = true;
+        historyBtn.hidden = true;
+      }
       lastFocused = document.activeElement;
       overlay.hidden = false;
       requestAnimationFrame(function () { overlay.classList.add("show"); });
       fabBtn.setAttribute("aria-expanded", "true");
       document.body.classList.add("ai-chat-open");
       if (!atmos) atmos = startAtmosphere($("#uness-ai-canvas"));
-      if (!messages.childElementCount) renderWelcome();
-      input.focus({ preventScroll: true });
+      if (isAuthenticated && !messages.childElementCount) renderWelcome();
+      if (isAuthenticated) input.focus({ preventScroll: true });
+      else googleBtn.focus({ preventScroll: true });
       trapFocusStart();
     }
     function closeChat() {
@@ -940,6 +991,7 @@
       }
     });
     $("#uness-ai-newchat").addEventListener("click", async function () {
+      if (!isAuthenticated) return;
       if (busy) { status.textContent = "انتظر انتهاء الجواب الحالي ثم ابدأ محادثة جديدة."; return; }
       stopReveal(); messages.textContent = ""; renderWelcome();
       status.textContent = ""; lastUserMessage = ""; currentConversationId = null;
@@ -948,6 +1000,7 @@
       input.focus({ preventScroll: true });
     });
     historyBtn.addEventListener("click", function () {
+      if (!isAuthenticated) return;
       var opening = historyPanel.hidden; historyPanel.hidden = !opening;
       historyBtn.setAttribute("aria-expanded", opening ? "true" : "false");
       if (opening) loadConversations();
@@ -1017,8 +1070,9 @@
       googleBtn.disabled = true;
       googleBtn.textContent = "جارٍ الاتصال بـ Google...";
       try {
-        await window.UnesstudyAuth.signInWithGoogle();
+        var signedInUser = await window.UnesstudyAuth.signInWithGoogle();
         var token = await window.UnesstudyAuth.getIdToken(true);
+        applyAuthState(signedInUser || await window.UnesstudyAuth.getCurrentUser());
         authBox.hidden = true;
         var pending = pendingMessage;
         pendingMessage = "";
@@ -1033,6 +1087,7 @@
     });
 
     syncComposer();
+    applyAuthState(null);
     return { open: openChat, close: closeChat, panel: panel, stack: stack };
   }
 
