@@ -635,3 +635,31 @@ body.entry-pending #bottom-nav,
 body.entry-pending #menu-root{
   display:none !important;
 }
+
+/* TEMPORARY MAINTENANCE SCREEN — remove this block to reopen the site. */
+html, body { min-height: 100%; }
+body { overflow: hidden !important; }
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 2147483646;
+  background: #f5f6fb;
+}
+body::after {
+  content: "الموقع مغلق للصيانة.";
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  color: #16265b;
+  font-family: "Cairo", "Segoe UI", Tahoma, Arial, sans-serif;
+  font-size: clamp(1.2rem, 5vw, 2rem);
+  font-weight: 800;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+}
+/* END TEMPORARY MAINTENANCE SCREEN */
