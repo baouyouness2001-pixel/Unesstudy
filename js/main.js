@@ -387,7 +387,7 @@ function closeMenu(){
   p.setAttribute("aria-hidden", "true");
 }
 function toggleMenu(){
-  (($("#menu-panel") && $("#menu-panel").classList.contains("show"))) ? closeMenu() : openMenu();
+  ($("#menu-panel") && $("#menu-panel").classList.contains("show")) ? closeMenu() : openMenu();
 }
 
 /* ---------- مسح البيانات الشخصية ---------- */
