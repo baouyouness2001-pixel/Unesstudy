@@ -63,7 +63,13 @@
     const auth = await initFirebase();
     const provider = new firebase.auth.GoogleAuthProvider();
     const credential = await auth.signInWithPopup(provider);
-    return credential && credential.user ? credential.user : null;
+    const user = credential && credential.user ? credential.user : null;
+    if (user) {
+      window.dispatchEvent(new CustomEvent("unesstudy:google-sign-in-success", {
+        detail: { user: user }
+      }));
+    }
+    return user;
   }
 
   let authObserverStarted = false;
