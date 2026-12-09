@@ -405,7 +405,6 @@ test.describe("Uness AI chat world (redesign)", () => {
     await page.locator("#uness-ai-history-btn").click();
     await expect(page.locator(".ai-history-item")).toHaveText("اشرح قانون نيوتن");
 
-    await page.locator("#uness-ai-menu-btn").click();
     await page.locator("#uness-ai-newchat").click();
     await page.locator("#uness-ai-input").fill("اشرح قانون نيوتن");
     await page.locator("#uness-ai-send").click();
