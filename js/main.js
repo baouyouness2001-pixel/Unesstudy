@@ -238,7 +238,6 @@ function buildFab(){
     '<section class="uness-ai-panel" id="uness-ai-panel" role="dialog" aria-labelledby="uness-ai-title" hidden>' +
       '<header class="uness-ai-head">' + aiFace.replace("uness-ai-avatar","uness-ai-avatar uness-ai-avatar-large") +
         '<div class="uness-ai-head-copy"><strong id="uness-ai-title">Uness AI</strong><span><i></i> مساعدك الدراسي الذكي</span></div>' +
-        '<button class="uness-ai-logout" id="uness-ai-logout" type="button" aria-label="تسجيل الخروج" title="تسجيل الخروج" hidden>خروج</button>' +
         '<button class="uness-ai-close" id="uness-ai-close" type="button" aria-label="إغلاق المحادثة">×</button></header>' +
       '<div class="uness-ai-conversations" id="uness-ai-conversations" hidden>' +
         '<label class="uness-ai-conversation-label" for="uness-ai-conversation-select">المحادثات السابقة</label>' +
@@ -255,7 +254,6 @@ function buildFab(){
   const panel=$("#uness-ai-panel"), open=$("#uness-ai-open"), input=$("#uness-ai-input");
   const messages=$("#uness-ai-messages"), status=$("#uness-ai-status");
   const authBox=$("#uness-ai-auth"), google=$("#uness-ai-google"), send=$("#uness-ai-send");
-  const logout=$("#uness-ai-logout");
   const conversationsBar=$("#uness-ai-conversations");
   const conversationSelect=$("#uness-ai-conversation-select");
   const newConversationButton=$("#uness-ai-new");
@@ -358,11 +356,9 @@ function buildFab(){
   async function handleAuthUser(user){
     if(!user){
       activeConversationId=null; conversations=[]; conversationsBar.hidden=true;
-      logout.hidden=true;
       showWelcome(); authBox.hidden=false; status.textContent="سجّل الدخول لعرض محادثاتك.";
       return;
     }
-    logout.hidden=false;
     authBox.hidden=true;
     status.textContent="مسجل الدخول باسم "+(user.displayName||(user.email?user.email.split("@")[0]:"Google"))+".";
     try{await loadConversations();status.textContent="";}
@@ -410,23 +406,6 @@ function buildFab(){
 
   open.addEventListener("click",openChat);
   $("#uness-ai-close").addEventListener("click",closeChat);
-  logout.addEventListener("click",async()=>{
-    if(!window.confirm("واش متأكد بغيتي تسجل الخروج من Uness AI؟")) return;
-    logout.disabled=true;
-    status.textContent="جارٍ تسجيل الخروج...";
-    try{
-      const auth=await ensureAuthModule();
-      await auth.signOut();
-      activeConversationId=null; conversations=[]; pendingMessage="";
-      conversationsBar.hidden=true;
-      showWelcome();
-      authBox.hidden=false;
-      status.textContent="تم تسجيل الخروج بنجاح.";
-      logout.hidden=true;
-    }catch(error){
-      status.textContent="تعذر تسجيل الخروج: "+(error.message||"حاول مرة أخرى.");
-    }finally{logout.disabled=false;}
-  });
   $("#uness-ai-form").addEventListener("submit",event=>{event.preventDefault();if(!send.disabled)sendMessage(input.value);});
   input.addEventListener("input",()=>{input.style.height="auto";input.style.height=Math.min(input.scrollHeight,112)+"px";});
   conversationSelect.addEventListener("change",async()=>{
@@ -454,6 +433,42 @@ function buildFab(){
     if(typeof auth.onAuthStateChanged==="function") auth.onAuthStateChanged(user=>{handleAuthUser(user);});
   }).catch(error=>{status.textContent=error.message||"تعذر تحميل خدمة تسجيل الدخول.";});
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!panel.hidden)closeChat();});
+}
+
+let menuAuthModulePromise = null;
+
+function loadMenuAuthModule(){
+  if(window.UnesstudyAuth) return Promise.resolve(window.UnesstudyAuth);
+  if(menuAuthModulePromise) return menuAuthModulePromise;
+  menuAuthModulePromise = new Promise((resolve,reject)=>{
+    const script = document.createElement("script");
+    script.src = "js/auth.js";
+    script.async = true;
+    script.onload = () => window.UnesstudyAuth
+      ? resolve(window.UnesstudyAuth)
+      : reject(new Error("تعذر تحميل خدمة تسجيل الدخول."));
+    script.onerror = () => reject(new Error("تعذر تحميل ملف تسجيل الدخول."));
+    document.head.appendChild(script);
+  }).catch(error=>{
+    menuAuthModulePromise = null;
+    throw error;
+  });
+  return menuAuthModulePromise;
+}
+
+function syncMenuAuthControl(){
+  const button = $("#menu-logout");
+  if(!button || button.dataset.authObserver === "true") return;
+  button.dataset.authObserver = "true";
+  loadMenuAuthModule().then(auth=>{
+    if(typeof auth.onAuthStateChanged !== "function") return;
+    auth.onAuthStateChanged(user=>{
+      button.hidden = !user;
+    });
+  }).catch(()=>{
+    button.hidden = true;
+    button.dataset.authObserver = "";
+  });
 }
 
 /* ---------- القائمة الجانبية (Menu drawer) — تحترم أقفال الشوابتر ---------- */
@@ -527,6 +542,10 @@ function buildMenu(){
         </a>
         <div class="menu-sep"></div>
         ${chaptersHTML}
+        <button class="menu-logout" id="menu-logout" type="button" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>
+          ${isFrench ? "Se déconnecter de Unesstudy" : "تسجيل الخروج من Unesstudy"}
+        </button>
         <button class="menu-danger" id="menu-reset" type="button">${isFrench ? "Modifier mon nom / Effacer mes données" : "تغيير الاسم / مسح بياناتي"}</button>
         <p class="menu-note">${isFrench ? "Vos données (nom, progression, résultats et chapitres déverrouillés) sont enregistrées uniquement dans votre navigateur." : "بياناتك (الاسم، التقدم، النتائج، فتح الشوابتر) محفوظة في متصفحك فقط."}</p>
       </div>
@@ -551,6 +570,22 @@ function buildMenu(){
       if(!wasOpen) item.classList.add("open");
       btn.setAttribute("aria-expanded", wasOpen ? "false" : "true");
     });
+  });
+
+  /* تسجيل الخروج من الموقع بالكامل عبر Firebase Authentication */
+  $("#menu-logout").addEventListener("click", async()=>{
+    if(!window.confirm("واش متأكد بغيتي تسجل الخروج من Unesstudy؟ غادي ترجع لشاشة البداية، ولكن التقدم الدراسي والمحادثات المحفوظة ما غاديش يتمسحو.")) return;
+    const button = $("#menu-logout");
+    button.disabled = true;
+    try{
+      const auth = await loadMenuAuthModule();
+      await auth.signOut();
+      lsDel("yb-name");
+      location.href = "index.html";
+    }catch(error){
+      showToast("تعذر تسجيل الخروج: " + (error.message || "حاول مرة أخرى."));
+      button.disabled = false;
+    }
   });
 
   /* مسح البيانات */
@@ -578,6 +613,7 @@ function buildMenu(){
 
 function openMenu(){
   if(document.body.classList.contains("entry-pending")) return;
+  syncMenuAuthControl();
   const p = $("#menu-panel"), b = $("#menu-backdrop");
   if(!p) return;
   p.classList.add("show");
