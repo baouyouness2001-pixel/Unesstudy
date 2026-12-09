@@ -488,3 +488,10 @@ body.entry-pending .uness-ai-fab,body.entry-pending .uness-ai-panel{display:none
 .uness-ai-conversations button:disabled,.uness-ai-conversations select:disabled{opacity:.55;cursor:wait;}
 .uness-ai-conversations[hidden]{display:none!important;}
 @media(max-width:380px){.uness-ai-conversations{gap:5px;padding:8px;}.uness-ai-conversation-label{display:none;}.uness-ai-conversations button{padding-inline:8px;font-size:.68rem;}}
+
+
+/* Uness AI sign-out control */
+.uness-ai-logout{flex:none;min-height:32px;padding:5px 10px;border:1px solid rgba(255,255,255,.38);border-radius:10px;background:rgba(255,255,255,.12);color:#fff;font:inherit;font-size:.72rem;font-weight:800;}
+.uness-ai-logout:hover{background:rgba(255,255,255,.22);}
+.uness-ai-logout:disabled{opacity:.55;cursor:wait;}
+.uness-ai-logout[hidden]{display:none!important;}

@@ -83,7 +83,8 @@ test.describe("Uness UI smoke checks", () => {
         getApiBaseUrl: () => "https://fake-uness-api.test",
         getCurrentUser: async () => user,
         onAuthStateChanged: () => () => {},
-        signInWithGoogle: async () => user
+        signInWithGoogle: async () => user,
+        signOut: async () => {}
       };
     });
 
@@ -137,6 +138,11 @@ test.describe("Uness UI smoke checks", () => {
     await expect(page.locator("#uness-ai-messages")).not.toContainText("سؤال جديد");
     await page.locator("#uness-ai-conversation-select").selectOption("2");
     await expect(page.locator("#uness-ai-messages")).toContainText("سؤال جديد");
+
+    await page.evaluate(() => { window.confirm = () => true; });
+    await page.locator("#uness-ai-logout").click();
+    await expect(page.locator("#uness-ai-logout")).toBeHidden();
+    await expect(page.locator("#uness-ai-auth")).toBeVisible();
   });
 
   test("Contact page displays the banner and unchanged Instagram reel", async ({ page }) => {

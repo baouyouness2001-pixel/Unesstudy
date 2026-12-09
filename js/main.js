@@ -238,6 +238,7 @@ function buildFab(){
     '<section class="uness-ai-panel" id="uness-ai-panel" role="dialog" aria-labelledby="uness-ai-title" hidden>' +
       '<header class="uness-ai-head">' + aiFace.replace("uness-ai-avatar","uness-ai-avatar uness-ai-avatar-large") +
         '<div class="uness-ai-head-copy"><strong id="uness-ai-title">Uness AI</strong><span><i></i> مساعدك الدراسي الذكي</span></div>' +
+        '<button class="uness-ai-logout" id="uness-ai-logout" type="button" aria-label="تسجيل الخروج" title="تسجيل الخروج" hidden>خروج</button>' +
         '<button class="uness-ai-close" id="uness-ai-close" type="button" aria-label="إغلاق المحادثة">×</button></header>' +
       '<div class="uness-ai-conversations" id="uness-ai-conversations" hidden>' +
         '<label class="uness-ai-conversation-label" for="uness-ai-conversation-select">المحادثات السابقة</label>' +
@@ -254,6 +255,7 @@ function buildFab(){
   const panel=$("#uness-ai-panel"), open=$("#uness-ai-open"), input=$("#uness-ai-input");
   const messages=$("#uness-ai-messages"), status=$("#uness-ai-status");
   const authBox=$("#uness-ai-auth"), google=$("#uness-ai-google"), send=$("#uness-ai-send");
+  const logout=$("#uness-ai-logout");
   const conversationsBar=$("#uness-ai-conversations");
   const conversationSelect=$("#uness-ai-conversation-select");
   const newConversationButton=$("#uness-ai-new");
@@ -356,9 +358,11 @@ function buildFab(){
   async function handleAuthUser(user){
     if(!user){
       activeConversationId=null; conversations=[]; conversationsBar.hidden=true;
+      logout.hidden=true;
       showWelcome(); authBox.hidden=false; status.textContent="سجّل الدخول لعرض محادثاتك.";
       return;
     }
+    logout.hidden=false;
     authBox.hidden=true;
     status.textContent="مسجل الدخول باسم "+(user.displayName||(user.email?user.email.split("@")[0]:"Google"))+".";
     try{await loadConversations();status.textContent="";}
@@ -406,6 +410,23 @@ function buildFab(){
 
   open.addEventListener("click",openChat);
   $("#uness-ai-close").addEventListener("click",closeChat);
+  logout.addEventListener("click",async()=>{
+    if(!window.confirm("واش متأكد بغيتي تسجل الخروج من Uness AI؟")) return;
+    logout.disabled=true;
+    status.textContent="جارٍ تسجيل الخروج...";
+    try{
+      const auth=await ensureAuthModule();
+      await auth.signOut();
+      activeConversationId=null; conversations=[]; pendingMessage="";
+      conversationsBar.hidden=true;
+      showWelcome();
+      authBox.hidden=false;
+      status.textContent="تم تسجيل الخروج بنجاح.";
+      logout.hidden=true;
+    }catch(error){
+      status.textContent="تعذر تسجيل الخروج: "+(error.message||"حاول مرة أخرى.");
+    }finally{logout.disabled=false;}
+  });
   $("#uness-ai-form").addEventListener("submit",event=>{event.preventDefault();if(!send.disabled)sendMessage(input.value);});
   input.addEventListener("input",()=>{input.style.height="auto";input.style.height=Math.min(input.scrollHeight,112)+"px";});
   conversationSelect.addEventListener("change",async()=>{
