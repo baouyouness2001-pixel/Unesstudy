@@ -484,6 +484,14 @@
       authStateUnsubscribe = window.UnesstudyAuth.onAuthStateChanged(applyAuthState);
     }
 
+    /* تسجيل الدخول من شاشة البداية يجب أن يفتح المساعد أيضاً. */
+    window.addEventListener("unesstudy:google-sign-in-success", function (event) {
+      var user = event && event.detail && event.detail.user;
+      if (!user) return;
+      setAiSessionApproval(true);
+      applyAuthState(user);
+    });
+
     /* ---------- D1 conversations ---------- */
     function getApiBase() {
       var base = window.UnesstudyAuth.getApiBaseUrl();

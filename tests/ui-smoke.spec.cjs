@@ -290,6 +290,20 @@ test.describe("Uness AI chat world (redesign)", () => {
     await expect(page.locator("#home")).toBeVisible({ timeout: 10000 });
   });
 
+  test("Google sign-in from the site entry screen also unlocks Uness AI", async ({ page }) => {
+    await page.evaluate(() => {
+      sessionStorage.removeItem("uness-ai-google-approved");
+      window.__setAIAuthUser({ displayName: "Tester", email: "tester@example.com" });
+      window.dispatchEvent(new CustomEvent("unesstudy:google-sign-in-success", {
+        detail: { user: { displayName: "Tester", email: "tester@example.com" } }
+      }));
+    });
+    await page.locator("#uness-ai-open").click();
+    await expect(page.locator("#uness-ai-auth")).toBeHidden();
+    await expect(page.locator("#uness-ai-form")).toBeVisible();
+    await expect(page.locator("#uness-ai-history-btn")).toBeVisible();
+  });
+
   test("AI requires explicit Google approval in this browser session, even with a remembered Firebase user", async ({ page }) => {
     await page.evaluate(() => {
       sessionStorage.removeItem("uness-ai-google-approved");
