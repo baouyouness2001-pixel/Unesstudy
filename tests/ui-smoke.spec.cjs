@@ -91,7 +91,7 @@ test.describe("Uness UI smoke checks", () => {
   });
 
   test("calculator evaluates scientific, complex, polynomial and fraction inputs", async ({ page }) => {
-    await page.goto(`${BASE_URL}/tools.html");
+    await page.goto(`${BASE_URL}/tools.html`);
     await page.locator("#sci-input").fill("2+3");
     await page.locator("#sci-eq").click();
     await expect(page.locator("#sci-result")).toBeVisible();
