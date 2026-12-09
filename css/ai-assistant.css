@@ -1,0 +1,615 @@
+/* ==========================================================================
+   ai-assistant.css — التصميم الجديد الكامل لمساعد Uness AI
+   (الأيقونة العائمة، عالم المحادثة، الفقاعات، الكشف التدريجي، الحالات)
+   يُحمَّل بعد style-step1.css ويستعمل نفس متغيرات الموقع وألوانه:
+   كحلي #16265B / أحمر #E02027 / أصفر #F5B301 — مع وضع داكن وفاتح.
+   ملاحظة: الأنماط القديمة للمساعد أُزيلت من style-step1.css.
+   ========================================================================== */
+
+/* ---------- 1) المكدس العائم (نفس الموضع السابق: لا يتعارض مع
+   زر واتساب ولا مع شريط التنقل السفلي + مساحات الأمان) ---------- */
+.fab-stack{
+  position:fixed;
+  bottom:calc(20px + env(safe-area-inset-bottom,0px));
+  inset-inline-end:calc(18px + env(safe-area-inset-right,0px));
+  z-index:100;
+  display:flex; flex-direction:column; align-items:flex-end; gap:12px;
+}
+.fab-stack .fab{ position:relative; inset:auto; bottom:auto; z-index:auto; flex:none; }
+
+/* ---------- 2) أيقونة الإطلاق (البومة) ---------- */
+.uness-ai-fab{
+  position:relative; isolation:isolate;
+  display:inline-flex; align-items:center; gap:10px;
+  min-width:138px; height:58px;
+  padding:7px 16px 7px 8px;
+  border:1px solid rgba(255,255,255,.55);
+  border-radius:999px;
+  color:#fff; cursor:pointer;
+  background:linear-gradient(135deg,#1e3a7a 0%,#16265b 62%,#101a3f 100%);
+  box-shadow:0 10px 26px rgba(22,38,91,.36);
+  transition:transform .2s ease, box-shadow .2s ease;
+}
+.uness-ai-fab::before{
+  content:""; position:absolute; inset:-4px; z-index:-1;
+  border-radius:inherit;
+  background:radial-gradient(60% 90% at 30% 20%, rgba(245,179,1,.34), transparent 70%),
+             radial-gradient(70% 100% at 80% 80%, rgba(82,125,255,.4), transparent 75%);
+  filter:blur(10px);
+  opacity:.45;
+  animation:aiGlow 4.5s ease-in-out infinite;
+  transition:opacity .2s ease;
+}
+@keyframes aiGlow{
+  0%,100%{ opacity:.35; }
+  50%{ opacity:.7; }
+}
+.uness-ai-fab:hover{ transform:translateY(-3px); box-shadow:0 14px 32px rgba(22,38,91,.42); }
+.uness-ai-fab:hover::before{ opacity:.9; }
+.uness-ai-fab:active{ transform:scale(.95); transition:transform .08s ease; }
+.uness-ai-fab:focus-visible{ outline:2px solid var(--gold,#F5B301); outline-offset:3px; }
+
+/* طفو بطيء لأيقونة البومة نفسها (لا للزر كله، حتى لا يزحزح خارج مكانه) */
+.uness-ai-fab .uness-ai-avatar{
+  display:flex; align-items:center; justify-content:center;
+  flex:none; width:44px; height:44px; border-radius:50%;
+  background:radial-gradient(circle at 32% 26%, #3a5cae, #16265b 74%);
+  border:1px solid rgba(255,255,255,.6);
+  box-shadow:0 0 14px rgba(129,166,255,.5), inset 0 1px 4px rgba(255,255,255,.28);
+  animation:aiFloat 3.8s ease-in-out infinite;
+}
+@keyframes aiFloat{
+  0%,100%{ transform:translateY(0); }
+  50%{ transform:translateY(-3.5px); }
+}
+.uness-ai-fab .ai-owl{ display:block; width:100%; height:100%; }
+.uness-ai-label{ font-size:.92rem; font-weight:800; letter-spacing:.15px; white-space:nowrap; }
+
+/* علامة «اسألني» — أول زيارة فقط ثم تختفي (localStorage) */
+.ai-hint{
+  position:absolute; bottom:calc(100% + 9px); inset-inline-start:0;
+  padding:6px 14px; border-radius:14px 14px 14px 3px;
+  background:var(--card,#fff); color:var(--primary,#16265b);
+  border:1px solid var(--border,#e0e3f0);
+  font-size:.78rem; font-weight:800; white-space:nowrap;
+  box-shadow:var(--shadow-sm,0 4px 14px rgba(22,38,91,.08));
+  animation:aiHintIn .5s cubic-bezier(.2,.9,.3,1.2) both;
+  transition:opacity .5s ease, transform .5s ease;
+  pointer-events:none;
+}
+.ai-hint::after{
+  content:""; position:absolute; top:100%; inset-inline-start:14px;
+  border:6px solid transparent; border-top-color:var(--card,#fff);
+}
+@keyframes aiHintIn{ from{ opacity:0; transform:translateY(6px) scale(.9); } to{ opacity:1; transform:none; } }
+.ai-hint-out{ opacity:0; transform:translateY(-6px) scale(.92); }
+
+/* ---------- 3) البومة: حركات الجفن والطاقية ---------- */
+.ai-owl-eyes{
+  transform-box:view-box;
+  transform-origin:32px 36px;
+  animation:aiBlink 5.4s infinite;
+}
+@keyframes aiBlink{
+  0%,91%,100%{ transform:scaleY(1); }
+  94%{ transform:scaleY(.08); }
+  97%{ transform:scaleY(1); }
+}
+.ai-owl-tassel{ transform-box:fill-box; transform-origin:50px 11px; }
+.is-thinking .ai-owl-tassel{ animation:aiTassel 1.6s ease-in-out infinite; }
+@keyframes aiTassel{
+  0%,100%{ transform:rotate(0deg); }
+  50%{ transform:rotate(10deg); }
+}
+.is-thinking .ai-owl-pupil{ transform:translateY(-1.6px); }
+.is-thinking .ai-owl-eyes{ animation:none; }
+
+/* ---------- 4) الغطاء الخلفي + اللوحة ---------- */
+.ai-overlay{ position:fixed; inset:0; z-index:120; }
+.ai-overlay[hidden]{ display:none !important; }
+.ai-backdrop{
+  position:absolute; inset:0;
+  background:rgba(8,14,34,.5);
+  backdrop-filter:blur(7px) saturate(1.1);
+  -webkit-backdrop-filter:blur(7px) saturate(1.1);
+  opacity:0; transition:opacity .24s ease;
+}
+.ai-overlay.show .ai-backdrop{ opacity:1; }
+
+.ai-panel{
+  position:absolute;
+  inset-inline-end:calc(14px + env(safe-area-inset-right,0px));
+  bottom:calc(90px + env(safe-area-inset-bottom,0px));
+  display:flex; flex-direction:column;
+  width:min(420px,calc(100vw - 28px));
+  height:min(620px,calc(100dvh - 130px));
+  min-height:340px;
+  overflow:hidden;
+  border:1px solid rgba(255,255,255,.14);
+  border-radius:24px;
+  background:#16265b;
+  color:#eef2ff;
+  box-shadow:0 24px 70px rgba(5,10,28,.5), 0 0 0 1px rgba(129,166,255,.12);
+  direction:rtl; text-align:right;
+  transform-origin:calc(100% - 46px) 100%;
+  opacity:0;
+  transform:translateY(26px) scale(.72);
+  transition:opacity .26s cubic-bezier(.2,.8,.3,1), transform .3s cubic-bezier(.18,.9,.26,1.08);
+}
+.ai-overlay.show .ai-panel{ opacity:1; transform:none; }
+.ai-panel[hidden]{ display:none !important; }
+.ai-panel[data-size="sm"]{ --ai-fs:.88; }
+.ai-panel[data-size="md"]{ --ai-fs:1; }
+.ai-panel[data-size="lg"]{ --ai-fs:1.14; }
+
+/* الجوال: ورقة بملء الشاشة تنزلق من الأسفل */
+@media (max-width:768px){
+  .ai-panel{
+    inset-inline-end:0; bottom:0;
+    width:100vw; height:100dvh; min-height:0;
+    border-radius:0; border:none;
+    transform-origin:50% 100%;
+    padding-bottom:env(safe-area-inset-bottom,0px);
+  }
+}
+
+/* ---------- 5) أجواء «العالم» ---------- */
+.ai-atmos{ position:absolute; inset:0; z-index:0; pointer-events:none; }
+.ai-atmos canvas{ display:block; width:100%; height:100%; }
+/* بديل ساكن بدون canvas (حركة مخفّضة أو جهاز ضعيف): تدرّج كحلي هادئ */
+@media (prefers-reduced-motion:reduce){
+  .ai-atmos{ background:linear-gradient(150deg,#0d1634 0%,#16265b 58%,#1e3a7a 100%); }
+}
+
+/* ---------- 6) الرأس ---------- */
+.ai-head{
+  position:relative; z-index:2;
+  display:flex; align-items:center; gap:11px;
+  padding:12px 14px; flex:none;
+  background:rgba(13,22,52,.55);
+  border-bottom:1px solid rgba(129,166,255,.18);
+  backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);
+}
+.ai-avatar{
+  display:flex; align-items:center; justify-content:center;
+  flex:none; width:44px; height:44px; border-radius:50%;
+  background:radial-gradient(circle at 32% 26%, #3a5cae, #16265b 74%);
+  border:1px solid rgba(255,255,255,.4);
+  box-shadow:0 0 12px rgba(129,166,255,.4);
+}
+.ai-avatar .ai-owl{ width:100%; height:100%; display:block; }
+.ai-avatar.is-thinking{ animation:aiThinkSway 2.2s ease-in-out infinite; }
+@keyframes aiThinkSway{
+  0%,100%{ transform:rotate(0deg); }
+  30%{ transform:rotate(-5deg); }
+  70%{ transform:rotate(5deg); }
+}
+.ai-head-copy{ display:flex; flex-direction:column; gap:2px; flex:1; min-width:0; }
+.ai-head-copy strong{ font-size:1.02rem; line-height:1.4; color:#fff; }
+.ai-statusline{ display:inline-flex; align-items:center; gap:6px; font-size:.72rem; color:#b9c8f2; }
+.ai-status-dot{
+  width:7px; height:7px; border-radius:50%; flex:none;
+  background:#63e6a3; box-shadow:0 0 8px #63e6a3;
+  animation:aiPulseDot 2.4s ease-in-out infinite;
+}
+@keyframes aiPulseDot{ 0%,100%{ opacity:1; } 50%{ opacity:.45; } }
+.ai-head-actions{ display:flex; align-items:center; gap:6px; flex:none; }
+.ai-head-btn{
+  display:flex; align-items:center; justify-content:center;
+  width:36px; height:36px; border-radius:11px;
+  color:#dce5ff; background:rgba(255,255,255,.1);
+  border:1px solid rgba(255,255,255,.14);
+  transition:background .15s ease, transform .15s ease;
+}
+.ai-head-btn:hover{ background:rgba(255,255,255,.2); }
+.ai-head-btn:active{ transform:scale(.92); }
+.ai-head-btn svg{ width:18px; height:18px; }
+
+/* قائمة الخيارات */
+.ai-menu{
+  position:absolute; top:calc(100% - 6px); inset-inline-end:12px;
+  z-index:5; min-width:210px;
+  padding:7px; border-radius:15px;
+  background:rgba(13,22,52,.97);
+  border:1px solid rgba(129,166,255,.25);
+  box-shadow:0 16px 40px rgba(4,8,22,.55);
+  animation:aiMenuIn .18s ease both;
+}
+@keyframes aiMenuIn{ from{ opacity:0; transform:translateY(-6px); } to{ opacity:1; transform:none; } }
+.ai-menu[hidden]{ display:none !important; }
+.ai-menu-item{
+  display:flex; align-items:center; gap:9px; width:100%;
+  padding:10px 12px; border-radius:10px;
+  color:#e7ecff; font-size:.85rem; font-weight:700;
+  background:transparent; text-align:right;
+}
+.ai-menu-item:hover{ background:rgba(255,255,255,.09); }
+.ai-menu-item svg{ width:16px; height:16px; flex:none; }
+.ai-menu-size{
+  display:flex; align-items:center; gap:8px;
+  padding:9px 12px 5px; font-size:.78rem; color:#b9c8f2;
+}
+.ai-menu-size span{ flex:1; }
+.ai-size-btn{
+  min-width:34px; height:30px; padding:0 8px;
+  border-radius:8px; font-size:.8rem; font-weight:800;
+  color:#e7ecff; background:rgba(255,255,255,.1);
+  border:1px solid rgba(255,255,255,.16);
+}
+.ai-size-btn:hover{ background:rgba(255,255,255,.18); }
+
+/* ---------- 7) منطقة الرسائل ---------- */
+.ai-messages{
+  position:relative; z-index:1;
+  flex:1; min-height:0; overflow-y:auto;
+  display:flex; flex-direction:column; gap:12px;
+  padding:18px 14px 14px;
+  scroll-behavior:smooth;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+}
+@media (prefers-reduced-motion:reduce){ .ai-messages{ scroll-behavior:auto; } }
+
+/* رسالة الترحيب */
+.ai-welcome{
+  align-self:stretch; margin:12px 2px 0;
+  padding:20px 16px 16px; text-align:center;
+  border:1px solid rgba(129,166,255,.22);
+  border-radius:18px;
+  background:rgba(255,255,255,.07);
+  backdrop-filter:blur(4px);
+  -webkit-backdrop-filter:blur(4px);
+}
+.ai-welcome-owl{
+  display:flex; align-items:center; justify-content:center;
+  width:64px; height:64px; margin:0 auto 10px; border-radius:50%;
+  background:radial-gradient(circle at 32% 26%, #3a5cae, #16265b 74%);
+  border:1px solid rgba(255,255,255,.35);
+}
+.ai-welcome-owl .ai-owl{ width:100%; height:100%; }
+.ai-welcome strong{ display:block; color:#fff; font-size:1.05rem; }
+.ai-welcome p{ margin-top:7px; color:#b9c8f2; font-size:calc(.84rem * var(--ai-fs,1)); line-height:1.9; }
+
+/* اقتراحات سريعة */
+.ai-chips{
+  align-self:stretch;
+  display:flex; flex-wrap:wrap; gap:8px;
+  justify-content:center;
+}
+.ai-chip{
+  padding:8px 15px; border-radius:999px;
+  font-size:calc(.79rem * var(--ai-fs,1)); font-weight:700;
+  color:#e7ecff;
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(129,166,255,.3);
+  transition:background .15s ease, transform .15s ease, border-color .15s ease;
+}
+.ai-chip:hover{ background:rgba(255,255,255,.16); border-color:rgba(245,179,1,.5); }
+.ai-chip:active{ transform:scale(.95); }
+.ai-chip:focus-visible{ outline:2px solid #F5B301; outline-offset:2px; }
+
+/* الصفوف والفقاعات — المستخدم في جهة البداية (اليمين RTL)، المساعد في الجهة المقابلة */
+.ai-row{ display:flex; align-items:flex-end; gap:8px; max-width:100%; }
+.ai-row-user{ justify-content:flex-start; }
+.ai-row-assistant{ justify-content:flex-end; }
+.ai-side-avatar{
+  display:flex; align-items:center; justify-content:center;
+  flex:none; width:30px; height:30px; border-radius:50%;
+  background:radial-gradient(circle at 32% 26%, #3a5cae, #16265b 74%);
+  border:1px solid rgba(255,255,255,.3);
+  box-shadow:0 2px 8px rgba(4,8,22,.4);
+}
+.ai-side-avatar .ai-owl{ width:100%; height:100%; }
+.ai-msg-main{ display:flex; flex-direction:column; gap:5px; min-width:0; max-width:calc(100% - 38px); }
+
+.ai-bubble{
+  max-width:100%;
+  padding:11px 15px;
+  border-radius:18px;
+  font-size:calc(.88rem * var(--ai-fs,1));
+  line-height:2;
+  overflow-wrap:anywhere;
+  animation:aiMsgIn .32s cubic-bezier(.2,.8,.3,1.05) both;
+}
+@keyframes aiMsgIn{
+  from{ opacity:0; transform:translateY(10px) scale(.97); }
+  to{ opacity:1; transform:none; }
+}
+@media (prefers-reduced-motion:reduce){ .ai-bubble{ animation:none; } }
+
+.ai-bubble-user{
+  color:#fff;
+  background:linear-gradient(135deg,#24418c,#16265b);
+  border:1px solid rgba(255,255,255,.16);
+  border-bottom-right-radius:6px;
+  box-shadow:0 4px 14px rgba(4,8,22,.3);
+}
+
+.ai-bubble-assistant{
+  color:#eef2ff;
+  background:rgba(255,255,255,.09);
+  border:1px solid rgba(129,166,255,.24);
+  border-bottom-right-radius:18px;
+  border-bottom-left-radius:6px;
+  backdrop-filter:blur(4px);
+  -webkit-backdrop-filter:blur(4px);
+  box-shadow:0 4px 16px rgba(4,8,22,.25);
+}
+.ai-bubble-error{
+  color:#ffd7d7;
+  background:rgba(224,32,39,.14);
+  border:1px solid rgba(224,32,39,.55);
+  border-bottom-right-radius:18px;
+}
+.ai-bubble-error .ai-retry{
+  margin-top:9px; padding:8px 16px;
+  border-radius:10px; font-weight:800; font-size:.82rem;
+  color:#fff; background:var(--red,#e02027);
+}
+.ai-bubble-limit{
+  color:#ffe9b8;
+  background:rgba(245,179,1,.12);
+  border:1px solid rgba(245,179,1,.5);
+  border-bottom-right-radius:18px;
+}
+.ai-bubble-limit strong{ display:block; margin-bottom:5px; color:#ffd76a; }
+
+/* مؤشر التفكير */
+.ai-typing{ padding:14px 18px; }
+.ai-dots{ display:inline-flex; align-items:center; gap:6px; }
+.ai-dots i{
+  width:8px; height:8px; border-radius:50%;
+  background:#9db4f0;
+  animation:aiDot 1.3s ease-in-out infinite;
+}
+.ai-dots i:nth-child(2){ animation-delay:.18s; }
+.ai-dots i:nth-child(3){ animation-delay:.36s; }
+@keyframes aiDot{
+  0%,100%{ opacity:.3; transform:translateY(0); }
+  50%{ opacity:1; transform:translateY(-4px); }
+}
+
+/* مؤشر الكتابة (caret) أثناء الكشف */
+.ai-caret{
+  display:inline-block; width:2px; height:1.05em;
+  margin-inline-start:3px; vertical-align:-0.18em;
+  background:#F5B301; border-radius:1px;
+  animation:aiCaret .8s steps(2) infinite;
+}
+@keyframes aiCaret{ 0%,100%{ opacity:1; } 50%{ opacity:.15; } }
+.ai-block-in{ animation:aiBlockIn .3s ease both; }
+@keyframes aiBlockIn{ from{ opacity:0; transform:translateY(8px); } to{ opacity:1; transform:none; } }
+
+/* أزرار الرسالة (نسخ / إعادة توليد) */
+.ai-msg-actions{ display:flex; gap:6px; padding-inline-start:6px; }
+.ai-msg-actions[hidden]{ display:none !important; }
+.ai-act{
+  display:inline-flex; align-items:center; gap:5px;
+  padding:4px 10px; border-radius:8px;
+  font-size:.72rem; font-weight:700; color:#b9c8f2;
+  background:rgba(255,255,255,.06);
+  border:1px solid rgba(129,166,255,.2);
+  transition:background .15s ease, color .15s ease;
+}
+.ai-act:hover{ background:rgba(255,255,255,.14); color:#fff; }
+.ai-act svg{ width:13px; height:13px; }
+
+/* ---------- 8) تنسيق Markdown داخل الفقاعات ---------- */
+.ai-bubble p{ margin:0 0 .55em; }
+.ai-bubble p:last-child{ margin-bottom:0; }
+.ai-bubble h3,.ai-bubble h4,.ai-bubble h5,.ai-bubble h6{
+  margin:.5em 0 .4em; color:#ffd76a; font-size:1.06em; line-height:1.6;
+}
+.ai-bubble ul,.ai-bubble ol{ margin:.4em 0 .6em; padding-inline-start:1.5em; }
+.ai-bubble li{ margin:.25em 0; }
+.ai-bubble blockquote{
+  margin:.5em 0; padding:7px 13px;
+  border-inline-start:3px solid #F5B301;
+  background:rgba(245,179,1,.08);
+  border-radius:8px;
+}
+.ai-bubble strong{ color:#ffd76a; font-weight:800; }
+.ai-icode{
+  padding:2px 7px; border-radius:6px;
+  font-family:"Courier New",monospace;
+  font-size:.92em; direction:ltr; unicode-bidi:embed;
+  background:rgba(0,0,0,.28);
+  border:1px solid rgba(129,166,255,.25);
+  color:#e7ecff;
+}
+
+/* كتل الشيفرة: صندوق LTR بخط ثابت + شريط مع لغة وزر نسخ */
+.ai-code{
+  margin:.6em 0;
+  border-radius:13px; overflow:hidden;
+  background:rgba(6,10,24,.72);
+  border:1px solid rgba(129,166,255,.22);
+  direction:ltr; text-align:left;
+}
+.ai-code-head{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:6px 12px;
+  background:rgba(255,255,255,.06);
+  border-bottom:1px solid rgba(129,166,255,.18);
+}
+.ai-code-lang{
+  font-size:.7rem; font-weight:800; letter-spacing:.5px;
+  color:#9db4f0; text-transform:uppercase;
+}
+.ai-code-copy{
+  display:inline-flex; align-items:center; gap:5px;
+  padding:3px 10px; border-radius:7px;
+  font-size:.72rem; font-weight:700; color:#dce5ff;
+  background:rgba(255,255,255,.08);
+  transition:background .15s ease;
+}
+.ai-code-copy:hover{ background:rgba(255,255,255,.18); }
+.ai-code-copy svg{ width:12px; height:12px; }
+.ai-code pre{
+  margin:0; padding:12px 14px; overflow-x:auto;
+  font-family:"Courier New",monospace;
+  font-size:.84em; line-height:1.75;
+  color:#e7ecff;
+  tab-size:4;
+}
+.ai-code pre code{ background:none; border:none; padding:0; }
+
+/* الجداول: تمرير أفقي داخل حاوية خاصة لا تكسر الصفحة */
+.ai-table{ margin:.6em 0; max-width:100%; overflow-x:auto; border-radius:12px; border:1px solid rgba(129,166,255,.22); }
+.ai-table table{ border-collapse:collapse; width:100%; min-width:320px; font-size:.92em; }
+.ai-table th{
+  padding:8px 12px; text-align:start;
+  background:rgba(255,255,255,.09); color:#ffd76a;
+  border-bottom:1px solid rgba(129,166,255,.3);
+  white-space:nowrap;
+}
+.ai-table td{ padding:7px 12px; border-bottom:1px solid rgba(129,166,255,.14); }
+.ai-table tr:last-child td{ border-bottom:none; }
+
+/* KaTeX داخل الفقاعات */
+.ai-bubble .katex{ font-size:1.04em; }
+.ai-bubble .katex-display{ margin:.55em 0; overflow-x:auto; overflow-y:hidden; padding:4px 0; }
+
+/* ---------- 9) صندوق تسجيل الدخول ---------- */
+.ai-auth{
+  position:relative; z-index:2;
+  padding:10px 14px 0; flex:none;
+  background:rgba(13,22,52,.6);
+  border-top:1px solid rgba(129,166,255,.18);
+}
+.ai-auth[hidden]{ display:none !important; }
+.ai-auth p{ font-size:.78rem; color:#b9c8f2; margin-bottom:7px; }
+.ai-auth button{
+  width:100%; padding:10px 12px;
+  border-radius:12px; color:#fff;
+  background:var(--primary,#16265b);
+  border:1px solid rgba(255,255,255,.2);
+  font-size:.85rem; font-weight:800;
+}
+.ai-auth button:disabled{ opacity:.55; cursor:wait; }
+
+/* ---------- 10) المُركِّب (منطقة الكتابة) ---------- */
+.ai-compose{
+  position:relative; z-index:2;
+  display:flex; align-items:flex-end; gap:8px;
+  padding:11px 12px 4px; flex:none;
+  background:rgba(13,22,52,.6);
+  border-top:1px solid rgba(129,166,255,.18);
+  backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);
+}
+.ai-compose textarea{
+  flex:1; min-width:0;
+  max-height:140px; min-height:44px;
+  resize:none; padding:11px 14px;
+  border:1px solid rgba(129,166,255,.3);
+  border-radius:14px;
+  background:rgba(255,255,255,.08);
+  color:#eef2ff;
+  font:inherit;
+  font-size:calc(.88rem * var(--ai-fs,1));
+  line-height:1.7;
+  outline:none;
+  transition:border-color .15s ease, box-shadow .15s ease;
+}
+.ai-compose textarea::placeholder{ color:#8fa2d6; }
+.ai-compose textarea:focus{
+  border-color:rgba(245,179,1,.6);
+  box-shadow:0 0 0 3px rgba(245,179,1,.15);
+}
+.ai-compose textarea:disabled{ opacity:.55; }
+#uness-ai-send{
+  display:flex; align-items:center; justify-content:center;
+  flex:none; width:44px; height:44px;
+  border-radius:14px; color:#fff;
+  background:linear-gradient(135deg,#e02027,#c11b21);
+  box-shadow:0 5px 14px rgba(224,32,39,.35);
+  transition:transform .15s ease, opacity .15s ease, box-shadow .15s ease;
+}
+#uness-ai-send svg{ width:19px; height:19px; }
+#uness-ai-send:hover:not(:disabled){ transform:translateY(-2px); }
+#uness-ai-send:active:not(:disabled){ transform:scale(.9); }
+#uness-ai-send:disabled{ opacity:.35; cursor:not-allowed; box-shadow:none; }
+#uness-ai-send:focus-visible,.ai-head-btn:focus-visible,.ai-menu-item:focus-visible,
+.ai-act:focus-visible,.ai-code-copy:focus-visible,.ai-retry:focus-visible,.ai-newdown:focus-visible{
+  outline:2px solid #F5B301; outline-offset:2px;
+}
+.ai-charcount{
+  position:absolute; top:-19px; inset-inline-end:14px;
+  font-size:.68rem; color:#b9c8f2;
+  background:rgba(13,22,52,.9);
+  padding:2px 9px; border-radius:99px;
+  border:1px solid rgba(129,166,255,.25);
+}
+
+/* شريط الحالة السفلي */
+.ai-statusbar{
+  position:relative; z-index:2;
+  min-height:19px; padding:0 14px 6px;
+  background:rgba(13,22,52,.6);
+  font-size:.7rem; color:#8fa2d6;
+}
+.ai-statusbar:empty{ min-height:8px; }
+
+/* زر «↓ جديد» عند تمرير المستخدم للأعلى */
+.ai-newdown{
+  position:absolute; z-index:3;
+  bottom:132px; inset-inline-end:16px;
+  display:inline-flex; align-items:center; gap:5px;
+  padding:7px 13px; border-radius:999px;
+  font-size:.76rem; font-weight:800; color:#16265b;
+  background:#F5B301;
+  border:none;
+  box-shadow:0 6px 18px rgba(4,8,22,.4);
+  animation:aiMsgIn .25s ease both;
+}
+.ai-newdown[hidden]{ display:none !important; }
+.ai-newdown svg{ width:13px; height:13px; }
+
+/* ---------- 11) حالة الدخول المعلّق (قبل شاشة الترحيب) ---------- */
+body.entry-pending .uness-ai-fab,
+body.entry-pending .ai-overlay{ display:none !important; }
+
+/* قفل تمرير الصفحة الخلفية أثناء فتح المحادثة */
+body.ai-chat-open{ overflow:hidden; }
+
+/* لا نطبع المحادثة ولا الأزرار العائمة */
+@media print{
+  .fab-stack, .ai-overlay{ display:none !important; }
+}
+
+/* ---------- 12) الهاتف: موضع المكدس تحت شريط التنقل السفلي ---------- */
+@media (max-width:768px){
+  .fab-stack{
+    bottom:calc(76px + env(safe-area-inset-bottom,0px));
+    inset-inline-end:14px; gap:10px;
+  }
+}
+@media (max-width:380px){
+  .uness-ai-fab{ min-width:128px; height:54px; padding-inline:12px 7px; }
+  .uness-ai-fab .uness-ai-avatar{ width:40px; height:40px; }
+  .uness-ai-label{ font-size:.86rem; }
+}
+
+/* ---------- 13) احترام تفضيل تقليل الحركات: كل شيء ساكن ونظيف ---------- */
+@media (prefers-reduced-motion:reduce){
+  .uness-ai-fab,
+  .uness-ai-fab .uness-ai-avatar,
+  .uness-ai-fab::before,
+  .ai-owl-eyes,
+  .ai-owl-tassel,
+  .ai-avatar.is-thinking,
+  .ai-status-dot,
+  .ai-dots i,
+  .ai-caret,
+  .ai-hint,
+  .ai-menu,
+  .ai-backdrop,
+  .ai-panel{
+    animation:none !important;
+    transition:none !important;
+  }
+  .ai-panel{ opacity:1; transform:none; }
+  .ai-overlay:not(.show) .ai-panel{ opacity:0; }
+}
