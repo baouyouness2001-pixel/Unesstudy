@@ -430,9 +430,25 @@
     function setStatusLine(txt) { statusline.textContent = txt; }
     function setBusyAvatar(on) { avatar.classList.toggle("is-thinking", !!on); }
 
-    /* ---------- قفل المساعد حتى تأكيد تسجيل الدخول ---------- */
-    function applyAuthState(user) {
-      isAuthenticated = !!user;
+    /* ---------- قفل المساعد حتى تأكيد Google صريح في جلسة التصفح ---------- */
+    var AI_SESSION_APPROVAL_KEY = "uness-ai-google-approved";
+
+    function hasAiSessionApproval() {
+      try { return window.sessionStorage.getItem(AI_SESSION_APPROVAL_KEY) === "1"; }
+      catch (error) { return false; }
+    }
+
+    function setAiSessionApproval(approved) {
+      try {
+        if (approved) window.sessionStorage.setItem(AI_SESSION_APPROVAL_KEY, "1");
+        else window.sessionStorage.removeItem(AI_SESSION_APPROVAL_KEY);
+      } catch (error) {}
+    }
+
+    function applyAuthState(user, options) {
+      options = options || {};
+      if (!user && !options.preserveSessionApproval) setAiSessionApproval(false);
+      isAuthenticated = !!user && hasAiSessionApproval();
       authBox.hidden = isAuthenticated;
       $("#uness-ai-form").hidden = !isAuthenticated;
       historyBtn.hidden = !isAuthenticated;
@@ -461,10 +477,11 @@
       }
     }
 
+    /* ابدأ بالقفل قبل انتظار Firebase؛ لا تعتبر جلسة Firebase القديمة دخولاً صريحاً للمساعد. */
+    applyAuthState(null, { preserveSessionApproval: true });
+
     if (window.UnesstudyAuth && typeof window.UnesstudyAuth.onAuthStateChanged === "function") {
       authStateUnsubscribe = window.UnesstudyAuth.onAuthStateChanged(applyAuthState);
-    } else {
-      applyAuthState(null);
     }
 
     /* ---------- D1 conversations ---------- */
@@ -1072,7 +1089,10 @@
       try {
         var signedInUser = await window.UnesstudyAuth.signInWithGoogle();
         var token = await window.UnesstudyAuth.getIdToken(true);
-        applyAuthState(signedInUser || await window.UnesstudyAuth.getCurrentUser());
+        var confirmedUser = signedInUser || await window.UnesstudyAuth.getCurrentUser();
+        if (!confirmedUser || !token) throw new Error("تعذر تأكيد تسجيل الدخول بحساب Google.");
+        setAiSessionApproval(true);
+        applyAuthState(confirmedUser);
         authBox.hidden = true;
         var pending = pendingMessage;
         pendingMessage = "";
@@ -1087,7 +1107,6 @@
     });
 
     syncComposer();
-    applyAuthState(null);
     return { open: openChat, close: closeChat, panel: panel, stack: stack };
   }
 
