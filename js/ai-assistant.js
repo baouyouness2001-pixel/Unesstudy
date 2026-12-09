@@ -789,8 +789,8 @@
       var message = String(value || "").trim();
       if (!message || busy) return;
 
-      var token = "";
-      if (!opts.knownToken) {
+      var token = typeof opts.knownToken === "string" ? opts.knownToken : "";
+      if (!token) {
         try {
           token = await window.UnesstudyAuth.getIdToken(false);
         } catch (error) {
