@@ -215,16 +215,30 @@ test.describe("Uness UI smoke checks", () => {
 
 const AI_AUTH_STUB = `
   (() => {
+    let currentUser = { displayName: "Tester", email: "tester@example.com" };
+    let authListener = null;
     const stub = {
-      getIdToken: async () => "test-token",
-      getCurrentUser: async () => ({ displayName: "Tester", email: "tester@example.com" }),
-      onAuthStateChanged: (cb) => {
-        setTimeout(() => { try { cb({ displayName: "Tester" }); } catch (e) {} }, 0);
-        return () => {};
+      getIdToken: async () => {
+        if (!currentUser) throw new Error("Google sign-in is required");
+        return "test-token";
       },
-      signInWithGoogle: async () => ({}),
+      getCurrentUser: async () => currentUser,
+      onAuthStateChanged: (cb) => {
+        authListener = cb;
+        setTimeout(() => { try { cb(currentUser); } catch (e) {} }, 0);
+        return () => { authListener = null; };
+      },
+      signInWithGoogle: async () => {
+        currentUser = { displayName: "Tester", email: "tester@example.com" };
+        if (authListener) authListener(currentUser);
+        return currentUser;
+      },
       signOut: async () => {},
       getApiBaseUrl: () => "https://ai-backend.test",
+    };
+    window.__setAIAuthUser = (user) => {
+      currentUser = user;
+      if (authListener) authListener(currentUser);
     };
     try {
       /* auth.js يحاول استبدال window.UnesstudyAuth عند تحميله — نُبقي الوهم فقط */
@@ -272,6 +286,32 @@ test.describe("Uness AI chat world (redesign)", () => {
     await page.locator("#name-input").fill("AI Tester");
     await page.locator("#start-btn").click();
     await expect(page.locator("#home")).toBeVisible({ timeout: 10000 });
+  });
+
+  test("AI stays locked until Google login and locks again after sign-out", async ({ page }) => {
+    await page.evaluate(() => window.__setAIAuthUser(null));
+    await page.locator("#uness-ai-open").click();
+    await expect(page.locator("#uness-ai-auth")).toBeVisible();
+    await expect(page.locator("#uness-ai-form")).toBeHidden();
+    await expect(page.locator("#uness-ai-history-btn")).toBeHidden();
+    await expect(page.locator("#uness-ai-google")).toBeFocused();
+
+    let chatRequests = 0;
+    page.on("request", request => {
+      if (request.url().includes("/chat")) chatRequests++;
+    });
+    await page.evaluate(() => window.__setAIAuthUser({ displayName: "Tester", email: "tester@example.com" }));
+    await expect(page.locator("#uness-ai-auth")).toBeHidden();
+    await expect(page.locator("#uness-ai-form")).toBeVisible();
+    await page.locator("#uness-ai-input").fill("سؤال تجريبي");
+    await page.locator("#uness-ai-send").click();
+    await expect(page.locator(".ai-bubble-assistant").last()).toContainText("شرح مبسط", { timeout: 15000 });
+    expect(chatRequests).toBe(1);
+
+    await page.evaluate(() => window.__setAIAuthUser(null));
+    await expect(page.locator("#uness-ai-auth")).toBeVisible();
+    await expect(page.locator("#uness-ai-form")).toBeHidden();
+    await expect(page.locator("#uness-ai-messages")).toBeEmpty();
   });
 
   test("world opens, mocked answer reveals with math, copy/regen actions and mixed directions", async ({ page }) => {
