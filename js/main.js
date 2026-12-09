@@ -259,7 +259,24 @@ function buildFab(){
   const messages = $("#uness-ai-messages"), status = $("#uness-ai-status");
   const authBox = $("#uness-ai-auth"), google = $("#uness-ai-google"), send = $("#uness-ai-send");
   let pendingMessage = "";
-  function openChat(){ if(document.body.classList.contains("entry-pending")) return; panel.hidden=false; open.setAttribute("aria-expanded","true"); input.focus(); }
+  function openChat(){
+    if(document.body.classList.contains("entry-pending")) return;
+    panel.hidden=false;
+    open.setAttribute("aria-expanded","true");
+    if(window.UnesstudyAuth && typeof window.UnesstudyAuth.getCurrentUser === "function"){
+      window.UnesstudyAuth.getCurrentUser().then(user=>{
+        authBox.hidden=!!user;
+        if(user){
+          const name=user.displayName || (user.email ? user.email.split("@")[0] : "Google");
+          status.textContent="مسجل الدخول باسم "+name+".";
+        }
+      }).catch(()=>{
+        authBox.hidden=true;
+        status.textContent="تعذر التحقق من جلسة Google. حاول تحديث الصفحة.";
+      });
+    }
+    input.focus();
+  }
   function closeChat(){ panel.hidden=true; open.setAttribute("aria-expanded","false"); open.focus(); }
   function addMessage(value, role){
     const node=document.createElement("div"); node.className="uness-ai-message "+role; node.textContent=value;
@@ -269,8 +286,19 @@ function buildFab(){
     const message=String(value||"").trim(); if(!message) return;
     let token=knownToken||"";
     if(!token){
-      try{ token=await window.UnesstudyAuth.getIdToken(false); }
-      catch(error){ pendingMessage=message; authBox.hidden=false; status.textContent="تسجيل الدخول مطلوب قبل بدء المحادثة."; return; }
+      try{
+        token=await window.UnesstudyAuth.getIdToken(false);
+      }catch(error){
+        if(error && error.code === "auth/no-current-user"){
+          pendingMessage=message;
+          authBox.hidden=false;
+          status.textContent="تسجيل الدخول مطلوب قبل بدء المحادثة.";
+        }else{
+          authBox.hidden=true;
+          status.textContent="تعذر التحقق من جلسة Google. حدّث الصفحة وحاول مجدداً.";
+        }
+        return;
+      }
     }
     authBox.hidden=true; addMessage(message,"user"); input.value=""; input.style.height="auto";
     send.disabled=true; input.disabled=true; status.textContent="Uness AI كايحضّر الجواب...";
@@ -290,6 +318,15 @@ function buildFab(){
       typing.remove(); addMessage("وقع مشكل أثناء الاتصال: "+(error.message||"حاول مرة أخرى."),"assistant error");
       status.textContent="تحقق من الإنترنت وحاول مجدداً.";
     }finally{send.disabled=false;input.disabled=false;input.focus();messages.scrollTop=messages.scrollHeight;}
+  }
+  if(window.UnesstudyAuth && typeof window.UnesstudyAuth.onAuthStateChanged === "function"){
+    window.UnesstudyAuth.onAuthStateChanged(user=>{
+      authBox.hidden=!!user;
+      if(user){
+        const name=user.displayName || (user.email ? user.email.split("@")[0] : "Google");
+        status.textContent="مسجل الدخول باسم "+name+".";
+      }
+    });
   }
   open.addEventListener("click",openChat);
   $("#uness-ai-close").addEventListener("click",closeChat);
