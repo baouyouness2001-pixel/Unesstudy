@@ -246,6 +246,22 @@ const AI_MOCK_ANSWER =
 test.describe("Uness AI chat world (redesign)", () => {
   test.beforeEach(async ({ page }) => {
     await page.addInitScript(AI_AUTH_STUB);
+    await page.route("**/conversations", route => {
+      if (route.request().method() === "POST") {
+        const body = route.request().postDataJSON();
+        return route.fulfill({ status: 201, contentType: "application/json",
+          body: JSON.stringify({ conversation: { id: 101, title: body.title, created_at: "2026-12-09", updated_at: "2026-12-09" } }) });
+      }
+      return route.fulfill({ status: 200, contentType: "application/json",
+        body: JSON.stringify({ conversations: [{ id: 101, title: "اشرح لي نظرية فيثاغورس", message_count: 2 }] }) });
+    });
+    await page.route("**/conversations/*/messages", route => route.fulfill({
+      status: 200, contentType: "application/json",
+      body: JSON.stringify({ conversation: { id: 101, title: "محادثة محفوظة" }, messages: [
+        { id: 1, role: "user", content: "سؤال قديم", created_at: "2026-12-09" },
+        { id: 2, role: "assistant", content: "جواب قديم", created_at: "2026-12-09" }
+      ] })
+    }));
     await page.route("**/chat", route => route.fulfill({
       status: 200,
       contentType: "application/json",
@@ -280,6 +296,19 @@ test.describe("Uness AI chat world (redesign)", () => {
       els.map(e => getComputedStyle(e).direction));
     expect(dirs).toContain("rtl");
     expect(dirs).toContain("ltr");
+  });
+
+  test("creates a titled conversation and restores it from saved history", async ({ page }) => {
+    await page.locator("#uness-ai-open").click();
+    await page.locator("#uness-ai-input").fill("اشرح لي نظرية فيثاغورس");
+    await page.locator("#uness-ai-send").click();
+    await expect(page.locator(".ai-bubble-assistant").last()).toContainText("شرح مبسط", { timeout: 15000 });
+    await page.locator("#uness-ai-history-btn").click();
+    await expect(page.locator("#uness-ai-history")).toBeVisible();
+    await expect(page.locator(".ai-history-item").first()).toContainText("اشرح لي نظرية فيثاغورس");
+    await page.locator(".ai-history-item").first().click();
+    await expect(page.locator(".ai-bubble-user")).toContainText("سؤال قديم");
+    await expect(page.locator(".ai-bubble-assistant").last()).toContainText("جواب قديم");
   });
 
   test("clicking the revealing bubble skips the typing animation instantly", async ({ page }) => {

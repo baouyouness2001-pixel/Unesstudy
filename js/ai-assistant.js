@@ -337,6 +337,7 @@
             '<span class="ai-statusline"><i class="ai-status-dot"></i><span id="uness-ai-statusline">متصل وجاهز لأسئلتك</span></span>' +
           "</div>" +
           '<div class="ai-head-actions">' +
+            '<button class="ai-head-btn ai-history-toggle" id="uness-ai-history-btn" type="button" aria-label="المحادثات السابقة" aria-expanded="false">☷</button>' +
             '<button class="ai-head-btn" id="uness-ai-menu-btn" type="button" aria-label="خيارات المحادثة" aria-haspopup="true" aria-expanded="false">' + AI_ICON_DOTS + "</button>" +
             '<button class="ai-head-btn" id="uness-ai-close" type="button" aria-label="إغلاق المحادثة">' + AI_ICON_CLOSE + "</button>" +
           "</div>" +
@@ -351,6 +352,10 @@
             "</div>" +
           "</div>" +
         "</header>" +
+        '<aside class="ai-history" id="uness-ai-history" hidden aria-label="المحادثات السابقة">' +
+          '<div class="ai-history-head"><strong>محادثاتي</strong><button type="button" id="uness-ai-history-close" aria-label="إغلاق">×</button></div>' +
+          '<div class="ai-history-list" id="uness-ai-history-list"></div>' +
+        '</aside>' +
         '<div class="ai-messages" id="uness-ai-messages" aria-live="polite"></div>' +
         '<div class="ai-auth" id="uness-ai-auth" hidden>' +
           "<p>باش تستعمل المساعد، سجّل الدخول بحساب Google أولاً.</p>" +
@@ -377,10 +382,16 @@
         newDown = $("#uness-ai-newdown"),
         menu = $("#uness-ai-menu"),
         menuBtn = $("#uness-ai-menu-btn"),
-        avatar = $("#uness-ai-avatar");
+        avatar = $("#uness-ai-avatar"),
+        historyPanel = $("#uness-ai-history"),
+        historyList = $("#uness-ai-history-list"),
+        historyBtn = $("#uness-ai-history-btn");
 
     var atmos = null;
     var pendingMessage = "";
+    var currentConversationId = null;
+    var conversationList = [];
+    var historyLoading = false;
     var busy = false;
     var stick = true;              /* الالتصاق بالأسفل أثناء الكشف */
     var lastUserMessage = "";      /* لإعادة التوليد */
@@ -416,6 +427,83 @@
     /* ---------- حالة الخط العمودي/الشريط ---------- */
     function setStatusLine(txt) { statusline.textContent = txt; }
     function setBusyAvatar(on) { avatar.classList.toggle("is-thinking", !!on); }
+
+    /* ---------- D1 conversations ---------- */
+    function getApiBase() {
+      var base = window.UnesstudyAuth.getApiBaseUrl();
+      if (!base) throw new Error("رابط خدمة Uness AI غير مضبوط.");
+      return base.replace(/\/+$/, "");
+    }
+    async function apiRequest(path, options) {
+      var token = await window.UnesstudyAuth.getIdToken(false);
+      var response = await fetch(getApiBase() + path, Object.assign({
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token }
+      }, options || {}));
+      var data = {};
+      try { data = await response.json(); } catch (e) {}
+      if (!response.ok) throw new Error(data.error || ("HTTP " + response.status));
+      return data;
+    }
+    function titleFromMessage(message) {
+      var title = String(message || "").replace(/\s+/g, " ").trim();
+      return title.length > 55 ? title.slice(0, 54).trimEnd() + "…" : (title || "محادثة جديدة");
+    }
+    function renderConversationList() {
+      historyList.textContent = "";
+      if (!conversationList.length) {
+        var empty = document.createElement("p");
+        empty.className = "ai-history-empty"; empty.textContent = "مازال ما عندك حتى محادثة محفوظة.";
+        historyList.appendChild(empty); return;
+      }
+      conversationList.forEach(function (item) {
+        var button = document.createElement("button");
+        button.type = "button";
+        button.className = "ai-history-item" + (Number(item.id) === Number(currentConversationId) ? " is-active" : "");
+        button.textContent = item.title || "محادثة جديدة";
+        button.addEventListener("click", function () { openConversation(item.id); });
+        historyList.appendChild(button);
+      });
+    }
+    async function loadConversations() {
+      if (historyLoading) return;
+      historyLoading = true; historyList.textContent = "جارٍ تحميل المحادثات…";
+      try {
+        var data = await apiRequest("/conversations", { method: "GET" });
+        conversationList = Array.isArray(data.conversations) ? data.conversations : [];
+        renderConversationList();
+      } catch (error) { historyList.textContent = "تعذر تحميل المحادثات. حاول مرة أخرى."; }
+      finally { historyLoading = false; }
+    }
+    async function createConversation(firstMessage) {
+      var data = await apiRequest("/conversations", {
+        method: "POST", body: JSON.stringify({ title: titleFromMessage(firstMessage) })
+      });
+      if (!data.conversation || !data.conversation.id) throw new Error("تعذر إنشاء محادثة جديدة.");
+      currentConversationId = Number(data.conversation.id);
+      conversationList.unshift(data.conversation); renderConversationList();
+      return currentConversationId;
+    }
+    async function openConversation(id) {
+      if (busy) return;
+      try {
+        var data = await apiRequest("/conversations/" + encodeURIComponent(id) + "/messages", { method: "GET" });
+        currentConversationId = Number(data.conversation.id);
+        stopReveal(); messages.textContent = "";
+        (data.messages || []).forEach(function (item) {
+          if (item.role === "user") addUserBubble(item.content);
+          else if (item.role === "assistant") {
+            var handle = addAssistantBubble();
+            handle.bubble.innerHTML = renderMarkdown(item.content).map(function (block) {
+              return block.html || '<p dir="auto">' + inlineMd(block.text || "") + '</p>';
+            }).join("");
+            rawMap.set(handle.row, item.content); afterMathAndActions(handle);
+          }
+        });
+        if (!data.messages || !data.messages.length) renderWelcome();
+        historyPanel.hidden = true; historyBtn.setAttribute("aria-expanded", "false");
+        renderConversationList(); status.textContent = ""; scrollToBottom(true);
+      } catch (error) { status.textContent = "تعذر فتح المحادثة. حاول مرة أخرى."; }
+    }
 
     /* ---------- الترحيب + الاقتراحات ---------- */
     function contextualChip() {
@@ -701,8 +789,8 @@
       var message = String(value || "").trim();
       if (!message || busy) return;
 
-      var token = "";
-      if (!opts.knownToken) {
+      var token = typeof opts.knownToken === "string" ? opts.knownToken : "";
+      if (!token) {
         try {
           token = await window.UnesstudyAuth.getIdToken(false);
         } catch (error) {
@@ -735,12 +823,11 @@
       var typing = addTypingBubble();
 
       try {
-        var base = window.UnesstudyAuth.getApiBaseUrl();
-        if (!base) throw new Error("رابط خدمة Uness AI غير مضبوط.");
-        var response = await fetch(base.replace(/\/+$/, "") + "/chat", {
+        if (!currentConversationId) await createConversation(message);
+        var response = await fetch(getApiBase() + "/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
-          body: JSON.stringify({ message: message })
+          body: JSON.stringify({ message: message, conversationId: currentConversationId })
         });
         var data = {};
         try { data = await response.json(); } catch (e) {}
@@ -752,6 +839,7 @@
         }
 
         var answer = String(data.answer || "");
+        if (data.conversationId) currentConversationId = Number(data.conversationId);
         typing.remove();
         status.textContent = "";
         setStatusLine("متصل وجاهز لأسئلتك");
@@ -851,15 +939,21 @@
         menuBtn.setAttribute("aria-expanded", "false");
       }
     });
-    $("#uness-ai-newchat").addEventListener("click", function () {
+    $("#uness-ai-newchat").addEventListener("click", async function () {
       if (busy) { status.textContent = "انتظر انتهاء الجواب الحالي ثم ابدأ محادثة جديدة."; return; }
-      stopReveal();
-      renderWelcome();
-      status.textContent = "";
-      lastUserMessage = "";
-      menu.hidden = true;
-      menuBtn.setAttribute("aria-expanded", "false");
+      stopReveal(); messages.textContent = ""; renderWelcome();
+      status.textContent = ""; lastUserMessage = ""; currentConversationId = null;
+      menu.hidden = true; menuBtn.setAttribute("aria-expanded", "false");
+      status.textContent = "محادثة جديدة — اكتب رسالتك للبدء.";
       input.focus({ preventScroll: true });
+    });
+    historyBtn.addEventListener("click", function () {
+      var opening = historyPanel.hidden; historyPanel.hidden = !opening;
+      historyBtn.setAttribute("aria-expanded", opening ? "true" : "false");
+      if (opening) loadConversations();
+    });
+    $("#uness-ai-history-close").addEventListener("click", function () {
+      historyPanel.hidden = true; historyBtn.setAttribute("aria-expanded", "false");
     });
     $("#uness-ai-size-minus").addEventListener("click", function () {
       sizeIdx = Math.max(0, sizeIdx - 1); applySize();

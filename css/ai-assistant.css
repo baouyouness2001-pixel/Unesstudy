@@ -613,3 +613,8 @@ body.ai-chat-open{ overflow:hidden; }
   .ai-panel{ opacity:1; transform:none; }
   .ai-overlay:not(.show) .ai-panel{ opacity:0; }
 }
+
+
+/* ---------- سجل المحادثات ---------- */
+.ai-history{position:absolute;z-index:8;top:66px;inset-inline-end:12px;width:min(290px,calc(100% - 24px));max-height:min(58vh,420px);display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(157,180,240,.28);border-radius:15px;background:rgba(12,20,48,.97);box-shadow:0 14px 38px rgba(0,0,0,.38);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.ai-history[hidden]{display:none!important}.ai-history-head{display:flex;align-items:center;justify-content:space-between;padding:11px 13px;border-bottom:1px solid rgba(157,180,240,.18);color:#fff}.ai-history-head button{width:28px;height:28px;border-radius:8px;color:#dce5ff;background:rgba(255,255,255,.08);font-size:20px}.ai-history-list{overflow:auto;padding:7px;display:flex;flex-direction:column;gap:5px}.ai-history-item{width:100%;padding:10px 11px;border:1px solid transparent;border-radius:9px;text-align:start;color:#dce5ff;background:rgba(255,255,255,.055);font-size:.8rem;line-height:1.5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ai-history-item:hover,.ai-history-item.is-active{background:rgba(245,179,1,.13);border-color:rgba(245,179,1,.38);color:#ffe08a}.ai-history-empty{padding:15px 9px;text-align:center;color:#9eafd9;font-size:.78rem}.ai-history-toggle{font-size:20px;line-height:1}
