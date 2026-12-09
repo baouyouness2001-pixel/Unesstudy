@@ -547,7 +547,7 @@ function buildMenu(){
           ${isFrench ? "Se déconnecter de Unesstudy" : "تسجيل الخروج من Unesstudy"}
         </button>
         <button class="menu-danger" id="menu-reset" type="button">${isFrench ? "Modifier mon nom / Effacer mes données" : "تغيير الاسم / مسح بياناتي"}</button>
-        <p class="menu-note">${isFrench ? "Vos données (nom, progression, résultats et chapitres déverrouillés) sont enregistrées uniquement dans votre navigateur." : "بياناتك (الاسم، التقدم، النتائج، فتح الشوابتر) محفوظة في متصفحك فقط."}</p>
+        <p class="menu-note">${isFrench ? "Le nom et la progression sont conservés dans ce navigateur. Le compte Google et les conversations IA sont traités séparément ; consultez la politique de confidentialité." : "الاسم والتقدم الدراسي محفوظان في هذا المتصفح، أما حساب Google ومحادثات المساعد فتُعالج بشكل منفصل؛ راجع سياسة الخصوصية."}</p>
       </div>
     </aside>`;
 
