@@ -27,8 +27,8 @@ test.describe("Uness UI smoke checks", () => {
     await expect(page.locator(".soon")).not.toContainText("تُبنى بعد إكمال محتوى الشوابتر");
     await expect(page.locator('.chap-card[data-chap="chap1"] a[download]')).toHaveAttribute("href", /Resume_Chap1_Youness_Baou\.pdf/);
     await expect(page.locator('.chap-card[data-chap="chap2"] a[download]')).toHaveAttribute("href", /Resume_Chap2_Youness_Baou\.pdf/);
-    await expect(page.locator('.chap-card[data-chap="chap3"] aref*="chap3"]')).toHaveCount(0);
-    await expect(page.locator('.chap-card[data-chap="chap4"] aref*="chap4"]')).toHaveCount(0);
+    await expect(page.locator('.chap-card[data-chap="chap3"] a[href*="chap3"]')).toHaveCount(0);
+    await expect(page.locator('.chap-card[data-chap="chap4"] a[href*="chap4"]')).toHaveCount(0);
 
     const banner=page.locator(".ad-banner");
     await expect(banner).toBeVisible();
