@@ -13,8 +13,12 @@
     $("#tel-display").textContent = CONFIG.phoneDisplay;
     $("#mail-display").textContent= CONFIG.email;
 
-    /* واتساب برسالة جاهزة مكتوبة مسبقاً */
-    $("#wa-btn").href = whatsappLink("السلام عليكم أستاذ يونس، أنا " + (visitorName() || "زائر") + ". زرت موقع Unesstudy وأرغب في التواصل بخصوص: [اكتب سؤالك أو طلبك هنا]. شكراً لك.");
+    /* رسالة موحّدة؛ نحدّث الاسم لحظة النقر حتى نستخدم اسم Google بعد اكتمال تسجيل الدخول. */
+    const whatsappButton = $("#wa-btn");
+    whatsappButton.href = whatsappLink();
+    whatsappButton.addEventListener("click", () => {
+      whatsappButton.href = whatsappLink();
+    });
 
     /* الهاتف */
     $("#tel-btn").href = "tel:" + CONFIG.phoneIntl;
