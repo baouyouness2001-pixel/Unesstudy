@@ -84,12 +84,12 @@
     const Q = questions[cur];
     stage.innerHTML = `
       <div class="qcm-card">
-        <div class="qcm-q">${Q.q}</div>
+        <div class="qcm-q">${ybSanitizeHTML(Q.q)}</div>
         <div class="qcm-choices">
           ${Q.choices.map((c, i) => `
             <button type="button" class="qcm-choice" data-i="${i}">
               <span class="q-letter">${LETTERS[i] || (i + 1)}</span>
-              <span class="q-choice-txt">${c}</span>
+              <span class="q-choice-txt">${ybSanitizeHTML(c)}</span>
             </button>`).join("")}
         </div>
         <div class="qcm-explain" id="qcm-explain" hidden></div>
@@ -118,7 +118,7 @@
 
         /* الشرح */
         const ex = $("#qcm-explain");
-        ex.innerHTML = (ok ? "<b>Bonne réponse !</b> " : "<b>Mauvaise réponse.</b> ") + `<div class="qcm-explain-label" dir="rtl">Explication en arabe :</div><div dir="rtl" class="qcm-explain-ar">${Q.why || ""}</div>`;
+        ex.innerHTML = (ok ? "<b>Bonne réponse !</b> " : "<b>Mauvaise réponse.</b> ") + `<div class="qcm-explain-label" dir="rtl">Explication en arabe :</div><div dir="rtl" class="qcm-explain-ar">${ybSanitizeHTML(Q.why || "")}</div>`;
         ex.hidden = false;
         $("#qcm-next").hidden = false;
         $("#t-fill").style.width = ((cur + 1) / questions.length * 100) + "%";
