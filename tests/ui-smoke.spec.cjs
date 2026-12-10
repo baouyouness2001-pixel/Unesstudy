@@ -68,7 +68,11 @@ test.describe("Unesstudy UI smoke checks", () => {
   test("Contact page displays the banner and unchanged Instagram reel", async ({ page }) => {
     await page.goto(`${BASE_URL}/contact.html`);
     await expect(page.locator("main .ad-banner")).toBeVisible();
-    await expect(page.locator("main .ad-banner-whatsapp")).toHaveAttribute("href","https://wa.me/212600622694");
+    const adWhatsApp = new URL(await page.locator("main .ad-banner-whatsapp").getAttribute("href"));
+    expect(adWhatsApp.origin + adWhatsApp.pathname).toBe("https://wa.me/212600622694");
+    expect(adWhatsApp.searchParams.get("text")).toContain("Unesstudy");
+    expect(adWhatsApp.searchParams.get("text")).toContain("نوع الملف أو المادة");
+    expect(adWhatsApp.searchParams.get("text")).toContain("إذا كان عرض الخصم ما زال متاحاً");
     const preparedMessage = new URL(await page.locator("#wa-btn").getAttribute("href")).searchParams.get("text");
     expect(preparedMessage).toContain("Unesstudy");
     expect(preparedMessage).toContain("اكتب سؤالك أو طلبك هنا");
