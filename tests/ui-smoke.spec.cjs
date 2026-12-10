@@ -6,6 +6,7 @@ test.describe("Unesstudy UI smoke checks", () => {
     await page.setViewportSize({ width: 1365, height: 900 });
     await page.goto(`${BASE_URL}/`);
     await expect(page.locator("#gate")).toBeVisible();
+    await expect(page.locator(".gate-logo")).toHaveAttribute("src", "assets/logo.svg");
     await expect(page.locator("#uness-ai-open")).toBeHidden();
     await page.locator("#name-input").fill("UI Tester");
     await page.locator("#start-btn").click();
@@ -58,6 +59,7 @@ test.describe("Unesstudy UI smoke checks", () => {
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-theme","dark");
     await expect(page.locator("#home")).toBeVisible();
+    await expect(page.locator(".h-logo")).toHaveAttribute("src", "assets/logo.svg");
     expect(await page.evaluate(()=>localStorage.getItem("yb-name"))).toBeTruthy();
   });
 

@@ -324,7 +324,7 @@ function setProfileUI(user) {
   nameInput.value = (user && user.displayName) || getMyName() || "";
   nameLabel.textContent = displayName;
   emailLabel.textContent = user && user.email ? user.email : "الاسم محفوظ في هذا المتصفح";
-  avatar.src = savedAvatar || (user && user.photoURL) || "assets/logo.jpg";
+  avatar.src = savedAvatar || (user && user.photoURL) || "assets/logo.svg";
   if(deleteButton) deleteButton.hidden = !user;
 }
 
@@ -508,7 +508,7 @@ function buildMenu(){
         <section class="menu-profile" aria-labelledby="profile-section-title">
           <h3 id="profile-section-title">الملف الشخصي والحساب</h3>
           <div class="profile-identity">
-            <img id="profile-avatar" src="assets/logo.jpg" alt="الصورة الشخصية">
+            <img id="profile-avatar" src="assets/logo.svg" alt="الصورة الشخصية">
             <div class="profile-identity-copy"><b id="profile-display-name">زائر</b><span id="profile-email">الاسم محفوظ في هذا المتصفح</span></div>
           </div>
           <label class="profile-field-label" for="profile-name-input">الاسم</label>
