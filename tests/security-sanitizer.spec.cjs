@@ -1,7 +1,7 @@
 const { test, expect } = require("@playwright/test");
 const BASE_URL = process.env.BASE_URL || "http://127.0.0.1:4173";
 
-test.describe("Uness content security checks", () => {
+test.describe("Unesstudy content security checks", () => {
   test("HTML sanitizer removes executable markup and event attributes", async ({ page }) => {
     await page.goto(`${BASE_URL}/qcm.html?chap=chap2`);
     const sanitized = await page.evaluate(() => ybSanitizeHTML(
