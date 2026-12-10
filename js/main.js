@@ -30,6 +30,7 @@ function ybSanitizeHTML(value){
       const tag = node.tagName;
       if(blocked.has(tag)){ node.remove(); return; }
       if(!allowed.has(tag)){
+        clean(node);
         while(node.firstChild) node.parentNode.insertBefore(node.firstChild,node);
         node.remove();
         return;
