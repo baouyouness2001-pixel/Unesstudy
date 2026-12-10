@@ -20,7 +20,7 @@
       CONFIG.AD_MSG_FIELDS||"نوع الملف أو المادة: [اكتب هنا]",
       Number(CONFIG.AD_SPOTS_LEFT)>0&&CONFIG.AD_MSG_DISCOUNT?CONFIG.AD_MSG_DISCOUNT:"",
       "شكراً لك."
-    ].filter(Boolean).join("\\n");
+    ].filter(Boolean).join("\n");
   }
 
   function bannerHTML(){
