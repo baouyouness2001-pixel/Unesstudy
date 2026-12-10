@@ -195,7 +195,7 @@ function buildBottomNav(){
   }
 }
 
-/* ---------- الهيدر (اسم الموقع Uness فقط — بدون أي أسماء شخصية) ---------- */
+/* ---------- الهيدر (اسم الموقع Unesstudy فقط — بدون أي أسماء شخصية) ---------- */
 function buildHeader(){
   const h = $("#site-header");
   if(!h) return;
@@ -256,7 +256,7 @@ function buildFooter(){
     </div>`;
 }
 
-/* ---------- زر واتساب ثابت أنيق + أيقونة مساعد Uness ----------
+/* ---------- زر واتساب ثابت أنيق + أيقونة مساعد Unesstudy ----------
    واجهة المساعد («عالم المحادثة»: البومة، الفقاعات، الكشف التدريجي)
    تُبنى بالكامل في js/ai-assistant.js (window.UnesstudyAI).
    هنا نُركّبها فقط داخل #fab-root، ثم نضيف زر واتساب إلى نفس المكدس
@@ -267,7 +267,7 @@ function buildFab(){
 
   if(window.UnesstudyAI && typeof window.UnesstudyAI.mount === "function"){
     try{ window.UnesstudyAI.mount(root); }
-    catch(e){ console.error("Uness AI init failed:", e); }
+    catch(e){ console.error("Unesstudy AI init failed:", e); }
   }
 
   let stack = $("#fab-stack");
@@ -304,27 +304,130 @@ function loadMenuAuthModule(){
   return menuAuthModulePromise;
 }
 
-function syncMenuAuthControl(){
-  const button = $("#menu-logout");
-  if(!button || button.dataset.authObserver === "true") return;
-  button.dataset.authObserver = "true";
-  loadMenuAuthModule().then(async auth=>{
-    if(typeof auth.getCurrentUser === "function"){
-      try{
-        button.hidden = !(await auth.getCurrentUser());
-      }catch(error){
-        button.hidden = true;
-      }
+let profileAuthUser = null;
+
+function setProfileUI(user) {
+  profileAuthUser = user || null;
+  const nameInput = $("#profile-name-input");
+  const avatar = $("#profile-avatar");
+  const nameLabel = $("#profile-display-name");
+  const emailLabel = $("#profile-email");
+  const deleteButton = $("#menu-delete-account");
+  if(!nameInput || !avatar || !nameLabel || !emailLabel) return;
+  let savedAvatar = "";
+  try { savedAvatar = localStorage.getItem("unesstudy-profile-avatar") || ""; } catch(e) {}
+  const displayName = (user && user.displayName) || getMyName() || "زائر";
+  nameInput.value = (user && user.displayName) || getMyName() || "";
+  nameLabel.textContent = displayName;
+  emailLabel.textContent = user && user.email ? user.email : "الاسم محفوظ في هذا المتصفح";
+  avatar.src = savedAvatar || (user && user.photoURL) || "assets/logo.jpg";
+  if(deleteButton) deleteButton.hidden = !user;
+}
+
+function prepareProfileImage(file) {
+  return new Promise((resolve,reject) => {
+    if(!file || !/^image\/(jpeg|png|webp)$/i.test(file.type)) {
+      reject(new Error("اختَر صورة بصيغة JPG أو PNG أو WebP.")); return;
     }
-    if(typeof auth.onAuthStateChanged === "function"){
-      auth.onAuthStateChanged(user=>{
-        button.hidden = !user;
-      });
+    if(file.size > 5 * 1024 * 1024) {
+      reject(new Error("حجم الصورة كبير؛ الحد الأقصى هو 5 ميغابايت.")); return;
     }
-  }).catch(()=>{
-    button.hidden = true;
-    button.dataset.authObserver = "";
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("تعذرت قراءة الصورة."));
+    reader.onload = () => {
+      const image = new Image();
+      image.onerror = () => reject(new Error("ملف الصورة غير صالح."));
+      image.onload = () => {
+        const side = 320, scale = Math.min(side/image.width,side/image.height);
+        const width = Math.max(1,Math.round(image.width*scale));
+        const height = Math.max(1,Math.round(image.height*scale));
+        const canvas = document.createElement("canvas");
+        canvas.width=width; canvas.height=height;
+        const context=canvas.getContext("2d");
+        if(!context){reject(new Error("تعذر تجهيز الصورة."));return;}
+        context.drawImage(image,0,0,width,height);
+        try {
+          const dataUrl=canvas.toDataURL("image/jpeg",0.78);
+          if(dataUrl.length>260000){reject(new Error("الصورة الناتجة كبيرة؛ اختَر صورة أصغر."));return;}
+          resolve(dataUrl);
+        } catch(error) { reject(new Error("تعذر حفظ الصورة في هذا المتصفح.")); }
+      };
+      image.src=String(reader.result||"");
+    };
+    reader.readAsDataURL(file);
   });
+}
+
+function initProfileControls() {
+  setProfileUI(null);
+  const photoButton=$("#profile-photo-button"), photoInput=$("#profile-photo-input");
+  const saveButton=$("#profile-save-button"), deleteButton=$("#menu-delete-account");
+  if(photoButton&&photoInput){
+    photoButton.addEventListener("click",()=>photoInput.click());
+    photoInput.addEventListener("change",async()=>{
+      const status=$("#profile-status"), file=photoInput.files&&photoInput.files[0];
+      if(!file)return;
+      photoButton.disabled=true;
+      try{
+        const dataUrl=await prepareProfileImage(file);
+        localStorage.setItem("unesstudy-profile-avatar",dataUrl);
+        $("#profile-avatar").src=dataUrl;
+        status.textContent="تم حفظ الصورة على هذا المتصفح فقط.";
+      }catch(error){status.textContent=error.message||"تعذر حفظ الصورة.";}
+      finally{photoButton.disabled=false;photoInput.value="";}
+    });
+  }
+  if(saveButton){
+    saveButton.addEventListener("click",async()=>{
+      const input=$("#profile-name-input"),status=$("#profile-status"),name=input.value.trim();
+      if(!name||name.length>50){status.textContent="اكتب اسماً صحيحاً (من 1 إلى 50 حرفاً).";input.focus();return;}
+      saveButton.disabled=true;
+      try{
+        if(profileAuthUser&&window.UnesstudyAuth&&typeof window.UnesstudyAuth.updateProfile==="function"){
+          await window.UnesstudyAuth.updateProfile(name);
+          profileAuthUser=await window.UnesstudyAuth.getCurrentUser();
+        }
+        saveMyName(name);
+        $("#profile-display-name").textContent=name;
+        const greeting=$("#greeting");
+        if(greeting)greeting.textContent="أهلاً بك يا "+name;
+        status.textContent=profileAuthUser?"تم تحديث الاسم في حساب Google والموقع.":"تم تحديث الاسم في هذا المتصفح.";
+      }catch(error){status.textContent="تعذر تحديث الاسم: "+(error.message||"حاول مرة أخرى.");}
+      finally{saveButton.disabled=false;}
+    });
+  }
+  if(deleteButton){
+    deleteButton.addEventListener("click",async()=>{
+      const confirmed=window.confirm("تأكيد حذف الحساب؟ سيتم حذف حساب الدخول من Firebase نهائياً.\n\nمهم: محادثات Unesstudy AI المحفوظة في قاعدة البيانات لن تُحذف بهذا الإجراء، وستبقى محفوظة. كما أن التقدم الدراسي المحلي لن يُمسح تلقائياً.\n\nقد يطلب Google تأكيد الهوية من جديد.");
+      if(!confirmed)return;
+      deleteButton.disabled=true;
+      try{
+        const auth=await loadMenuAuthModule();
+        if(typeof auth.deleteAccount!=="function")throw new Error("خدمة حذف الحساب غير متاحة حالياً.");
+        await auth.deleteAccount();
+        lsDel("yb-name"); lsDel("unesstudy-profile-avatar");
+        window.location.href="index.html";
+      }catch(error){
+        $("#profile-status").textContent="تعذر حذف الحساب: "+(error.message||"سجّل الدخول من جديد ثم أعد المحاولة.");
+        deleteButton.disabled=false;
+      }
+    });
+  }
+}
+
+function syncMenuAuthControl(){
+  const button=$("#menu-logout");
+  if(!button||button.dataset.authObserver==="true")return;
+  button.dataset.authObserver="true";
+  loadMenuAuthModule().then(async auth=>{
+    if(typeof auth.getCurrentUser==="function"){
+      try{const user=await auth.getCurrentUser();button.hidden=!user;setProfileUI(user);}
+      catch(error){button.hidden=true;setProfileUI(null);}
+    }
+    if(typeof auth.onAuthStateChanged==="function"){
+      auth.onAuthStateChanged(user=>{button.hidden=!user;setProfileUI(user);});
+    }
+  }).catch(()=>{button.hidden=true;setProfileUI(null);button.dataset.authObserver="";});
 }
 
 
@@ -397,17 +500,36 @@ function buildMenu(){
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.7A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.2a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>
           ${document.documentElement.lang === "fr" ? "Contact" : "تواصل معي"}
         </a>
-        <div class="menu-sep"></div>
-        <button class="menu-logout" id="menu-logout" type="button" hidden>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>
-          ${isFrench ? "Se déconnecter de Unesstudy" : "تسجيل الخروج من Unesstudy"}
-        </button>
+        <section class="menu-profile" aria-labelledby="profile-section-title">
+          <h3 id="profile-section-title">الملف الشخصي والحساب</h3>
+          <div class="profile-identity">
+            <img id="profile-avatar" src="assets/logo.jpg" alt="الصورة الشخصية">
+            <div class="profile-identity-copy"><b id="profile-display-name">زائر</b><span id="profile-email">الاسم محفوظ في هذا المتصفح</span></div>
+          </div>
+          <label class="profile-field-label" for="profile-name-input">الاسم</label>
+          <input id="profile-name-input" class="profile-input" type="text" maxlength="50" autocomplete="name" placeholder="اكتب اسمك">
+          <div class="profile-actions">
+            <button class="btn btn-soft" id="profile-photo-button" type="button">تغيير الصورة</button>
+            <input id="profile-photo-input" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+            <button class="btn btn-primary" id="profile-save-button" type="button">حفظ التعديلات</button>
+          </div>
+          <p class="profile-hint">الصورة الشخصية تُحفظ في هذا المتصفح فقط، ولا تُرفع إلى خادم الموقع.</p>
+          <p id="profile-status" class="profile-status" role="status" aria-live="polite"></p>
+          <button class="menu-logout" id="menu-logout" type="button" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>
+            تسجيل الخروج من الحساب
+          </button>
+          <button class="menu-delete-account" id="menu-delete-account" type="button" hidden>حذف الحساب</button>
+          <p class="profile-delete-note" id="profile-delete-note">حذف الحساب لا يحذف محادثاتك المحفوظة في Unesstudy AI؛ ستبقى في قاعدة البيانات، ويجب طلب حذفها بشكل منفصل.</p>
+        </section>
         <div class="menu-sep"></div>
         ${chaptersHTML}
-        <button class="menu-danger" id="menu-reset" type="button">${isFrench ? "Modifier mon nom / Effacer mes données" : "تغيير الاسم / مسح بياناتي"}</button>
-        <p class="menu-note">${isFrench ? "Le nom et la progression sont conservés dans ce navigateur. Le compte Google et les conversations IA sont traités séparément ; consultez la politique de confidentialité." : "الاسم والتقدم الدراسي محفوظان في هذا المتصفح، أما حساب Google ومحادثات المساعد فتُعالج بشكل منفصل؛ راجع سياسة الخصوصية."}</p>
+        <button class="menu-danger" id="menu-reset" type="button">${isFrench ? "Modifier mon nom / Effacer mes données" : "مسح بياناتي المحلية"}</button>
+        <p class="menu-note">${isFrench ? "Modifiez votre nom et votre photo depuis le profil. La suppression du compte ne supprime pas les conversations enregistrées." : "يمكنك تعديل اسمك وصورتك من الملف الشخصي. حذف الحساب لا يحذف محادثات المساعد المحفوظة؛ راجع سياسة الخصوصية."}</p>
       </div>
     </aside>`;
+
+  initProfileControls();
 
   /* فتح/إغلاق */
   $("#menu-backdrop").addEventListener("click", closeMenu);

@@ -14,7 +14,7 @@
     $("#mail-display").textContent= CONFIG.email;
 
     /* واتساب برسالة جاهزة مكتوبة مسبقاً */
-    $("#wa-btn").href = whatsappLink();
+    $("#wa-btn").href = whatsappLink("السلام عليكم أستاذ يونس، أنا " + (visitorName() || "زائر") + ". زرت موقع Unesstudy وأرغب في التواصل بخصوص: [اكتب سؤالك أو طلبك هنا]. شكراً لك.");
 
     /* الهاتف */
     $("#tel-btn").href = "tel:" + CONFIG.phoneIntl;

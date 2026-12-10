@@ -7,7 +7,7 @@
 const CONFIG = {
 
   /* ----- اسم الموقع (يظهر في الهيدر والعنوان والترحيب) ----- */
-  siteName: "Uness",
+  siteName: "Unesstudy",
 
   /* ----- اللوغو -----
      لوغوك الحقيقي موجود بالفعل باسم assets/logo.jpg
@@ -16,7 +16,7 @@ const CONFIG = {
 
   /* ----- صاحب الموقع -----
      الاسم الشخصي يظهر في الموقع في مكان واحد فقط: جملة الفوتر الثابتة
-     (footerCredit). أما "Uness" فهو الاسم المعروض في الهيدر والترحيب وكل مكان. */
+     (footerCredit). أما "Unesstudy" فهو الاسم المعروض في الهيدر والترحيب وكل مكان. */
   ownerFr: "Youness Baou",
   ownerAr: "يونس بعو",
   footerCredit: "أنشأه الطالب Youness Baou / يونس بعو — تواصل معي إن احتجت شيئاً",
@@ -38,7 +38,7 @@ const CONFIG = {
   /* ----- دعوة مجموعة واتساب (إعداد واحد للتحكم) ----- */
   GROUP_ENABLED: true,
   GROUP_URL: "https://chat.whatsapp.com/EiLBxikYgSx48D5xlfBTtr",
-  GROUP_TEXT: "انضم إلى مجموعة Uness على واتساب",
+  GROUP_TEXT: "انضم إلى مجموعة Unesstudy على واتساب",
   GROUP_BTN: "انضم الآن",
 
   /* =========================================================================
@@ -134,8 +134,9 @@ function whatsappLink(customMsg){
   let msg = customMsg;
   if(!msg){
     const name = visitorName();
-    msg = "مرحباً يونس، أنا " + (name || "....") +
-          "، جئت من موقع " + CONFIG.siteName + " — الجبر 1. ...";
+    msg = "السلام عليكم أستاذ يونس، أنا " + (name || "زائر") +
+          "، أتواصل معك عبر موقع " + CONFIG.siteName +
+          " بخصوص: [اكتب موضوع رسالتك هنا]. شكراً لك.";
   }
   return "https://wa.me/" + CONFIG.whatsappNumber + "?text=" + encodeURIComponent(msg);
 }
@@ -143,5 +144,6 @@ function whatsappLink(customMsg){
 /* رسالة جاهزة لطلب رمز فتح شابتر مقفول (بالصيغة المطلوبة بالضبط) */
 function lockUnlockMsg(chapNum){
   const name = visitorName();
-  return "مرحباً يونس، أنا " + (name || "....") + "، بغيت رمز فتح الشابتر " + chapNum;
+  return "السلام عليكم أستاذ يونس، أنا " + (name || "زائر") +
+    "، أحتاج رمز فتح الشابتر " + chapNum + " في موقع " + CONFIG.siteName + ". شكراً لك.";
 }

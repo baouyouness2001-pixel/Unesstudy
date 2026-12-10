@@ -635,3 +635,25 @@ body.entry-pending #bottom-nav,
 body.entry-pending #menu-root{
   display:none !important;
 }
+
+
+/* ---------- الملف الشخصي والحساب ---------- */
+.menu-profile{padding:16px;border:1px solid var(--border);border-radius:18px;background:var(--bg-soft);}
+.menu-profile h3{margin:0 0 14px;color:var(--primary);font-size:1rem;font-weight:800;}
+.profile-identity{display:flex;align-items:center;gap:12px;min-width:0;margin-bottom:14px;}
+.profile-identity img{width:64px;height:64px;flex:none;border-radius:50%;object-fit:cover;border:3px solid var(--card);box-shadow:var(--shadow-sm);background:var(--card);}
+.profile-identity-copy{min-width:0;display:flex;flex-direction:column;gap:2px;}
+.profile-identity-copy b{font-size:.95rem;overflow-wrap:anywhere;}
+.profile-identity-copy span{font-size:.72rem;color:var(--muted);overflow-wrap:anywhere;}
+.profile-field-label{display:block;font-size:.8rem;font-weight:800;margin-bottom:5px;}
+.profile-input{display:block;width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--text);font:inherit;outline:none;}
+.profile-input:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft);}
+.profile-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
+.profile-actions .btn{width:100%;padding:9px 8px;font-size:.8rem;}
+.profile-hint,.profile-status{font-size:.72rem;color:var(--muted);margin-top:8px;line-height:1.7;}
+.profile-status{color:var(--ex);min-height:1.4em;}
+.menu-profile .menu-logout{width:100%;margin-top:12px;}
+.menu-delete-account{width:100%;margin-top:8px;padding:10px 12px;border-radius:12px;border:1px solid var(--err);background:var(--err-bg);color:var(--err);font-size:.84rem;font-weight:800;}
+.menu-delete-account:disabled{opacity:.55;cursor:not-allowed;}
+.profile-delete-note{margin-top:8px;padding:9px 10px;border-radius:10px;background:var(--accent-soft);color:var(--text);font-size:.7rem;line-height:1.7;}
+@media(max-width:360px){.profile-actions{grid-template-columns:1fr;}}
