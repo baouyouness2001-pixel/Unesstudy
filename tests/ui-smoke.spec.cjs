@@ -19,7 +19,7 @@ test.describe("Uness UI smoke checks", () => {
     await page.locator("#uness-ai-close").click();
     await expect(page.locator("#uness-ai-panel")).toBeHidden();
     await expect(page.locator(".soon")).toContainText("البحث داخل الموقع");
-    await expect(page.locator(".soon")).toContainText("Algorithme et Programmation en langage C — قريباً");
+    await expect(page.locator(".soon")).toContainText("Langage C — قريباً");
     await expect(page.locator(".soon")).toContainText("مساعد بالذكاء الاصطناعي — قريباً");
     await expect(page.locator(".soon")).not.toContainText("محتوى الشابتر 2");
     await expect(page.locator(".soon")).not.toContainText("QCM لكل فقرة");
@@ -40,6 +40,11 @@ test.describe("Uness UI smoke checks", () => {
     await expect(banner.locator(".ad-banner-whatsapp")).toHaveAttribute("href","https://wa.me/212600622694");
     await expect(banner.locator(".ad-banner-email")).toHaveAttribute("href","mailto:baouyouness3@gmail.com");
     await expect(page.locator(".ad-card, .ad-mini")).toHaveCount(0);
+
+    /* --- بطاقات المساحات: الجبر 1 (بدون تغيير) + الخوارزميات --- */
+    await expect(page.locator("#spaces-grid")).toBeVisible();
+    await expect(page.locator('.space-card[data-space="algebre"]')).toContainText("Algèbre 1");
+    await expect(page.locator('.space-card[data-space="algo"]')).toContainText("الخوارزميات والبرمجة");
 
     const instagramLink=page.locator("[data-ad-video-link]");
     await expect(instagramLink).toBeVisible();
@@ -66,6 +71,65 @@ test.describe("Uness UI smoke checks", () => {
     await expect(page.locator("main .ad-banner-whatsapp")).toHaveAttribute("href","https://wa.me/212600622694");
     await expect(page.locator("main .ad-banner-email")).toHaveAttribute("href","mailto:baouyouness3@gmail.com");
     await expect(page.locator("main [data-ad-video-link]")).toHaveAttribute("href","https://www.instagram.com/reel/DgFS92AC_5Y/");
+  });
+
+  test("Algorithmique space: two cards, two circles, C locked and empty, path, lesson and editor", async ({ page }) => {
+    await page.setViewportSize({ width:1365, height:900 });
+    await page.goto(`${BASE_URL}/`);
+    await page.locator("#name-input").fill("Algo Tester");
+    await page.locator("#start-btn").click();
+    await expect(page.locator("#home")).toBeVisible({ timeout:10000 });
+
+    /* بطاقتا المساحتين */
+    await expect(page.locator('.space-card[data-space="algebre"]')).toContainText("Algèbre 1");
+    await expect(page.locator('.space-card[data-space="algo"]')).toContainText("Algorithmique");
+
+    /* بطاقات الجبر كما هي: نفس عدد البطاقات والمحتوى لم يتغير */
+    await expect(page.locator(".chap-card")).toHaveCount(4);
+
+    /* دخول فضاء الخوارزميات */
+    await page.locator('.space-card[data-space="algo"]').click();
+    await expect(page.locator("#algo-circle-open")).toBeVisible({ timeout:10000 });
+    await expect(page.locator("#algo-circle-c")).toContainText("Langage C");
+
+    /* C مقفول: نافذة القفل + زر واتساب + لا يوجد أي محتوى C */
+    await page.locator("#algo-circle-c").click();
+    await expect(page.locator("#algo-lock-bd")).toBeVisible();
+    await expect(page.locator("#algo-lock-wa")).toBeVisible();
+    const waHref = await page.locator("#algo-lock-wa").getAttribute("href");
+    expect(waHref).toContain("wa.me/212600622694");
+    await page.locator("#algo-lock-close").click();
+    await expect(page.locator("#algo-lock-bd")).toHaveCount(0);
+
+    /* المسار: الدرس الأول متاح والثاني مقفول */
+    await page.locator("#algo-circle-open").click();
+    await expect(page.locator(".path-node[data-lesson]").first()).toBeVisible({ timeout:10000 });
+    await expect(page.locator(".path-node.locked").first()).toBeVisible();
+
+    /* درس 1: محتوى + QCM مصغّر — نجاح 3/4 يفتح التالي */
+    await page.locator('.path-node[data-lesson="l1-1"]').click();
+    await expect(page.locator(".algo-quiz .aq-choice").first()).toBeVisible({ timeout:10000 });
+    await expect(page.locator(".algo-lesson-head")).toContainText("Qu'est-ce qu'un algorithme ?");
+    /* نجيب على الأسئلة الأربعة (جواب عشوائي — نتحقق من تدفق التصحيح والنتيجة) */
+    for(let q = 0; q < 4; q++){
+      const choices = page.locator(".algo-quiz .aq-choice");
+      const n = await choices.count();
+      for(let i = 0; i < n; i++){
+        const c = choices.nth(i);
+        if(await c.isEnabled()){ await c.click(); break; }
+      }
+      await expect(page.locator("#aq-explain")).toBeVisible();
+      await page.locator("#aq-next").click();
+    }
+    await expect(page.locator(".aq-result")).toBeVisible();
+
+    /* المحرّك: تشغيل خوارزمية المقرر والتحقق من المخرجات */
+    await page.locator('[data-h="#/editor"]').click();
+    await expect(page.locator("#ed-code")).toBeVisible({ timeout:10000 });
+    await page.locator("#ed-code").fill("Algorithme Test\nVariable x : Entier\nDebut\n   x ← 21\n   Ecrire('x*2 = ', x*2)\nFin");
+    await page.locator("#ed-run").click();
+    await expect(page.locator("#ed-out")).toContainText("x*2 = 42");
+    await expect(page.locator(".fc-svg")).toBeVisible();
   });
 
   test("Chapter 2 QCM answers and advances", async ({ page }) => {
@@ -215,16 +279,32 @@ test.describe("Uness UI smoke checks", () => {
 
 const AI_AUTH_STUB = `
   (() => {
+    let currentUser = { displayName: "Tester", email: "tester@example.com" };
+    let authListener = null;
+    sessionStorage.setItem("uness-ai-google-approved", "1");
     const stub = {
-      getIdToken: async () => "test-token",
-      getCurrentUser: async () => ({ displayName: "Tester", email: "tester@example.com" }),
-      onAuthStateChanged: (cb) => {
-        setTimeout(() => { try { cb({ displayName: "Tester" }); } catch (e) {} }, 0);
-        return () => {};
+      getIdToken: async () => {
+        if (!currentUser) throw new Error("Google sign-in is required");
+        return "test-token";
       },
-      signInWithGoogle: async () => ({}),
+      getCurrentUser: async () => currentUser,
+      onAuthStateChanged: (cb) => {
+        authListener = cb;
+        setTimeout(() => { try { cb(currentUser); } catch (e) {} }, 0);
+        return () => { authListener = null; };
+      },
+      signInWithGoogle: async () => {
+        sessionStorage.setItem("uness-ai-google-approved", "1");
+        currentUser = { displayName: "Tester", email: "tester@example.com" };
+        if (authListener) authListener(currentUser);
+        return currentUser;
+      },
       signOut: async () => {},
       getApiBaseUrl: () => "https://ai-backend.test",
+    };
+    window.__setAIAuthUser = (user) => {
+      currentUser = user;
+      if (authListener) authListener(currentUser);
     };
     try {
       /* auth.js يحاول استبدال window.UnesstudyAuth عند تحميله — نُبقي الوهم فقط */
@@ -246,6 +326,22 @@ const AI_MOCK_ANSWER =
 test.describe("Uness AI chat world (redesign)", () => {
   test.beforeEach(async ({ page }) => {
     await page.addInitScript(AI_AUTH_STUB);
+    await page.route("**/conversations", route => {
+      if (route.request().method() === "POST") {
+        const body = route.request().postDataJSON();
+        return route.fulfill({ status: 201, contentType: "application/json",
+          body: JSON.stringify({ conversation: { id: 101, title: body.title, created_at: "2026-12-09", updated_at: "2026-12-09" } }) });
+      }
+      return route.fulfill({ status: 200, contentType: "application/json",
+        body: JSON.stringify({ conversations: [{ id: 101, title: "اشرح لي نظرية فيثاغورس", message_count: 2 }] }) });
+    });
+    await page.route("**/conversations/*/messages", route => route.fulfill({
+      status: 200, contentType: "application/json",
+      body: JSON.stringify({ conversation: { id: 101, title: "محادثة محفوظة" }, messages: [
+        { id: 1, role: "user", content: "سؤال قديم", created_at: "2026-12-09" },
+        { id: 2, role: "assistant", content: "جواب قديم", created_at: "2026-12-09" }
+      ] })
+    }));
     await page.route("**/chat", route => route.fulfill({
       status: 200,
       contentType: "application/json",
@@ -256,6 +352,49 @@ test.describe("Uness AI chat world (redesign)", () => {
     await page.locator("#name-input").fill("AI Tester");
     await page.locator("#start-btn").click();
     await expect(page.locator("#home")).toBeVisible({ timeout: 10000 });
+  });
+
+  test("Google sign-in from the site entry screen also unlocks Uness AI", async ({ page }) => {
+    await page.evaluate(() => {
+      sessionStorage.removeItem("uness-ai-google-approved");
+      window.__setAIAuthUser({ displayName: "Tester", email: "tester@example.com" });
+      window.dispatchEvent(new CustomEvent("unesstudy:google-sign-in-success", {
+        detail: { user: { displayName: "Tester", email: "tester@example.com" } }
+      }));
+    });
+    await page.locator("#uness-ai-open").click();
+    await expect(page.locator("#uness-ai-auth")).toBeHidden();
+    await expect(page.locator("#uness-ai-form")).toBeVisible();
+    await expect(page.locator("#uness-ai-history-btn")).toBeVisible();
+  });
+
+  test("AI requires explicit Google approval in this browser session, even with a remembered Firebase user", async ({ page }) => {
+    await page.evaluate(() => {
+      sessionStorage.removeItem("uness-ai-google-approved");
+      window.__setAIAuthUser({ displayName: "Tester", email: "tester@example.com" });
+    });
+    await page.locator("#uness-ai-open").click();
+    await expect(page.locator("#uness-ai-auth")).toBeVisible();
+    await expect(page.locator("#uness-ai-form")).toBeHidden();
+    await expect(page.locator("#uness-ai-history-btn")).toBeHidden();
+    await expect(page.locator("#uness-ai-google")).toBeFocused();
+
+    let chatRequests = 0;
+    page.on("request", request => {
+      if (request.url().includes("/chat")) chatRequests++;
+    });
+    await page.locator("#uness-ai-google").click();
+    await expect(page.locator("#uness-ai-auth")).toBeHidden();
+    await expect(page.locator("#uness-ai-form")).toBeVisible();
+    await page.locator("#uness-ai-input").fill("سؤال تجريبي");
+    await page.locator("#uness-ai-send").click();
+    await expect(page.locator(".ai-bubble-assistant").last()).toContainText("شرح مبسط", { timeout: 15000 });
+    expect(chatRequests).toBe(1);
+
+    await page.evaluate(() => window.__setAIAuthUser(null));
+    await expect(page.locator("#uness-ai-auth")).toBeVisible();
+    await expect(page.locator("#uness-ai-form")).toBeHidden();
+    await expect(page.locator("#uness-ai-messages")).toBeEmpty();
   });
 
   test("world opens, mocked answer reveals with math, copy/regen actions and mixed directions", async ({ page }) => {
@@ -280,6 +419,19 @@ test.describe("Uness AI chat world (redesign)", () => {
       els.map(e => getComputedStyle(e).direction));
     expect(dirs).toContain("rtl");
     expect(dirs).toContain("ltr");
+  });
+
+  test("creates a titled conversation and restores it from saved history", async ({ page }) => {
+    await page.locator("#uness-ai-open").click();
+    await page.locator("#uness-ai-input").fill("اشرح لي نظرية فيثاغورس");
+    await page.locator("#uness-ai-send").click();
+    await expect(page.locator(".ai-bubble-assistant").last()).toContainText("شرح مبسط", { timeout: 15000 });
+    await page.locator("#uness-ai-history-btn").click();
+    await expect(page.locator("#uness-ai-history")).toBeVisible();
+    await expect(page.locator(".ai-history-item").first()).toContainText("اشرح لي نظرية فيثاغورس");
+    await page.locator(".ai-history-item").first().click();
+    await expect(page.locator(".ai-bubble-user")).toContainText("سؤال قديم");
+    await expect(page.locator(".ai-bubble-assistant").last()).toContainText("جواب قديم");
   });
 
   test("clicking the revealing bubble skips the typing animation instantly", async ({ page }) => {
