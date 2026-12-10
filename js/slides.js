@@ -55,13 +55,13 @@
   /* ---------- 4) بناء HTML لصندوق واحد ---------- */
   function pairHTML(fr, ar, arClass){
     let s = "";
-    if(fr) s += `<div class="fr" dir="ltr">${fr}</div>`;
-    if(ar) s += `<div class="${arClass || "ar"}" dir="rtl">${ar}</div>`;
+    if(fr) s += `<div class="fr" dir="ltr">${ybSanitizeHTML(fr)}</div>`;
+    if(ar) s += `<div class="${arClass || "ar"}" dir="rtl">${ybSanitizeHTML(ar)}</div>`;
     return s;
   }
 
   function blockHTML(b){
-    if(!b || !b.type) return "";
+    if(!b || !b.type || !Object.prototype.hasOwnProperty.call(BLOCK_TYPES, b.type)) return "";
     const meta = BLOCK_TYPES[b.type];
     if(!meta) return "";
 
@@ -116,8 +116,8 @@
       <article class="slide ${lastDir ? "dir-" + lastDir : ""}">
         <div class="slide-top">
           <span class="slide-num">${cur + 1} / ${slides.length}</span>
-          <h2 class="slide-title hand">${s.title || ""}</h2>
-          ${s.titleAr ? `<span class="slide-title-ar">${s.titleAr}</span>` : ""}
+          <h2 class="slide-title hand">${ybSanitizeHTML(s.title || "")}</h2>
+          ${s.titleAr ? `<span class="slide-title-ar">${ybSanitizeHTML(s.titleAr)}</span>` : ""}
         </div>
         <div class="slide-blocks">${(s.blocks || []).map(blockHTML).join("")}</div>
       </article>`;

@@ -44,7 +44,7 @@
   function backHTML(a){
     return String(a || "").split("\n")
       .filter(line => line.trim() !== "")
-      .map(line => `<div class="fc-line" dir="${autoDir(line)}">${line}</div>`)
+      .map(line => `<div class="fc-line" dir="${autoDir(line)}">${ybSanitizeHTML(line)}</div>`)
       .join("");
   }
 
@@ -53,8 +53,8 @@
     return `
       <div class="fc-card" id="fc-card" tabindex="0" role="button" aria-label="Carte ${idx + 1} : appuyez pour la retourner">
         <div class="fc-face fc-front">
-          <span class="fc-tag" dir="${autoDir(card.tag)}">${card.tag || ""}</span>
-          <div class="fc-q" dir="${autoDir(card.q)}">${card.q}</div>
+          <span class="fc-tag" dir="${autoDir(card.tag)}">${ybSanitizeHTML(card.tag || "")}</span>
+          <div class="fc-q" dir="${autoDir(card.q)}">${ybSanitizeHTML(card.q)}</div>
           <div class="fc-hint">${ICON_TURN} Cliquez sur la carte pour afficher la réponse</div>
         </div>
         <div class="fc-face fc-back">

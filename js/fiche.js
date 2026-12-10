@@ -31,16 +31,17 @@
 
   /* ---------- 2) بناء صندوق واحد ---------- */
   function boxHTML(it){
-    const meta = BOX_LABELS[it.t] || { fr:"Note", ar:"ملاحظة" };
+    const type = Object.prototype.hasOwnProperty.call(BOX_LABELS, it.t) ? it.t : "remarque";
+    const meta = BOX_LABELS[type];
     return `
-      <div class="box box-${it.t} fiche-box">
+      <div class="box box-${type} fiche-box">
         <div class="box-head">
           <span class="box-name hand">${meta.fr}</span>
           <span class="box-name-ar">${meta.ar}</span>
         </div>
         <div class="box-body">
-          <div class="fr" dir="ltr">${it.fr}</div>
-          ${it.ar ? `<div class="ar" dir="rtl">${it.ar}</div>` : ""}
+          <div class="fr" dir="ltr">${ybSanitizeHTML(it.fr)}</div>
+          ${it.ar ? `<div class="ar" dir="rtl">${ybSanitizeHTML(it.ar)}</div>` : ""}
         </div>
       </div>`;
   }
@@ -52,9 +53,9 @@
 
     sheet.innerHTML = `
       <div class="fiche-head">
-        <img class="fh-logo" src="${CONFIG.logo}" alt="Logo ${CONFIG.siteName}" onerror="this.onerror=null;this.src='assets/logo.jpg';">
-        <h1 class="hand">${data.titleFr}</h1>
-        <div class="fh-ar">${data.titleAr}</div>
+        <img class="fh-logo" src="${CONFIG.logo}" alt="Logo ${CONFIG.siteName}">
+        <h1 class="hand">${ybSanitizeHTML(data.titleFr)}</h1>
+        <div class="fh-ar">${ybSanitizeHTML(data.titleAr)}</div>
         <div class="fh-meta">
           ${CONFIG.siteName} — ${CONFIG.module} — ${CONFIG.schoolAr}<br>
           ${CONFIG.academicYear}
@@ -64,8 +65,8 @@
       ${(data.groups || []).map(g => `
         <section class="fiche-group">
           <div class="fiche-group-title">
-            <span>${g.fr}</span>
-            <span class="fg-ar">${g.ar || ""}</span>
+            <span>${ybSanitizeHTML(g.fr)}</span>
+            <span class="fg-ar">${ybSanitizeHTML(g.ar || "")}</span>
             <span class="fg-line"></span>
           </div>
           ${(g.items || []).map(boxHTML).join("")}
