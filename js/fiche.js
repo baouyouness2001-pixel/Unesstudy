@@ -53,7 +53,7 @@
 
     sheet.innerHTML = `
       <div class="fiche-head">
-        <img class="fh-logo" src="${CONFIG.logo}" alt="Logo ${CONFIG.siteName}" onerror="this.onerror=null;this.src='assets/logo.jpg';">
+        <img class="fh-logo" src="${CONFIG.logo}" alt="Logo ${CONFIG.siteName}">
         <h1 class="hand">${ybSanitizeHTML(data.titleFr)}</h1>
         <div class="fh-ar">${ybSanitizeHTML(data.titleAr)}</div>
         <div class="fh-meta">
