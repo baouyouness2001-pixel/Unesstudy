@@ -22,6 +22,9 @@ test.describe("Unesstudy UI smoke checks", () => {
     await expect(page.locator("#uness-ai-panel")).toBeHidden();
     await expect(page.locator(".soon")).toContainText("البحث داخل الموقع");
     await expect(page.locator(".soon")).toContainText("خوارزميات وبرمجة بلغة C");
+    await expect(page.locator(".soon")).toContainText("قارئ الصور");
+    await expect(page.locator(".soon")).toContainText("فهم الصوت");
+    await expect(page.locator(".soon")).toContainText("تحويل PDF إلى ملخص أو QCM وتمارين");
     await expect(page.locator(".soon")).toContainText("أما مساعد Unesstudy AI فهو متاح الآن عبر زر المساعد.");
     await expect(page.locator(".soon")).not.toContainText("مساعد بالذكاء الاصطناعي — قريباً");
     await expect(page.locator(".soon")).not.toContainText("محتوى الشابتر 2");
