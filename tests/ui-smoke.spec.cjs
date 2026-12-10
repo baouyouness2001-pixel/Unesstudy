@@ -40,7 +40,11 @@ test.describe("Unesstudy UI smoke checks", () => {
     await expect(banner.locator("img")).toHaveAttribute("fetchpriority","high");
     await expect(banner.locator("img")).toHaveCSS("animation-name","none");
     await expect(banner.locator("img")).toHaveCSS("transform","none");
-    await expect(banner.locator(".ad-banner-whatsapp")).toHaveAttribute("href","https://wa.me/212600622694");
+    const adWhatsApp = new URL(await banner.locator(".ad-banner-whatsapp").getAttribute("href"));
+    expect(adWhatsApp.origin + adWhatsApp.pathname).toBe("https://wa.me/212600622694");
+    expect(adWhatsApp.searchParams.get("text")).toContain("Unesstudy");
+    expect(adWhatsApp.searchParams.get("text")).toContain("نوع الملف أو المادة");
+    expect(adWhatsApp.searchParams.get("text")).toContain("إذا كان عرض الخصم ما زال متاحاً");
     await expect(banner.locator(".ad-banner-email")).toHaveAttribute("href","mailto:baouyouness3@gmail.com");
     await expect(page.locator(".ad-card, .ad-mini")).toHaveCount(0);
 
