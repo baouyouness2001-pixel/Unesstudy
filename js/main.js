@@ -328,12 +328,15 @@ function setProfileUI(user) {
   avatar.src = savedAvatar || googlePhoto || "assets/logo.svg";
   const triggerAvatar = $("#menu-profile-trigger-avatar");
   const triggerIcon = $("#menu-profile-trigger-icon");
+  const triggerWrap = $(".menu-profile-trigger-avatar-wrap");
   const triggerName = $("#menu-profile-trigger-name");
   if(triggerAvatar){
     triggerAvatar.src = googlePhoto || savedAvatar || "";
-    triggerAvatar.hidden = !googlePhoto;
+    triggerAvatar.hidden = !googlePhoto && !savedAvatar;
   }
-  if(triggerIcon) triggerIcon.hidden = !!googlePhoto;
+  if(triggerIcon) triggerIcon.hidden = !!googlePhoto || !!savedAvatar;
+  if(triggerWrap) triggerWrap.hidden = !googlePhoto && !savedAvatar;
+  avatar.hidden = !googlePhoto && !savedAvatar;
   if(triggerName) triggerName.textContent = displayName;
   if(deleteButton) deleteButton.hidden = !user;
 }
