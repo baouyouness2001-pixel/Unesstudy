@@ -64,6 +64,7 @@ const CONFIG = {
   locks: {
     chap3: { locked: true, hash: "" },   // ← ألصق بصمة الرمز هنا بين ""
     chap4: { locked: true, hash: "" },   // ← ألصق بصمة الرمز هنا بين ""
+    algoC: { locked: true, hash: "" },   // ← قفل فضاء Langage C (فارغ تماماً حتى فتحه)
   },
 
   /* =========================================================================
@@ -150,4 +151,11 @@ function lockUnlockMsg(chapNum){
   const name = visitorName();
   return "السلام عليكم، أنا " + (name || "زائر") +
     "، أحتاج رمز فتح الشابتر " + chapNum + " في موقع " + CONFIG.siteName + ". شكراً لك.";
+}
+
+/* رسالة جاهزة لطلب فتح فضاء Langage C */
+function algoCUnlockMsg(){
+  const name = visitorName();
+  return "السلام عليكم، أنا " + (name || "زائر") +
+    "، أطلب فتح فضاء Langage C في موقع " + CONFIG.siteName + ". شكراً لك.";
 }

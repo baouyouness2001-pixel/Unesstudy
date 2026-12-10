@@ -500,3 +500,52 @@ test.describe("Unesstudy AI chat world (redesign)", () => {
   });
 
 });
+
+test.describe("Algorithmique & Programmation space", () => {
+  test("home shows both space cards and algo hub has open Algo + locked C", async ({ page }) => {
+    await page.setViewportSize({ width: 1365, height: 900 });
+    await page.goto(`${BASE_URL}/`);
+    await page.locator("#name-input").fill("Algo Tester");
+    await page.locator("#start-btn").click();
+    await expect(page.locator("#home")).toBeVisible({ timeout: 10000 });
+    await expect(page.locator("#space-algebre-card")).toBeVisible();
+    await expect(page.locator("#space-algo-card")).toBeVisible();
+
+    await page.locator("#space-algo-card").click();
+    await expect(page).toHaveURL(/algo\.html/);
+    await expect(page.locator("#hub-algo-btn")).toBeVisible();
+    await expect(page.locator("#hub-c-btn")).toBeVisible();
+
+    await page.locator("#hub-c-btn").click();
+    await expect(page.locator("#algo-c-modal")).toBeVisible();
+    await expect(page.locator("#algo-c-modal")).toContainText("اطلب فتحه");
+    await page.locator("#algo-c-close").click();
+
+    await page.locator("#hub-algo-btn").click();
+    await expect(page.locator(".algo-header-card")).toContainText("Prof Y. FARHAOUI");
+    await expect(page.locator('a[download][href*="Resume_Algo_Chap1_Youness_Baou.pdf"]')).toBeVisible();
+
+    const circles = page.locator(".path-circle");
+    await expect(circles.nth(0)).not.toBeDisabled();
+    await expect(circles.nth(1)).toBeDisabled();
+
+    await circles.nth(0).click();
+    await expect(page.locator("#ide-run")).toBeVisible();
+    await page.locator("#ide-run").click();
+    await expect(page.locator("#ide-console")).toContainText("Bienvenue en Algorithmique");
+    await expect(page.locator("#ide-flow svg")).toBeVisible();
+  });
+
+  test("algo space has no horizontal overflow on mobile and desktop", async ({ page }) => {
+    for (const width of [390, 1365]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto(`${BASE_URL}/algo.html?view=path`);
+      await expect(page.locator(".algo-header-card")).toBeVisible();
+      const m = await page.evaluate(() => ({
+        w: document.documentElement.clientWidth,
+        sw: document.documentElement.scrollWidth
+      }));
+      expect(m.sw).toBeLessThanOrEqual(m.w + 1);
+    }
+  });
+});
