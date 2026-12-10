@@ -306,6 +306,10 @@ function loadMenuAuthModule(){
 
 let profileAuthUser = null;
 
+function profileAvatarStorageKey(user) {
+  return "unesstudy-profile-avatar:" + (user && user.uid ? user.uid : "local");
+}
+
 function setProfileUI(user) {
   profileAuthUser = user || null;
   const nameInput = $("#profile-name-input");
@@ -315,7 +319,7 @@ function setProfileUI(user) {
   const deleteButton = $("#menu-delete-account");
   if(!nameInput || !avatar || !nameLabel || !emailLabel) return;
   let savedAvatar = "";
-  try { savedAvatar = localStorage.getItem("unesstudy-profile-avatar") || ""; } catch(e) {}
+  try { savedAvatar = localStorage.getItem(profileAvatarStorageKey(user)) || ""; } catch(e) {}
   const displayName = (user && user.displayName) || getMyName() || "زائر";
   nameInput.value = (user && user.displayName) || getMyName() || "";
   nameLabel.textContent = displayName;
@@ -370,7 +374,7 @@ function initProfileControls() {
       photoButton.disabled=true;
       try{
         const dataUrl=await prepareProfileImage(file);
-        localStorage.setItem("unesstudy-profile-avatar",dataUrl);
+        localStorage.setItem(profileAvatarStorageKey(profileAuthUser),dataUrl);
         $("#profile-avatar").src=dataUrl;
         status.textContent="تم حفظ الصورة على هذا المتصفح فقط.";
       }catch(error){status.textContent=error.message||"تعذر حفظ الصورة.";}
@@ -391,7 +395,7 @@ function initProfileControls() {
         $("#profile-display-name").textContent=name;
         const greeting=$("#greeting");
         if(greeting)greeting.textContent="أهلاً بك يا "+name;
-        status.textContent=profileAuthUser?"تم تحديث الاسم في حساب Google والموقع.":"تم تحديث الاسم في هذا المتصفح.";
+        status.textContent=profileAuthUser?"تم تحديث الاسم في حسابك المرتبط بـGoogle والموقع.":"تم تحديث الاسم في هذا المتصفح."
       }catch(error){status.textContent="تعذر تحديث الاسم: "+(error.message||"حاول مرة أخرى.");}
       finally{saveButton.disabled=false;}
     });
@@ -405,7 +409,7 @@ function initProfileControls() {
         const auth=await loadMenuAuthModule();
         if(typeof auth.deleteAccount!=="function")throw new Error("خدمة حذف الحساب غير متاحة حالياً.");
         await auth.deleteAccount();
-        lsDel("yb-name"); lsDel("unesstudy-profile-avatar");
+        lsDel("yb-name"); lsDel(profileAvatarStorageKey(profileAuthUser));
         window.location.href="index.html";
       }catch(error){
         $("#profile-status").textContent="تعذر حذف الحساب: "+(error.message||"سجّل الدخول من جديد ثم أعد المحاولة.");
@@ -621,6 +625,10 @@ function resetMyData(){
     if(k && k.indexOf("yb-") === 0 && k !== "yb-theme") keys.push(k);
   }
   keys.forEach(lsDel);
+  for(let i = localStorage.length - 1; i >= 0; i--){
+    const key = localStorage.key(i);
+    if(key && key.indexOf("unesstudy-profile-avatar:") === 0) lsDel(key);
+  }
   showToast("تم مسح بياناتك");
   setTimeout(() => { location.href = "index.html"; }, 600);
 }

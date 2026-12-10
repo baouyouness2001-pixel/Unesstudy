@@ -167,7 +167,7 @@ test.describe("Unesstudy UI smoke checks", () => {
   test("profile editor updates the signed-in name and stores a compressed local avatar", async ({ page }) => {
     await page.goto(`${BASE_URL}/`);
     await page.evaluate(() => {
-      let user = { displayName: "Profile Tester", email: "profile@example.com", photoURL: "" };
+      let user = { uid: "profile-test-uid", displayName: "Profile Tester", email: "profile@example.com", photoURL: "" };
       const listeners = [];
       window.UnesstudyAuth = {
         getCurrentUser: async () => user,
@@ -191,13 +191,13 @@ test.describe("Unesstudy UI smoke checks", () => {
       buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADUlEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC", "base64")
     });
     await expect(page.locator("#profile-status")).toContainText("تم حفظ الصورة على هذا المتصفح فقط.");
-    expect(await page.evaluate(() => localStorage.getItem("unesstudy-profile-avatar"))).toMatch(/^data:image\/jpeg;base64,/);
+    expect(await page.evaluate(() => localStorage.getItem("unesstudy-profile-avatar:profile-test-uid"))).toMatch(/^data:image\/jpeg;base64,/);
   });
 
   test("account deletion warns that saved AI conversations are retained", async ({ page }) => {
     await page.goto(`${BASE_URL}/`);
     await page.evaluate(() => {
-      const user = { displayName: "Delete Tester", email: "delete@example.com" };
+      const user = { uid: "delete-test-uid", displayName: "Delete Tester", email: "delete@example.com" };
       window.UnesstudyAuth = {
         getCurrentUser: async () => user,
         onAuthStateChanged: (cb) => { cb(user); return () => {}; },
