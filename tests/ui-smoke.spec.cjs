@@ -218,6 +218,7 @@ test.describe("Unesstudy UI smoke checks", () => {
     await expect(page.locator("#home")).toBeVisible({ timeout: 10000 });
     await page.locator("#menu-btn").click();
     await expect(page.locator("#profile-delete-note")).toContainText("محادثاتك المحفوظة");
+    await expect(page.locator("#profile-delete-note")).toContainText("قد لا تتمكن من الوصول إليها");
     await page.evaluate(() => { window.confirm = () => true; });
     await page.locator("#menu-delete-account").click();
     await expect.poll(() => page.evaluate(() => localStorage.getItem("test-account-deleted"))).toBe("1");

@@ -402,7 +402,7 @@ function initProfileControls() {
   }
   if(deleteButton){
     deleteButton.addEventListener("click",async()=>{
-      const confirmed=window.confirm("تأكيد حذف الحساب؟ سيتم حذف حساب الدخول من Firebase نهائياً.\n\nمهم: محادثات Unesstudy AI المحفوظة في قاعدة البيانات لن تُحذف بهذا الإجراء، وستبقى محفوظة. كما أن التقدم الدراسي المحلي لن يُمسح تلقائياً.\n\nقد يطلب Google تأكيد الهوية من جديد.");
+      const confirmed=window.confirm("تأكيد حذف الحساب؟ سيتم حذف حساب الدخول من Firebase نهائياً.\n\nمهم: محادثات Unesstudy AI المحفوظة في قاعدة البيانات لن تُحذف بهذا الإجراء، لكنها قد تصبح غير متاحة لك بعد حذف الحساب. كما أن التقدم الدراسي المحلي لن يُمسح تلقائياً.\n\nقد يطلب Google تأكيد الهوية من جديد.");
       if(!confirmed)return;
       deleteButton.disabled=true;
       try{
@@ -525,7 +525,7 @@ function buildMenu(){
             تسجيل الخروج من الحساب
           </button>
           <button class="menu-delete-account" id="menu-delete-account" type="button" hidden>حذف الحساب</button>
-          <p class="profile-delete-note" id="profile-delete-note">حذف الحساب لا يحذف محادثاتك المحفوظة في Unesstudy AI؛ ستبقى في قاعدة البيانات، ويجب طلب حذفها بشكل منفصل.</p>
+          <p class="profile-delete-note" id="profile-delete-note">حذف الحساب لا يحذف محادثاتك المحفوظة في Unesstudy AI؛ ستبقى في قاعدة البيانات، لكن قد لا تتمكن من الوصول إليها بعد حذف الحساب. اطلب حذفها بشكل منفصل إذا رغبت.</p>
         </section>
         <div class="menu-sep"></div>
         ${chaptersHTML}
