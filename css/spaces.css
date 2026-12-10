@@ -1,0 +1,43 @@
+/* ==========================================================================
+   spaces.css — بطاقات المساحات في الصفحة الرئيسية (بطاقتان كبيرتان)
+   ملف جديد مستقل: لا يعدل أي نمط قديم للجبر 1 — يضيف أصنافاً جديدة فقط.
+   ========================================================================== */
+
+.spaces-grid{
+  display:grid; grid-template-columns:1fr 1fr; gap:14px;
+  margin-bottom:8px;
+}
+@media (max-width: 700px){ .spaces-grid{ grid-template-columns:1fr; } }
+
+.space-card{
+  display:flex; align-items:center; gap:14px;
+  padding:18px 20px; border-radius:var(--radius);
+  background:var(--card); border:2px solid var(--border);
+  box-shadow:var(--shadow-sm); text-align:start;
+  transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+  cursor:pointer; font-family:inherit; color:inherit;
+}
+.space-card:hover{ transform:translateY(-3px); box-shadow:var(--shadow); }
+.space-card:active{ transform:translateY(0); }
+
+.sp-icon{
+  width:52px; height:52px; border-radius:16px; flex:none;
+  display:flex; align-items:center; justify-content:center;
+}
+.sp-icon svg{ width:28px; height:28px; }
+
+.space-algebre .sp-icon{ background:var(--primary-soft); color:var(--primary); }
+.space-algebre{ border-inline-start:5px solid var(--primary); }
+
+.space-algo .sp-icon{ background:var(--ex-bg); color:var(--ex); }
+.space-algo{ border-inline-start:5px solid var(--ex); }
+
+.sp-titles{ display:flex; flex-direction:column; min-width:0; flex:1; }
+.sp-titles .fr{ font-weight:800; font-size:1.02rem; color:var(--primary); text-align:start; }
+.sp-titles .ar{ color:var(--muted); font-size:.88rem; }
+
+.sp-arrow{ font-size:1.6rem; color:var(--muted); line-height:1; }
+
+@media (prefers-reduced-motion: reduce){
+  .space-card, .space-card:hover{ transition:none; transform:none; }
+}
