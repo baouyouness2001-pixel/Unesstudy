@@ -324,7 +324,20 @@ function setProfileUI(user) {
   nameInput.value = (user && user.displayName) || getMyName() || "";
   nameLabel.textContent = displayName;
   emailLabel.textContent = user && user.email ? user.email : "الاسم محفوظ في هذا المتصفح";
-  avatar.src = savedAvatar || (user && user.photoURL) || "assets/logo.svg";
+  const googlePhoto = user && user.photoURL ? user.photoURL : "";
+  avatar.src = savedAvatar || googlePhoto || "assets/logo.svg";
+  const triggerAvatar = $("#menu-profile-trigger-avatar");
+  const triggerIcon = $("#menu-profile-trigger-icon");
+  const triggerWrap = $(".menu-profile-trigger-avatar-wrap");
+  const triggerName = $("#menu-profile-trigger-name");
+  if(triggerAvatar){
+    triggerAvatar.src = googlePhoto || savedAvatar || "";
+    triggerAvatar.hidden = !googlePhoto && !savedAvatar;
+  }
+  if(triggerIcon) triggerIcon.hidden = !!googlePhoto || !!savedAvatar;
+  if(triggerWrap) triggerWrap.hidden = !googlePhoto && !savedAvatar;
+  avatar.hidden = !googlePhoto && !savedAvatar;
+  if(triggerName) triggerName.textContent = displayName;
   if(deleteButton) deleteButton.hidden = !user;
 }
 
@@ -505,7 +518,16 @@ function buildMenu(){
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.7A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.2a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>
           ${document.documentElement.lang === "fr" ? "Contact" : "تواصل معي"}
         </a>
-        <section class="menu-profile" aria-labelledby="profile-section-title">
+        ${CONFIG.GROUP_ENABLED ? `<a class="menu-link menu-group-link" href="${CONFIG.GROUP_URL}" target="_blank" rel="noopener noreferrer">${ICON_WA}<span>${CONFIG.GROUP_TEXT || "انضم إلى مجموعة Unesstudy"}</span></a>` : ""}
+        <button class="menu-profile-trigger" id="menu-profile-trigger" type="button" aria-expanded="false" aria-controls="menu-profile-panel">
+          <span class="menu-profile-trigger-avatar-wrap">
+            <img id="menu-profile-trigger-avatar" alt="الصورة الشخصية" hidden>
+            <svg id="menu-profile-trigger-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+          </span>
+          <span id="menu-profile-trigger-name">الملف الشخصي</span>
+          <svg class="menu-profile-trigger-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <section class="menu-profile" id="menu-profile-panel" aria-labelledby="profile-section-title" hidden>
           <h3 id="profile-section-title">الملف الشخصي والحساب</h3>
           <div class="profile-identity">
             <img id="profile-avatar" src="assets/logo.svg" alt="الصورة الشخصية">
@@ -535,6 +557,16 @@ function buildMenu(){
     </aside>`;
 
   initProfileControls();
+
+  const profileTrigger = $("#menu-profile-trigger");
+  const profilePanel = $("#menu-profile-panel");
+  if(profileTrigger && profilePanel){
+    profileTrigger.addEventListener("click",()=>{
+      const opening = profilePanel.hidden;
+      profilePanel.hidden = !opening;
+      profileTrigger.setAttribute("aria-expanded",String(opening));
+    });
+  }
 
   /* فتح/إغلاق */
   $("#menu-backdrop").addEventListener("click", closeMenu);

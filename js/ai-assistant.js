@@ -430,25 +430,9 @@
     function setStatusLine(txt) { statusline.textContent = txt; }
     function setBusyAvatar(on) { avatar.classList.toggle("is-thinking", !!on); }
 
-    /* ---------- قفل المساعد حتى تأكيد Google صريح في جلسة التصفح ---------- */
-    var AI_SESSION_APPROVAL_KEY = "uness-ai-google-approved";
-
-    function hasAiSessionApproval() {
-      try { return window.sessionStorage.getItem(AI_SESSION_APPROVAL_KEY) === "1"; }
-      catch (error) { return false; }
-    }
-
-    function setAiSessionApproval(approved) {
-      try {
-        if (approved) window.sessionStorage.setItem(AI_SESSION_APPROVAL_KEY, "1");
-        else window.sessionStorage.removeItem(AI_SESSION_APPROVAL_KEY);
-      } catch (error) {}
-    }
-
-    function applyAuthState(user, options) {
-      options = options || {};
-      if (!user && !options.preserveSessionApproval) setAiSessionApproval(false);
-      isAuthenticated = !!user && hasAiSessionApproval();
+    /* ---------- صلاحية المساعد مرتبطة مباشرة بحالة Firebase الفعلية ---------- */
+    function applyAuthState(user) {
+      isAuthenticated = !!user;
       authBox.hidden = isAuthenticated;
       $("#uness-ai-form").hidden = !isAuthenticated;
       historyBtn.hidden = !isAuthenticated;
@@ -477,8 +461,8 @@
       }
     }
 
-    /* ابدأ بالقفل قبل انتظار Firebase؛ لا تعتبر جلسة Firebase القديمة دخولاً صريحاً للمساعد. */
-    applyAuthState(null, { preserveSessionApproval: true });
+    /* Firebase يعيد حالة الحساب المحفوظة تلقائياً؛ الاسم المحلي وحده لا يمنح الصلاحية. */
+    applyAuthState(null);
 
     if (window.UnesstudyAuth && typeof window.UnesstudyAuth.onAuthStateChanged === "function") {
       authStateUnsubscribe = window.UnesstudyAuth.onAuthStateChanged(applyAuthState);
@@ -488,7 +472,6 @@
     window.addEventListener("unesstudy:google-sign-in-success", function (event) {
       var user = event && event.detail && event.detail.user;
       if (!user) return;
-      setAiSessionApproval(true);
       applyAuthState(user);
     });
 
