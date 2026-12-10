@@ -79,7 +79,9 @@ test.describe("Unesstudy UI smoke checks", () => {
     expect(adWhatsApp.searchParams.get("text")).toContain("إذا كان عرض الخصم ما زال متاحاً");
     const preparedMessage = new URL(await page.locator("#wa-btn").getAttribute("href")).searchParams.get("text");
     expect(preparedMessage).toContain("Unesstudy");
-    expect(preparedMessage).toContain("اكتب سؤالك أو طلبك هنا");
+    expect(preparedMessage).toContain("السلام عليكم، أنا");
+    expect(preparedMessage).toContain("[موضوع الرسالة]");
+    expect(preparedMessage).not.toContain("أستاذ يونس");
     await expect(page.locator("main .ad-banner-email")).toHaveAttribute("href","mailto:baouyouness3@gmail.com");
     await expect(page.locator("main [data-ad-video-link]")).toHaveAttribute("href","https://www.instagram.com/reel/DgFS92AC_5Y/");
   });
