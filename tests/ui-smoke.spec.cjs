@@ -236,7 +236,7 @@ const AI_AUTH_STUB = `
         return currentUser;
       },
       signOut: async () => {},
-      getApiBaseUrl: () => "https://ai-backend.test",
+      getApiBaseUrl: () => "https://uness-ai-backend.baouyouness2001.workers.dev",
     };
     window.__setAIAuthUser = (user) => {
       currentUser = user;
