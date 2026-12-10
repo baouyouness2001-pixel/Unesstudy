@@ -10,6 +10,38 @@
 function $(sel, root){ return (root || document).querySelector(sel); }
 function $all(sel, root){ return Array.from((root || document).querySelectorAll(sel)); }
 
+/* ---------- تنظيف HTML القادم من ملفات المحتوى قبل عرضه ---------- */
+/* نسمح بعناصر تنسيق محدودة فقط، ونحذف العناصر النشطة وكل السمات. */
+function ybSanitizeHTML(value){
+  const template = document.createElement("template");
+  template.innerHTML = String(value == null ? "" : value);
+  const allowed = new Set([
+    "B","STRONG","I","EM","U","BR","UL","OL","LI","P","DIV","SPAN",
+    "SUB","SUP","CODE","PRE","BLOCKQUOTE","TABLE","THEAD","TBODY","TR","TH","TD"
+  ]);
+  const blocked = new Set([
+    "SCRIPT","STYLE","IFRAME","OBJECT","EMBED","SVG","MATH","TEMPLATE",
+    "IMG","VIDEO","AUDIO","SOURCE","FORM","INPUT","BUTTON","LINK","META"
+  ]);
+  function clean(parent){
+    Array.from(parent.childNodes).forEach(node=>{
+      if(node.nodeType === 3) return;
+      if(node.nodeType !== 1){ node.remove(); return; }
+      const tag = node.tagName;
+      if(blocked.has(tag)){ node.remove(); return; }
+      if(!allowed.has(tag)){
+        while(node.firstChild) node.parentNode.insertBefore(node.firstChild,node);
+        node.remove();
+        return;
+      }
+      Array.from(node.attributes).forEach(attr=>node.removeAttribute(attr.name));
+      clean(node);
+    });
+  }
+  clean(template.content);
+  return template.innerHTML;
+}
+
 function lsGet(key, def){
   try{ const v = localStorage.getItem(key); return (v === null) ? def : JSON.parse(v); }
   catch(e){ return def; }
