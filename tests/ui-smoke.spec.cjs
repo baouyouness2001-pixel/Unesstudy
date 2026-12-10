@@ -174,6 +174,7 @@ test.describe("Unesstudy UI smoke checks", () => {
     await page.locator("#start-btn").click();
     await expect(page.locator("#home")).toBeVisible({ timeout: 10000 });
     await page.locator("#menu-btn").click();
+    await page.locator("#menu-profile-trigger").click();
     await expect(page.locator("#menu-logout")).toBeVisible();
     await page.evaluate(() => { window.confirm = () => true; });
     await page.locator("#menu-logout").click();
@@ -197,6 +198,7 @@ test.describe("Unesstudy UI smoke checks", () => {
     await page.locator("#start-btn").click();
     await expect(page.locator("#home")).toBeVisible({ timeout: 10000 });
     await page.locator("#menu-btn").click();
+    await page.locator("#menu-profile-trigger").click();
     await expect(page.locator("#profile-name-input")).toBeVisible();
     await expect(page.locator("#menu-delete-account")).toBeVisible();
     await page.locator("#profile-name-input").fill("Updated Profile");
@@ -226,6 +228,7 @@ test.describe("Unesstudy UI smoke checks", () => {
     await page.locator("#start-btn").click();
     await expect(page.locator("#home")).toBeVisible({ timeout: 10000 });
     await page.locator("#menu-btn").click();
+    await page.locator("#menu-profile-trigger").click();
     await expect(page.locator("#profile-delete-note")).toContainText("محادثاتك المحفوظة");
     await expect(page.locator("#profile-delete-note")).toContainText("قد لا تتمكن من الوصول إليها");
     await page.evaluate(() => { window.confirm = () => true; });
@@ -377,24 +380,20 @@ test.describe("Unesstudy AI chat world (redesign)", () => {
     await expect(page.locator("#uness-ai-history-btn")).toBeVisible();
   });
 
-  test("AI requires explicit Google approval in this browser session, even with a remembered Firebase user", async ({ page }) => {
+  test("AI opens automatically for a remembered Firebase user and blocks name-only visitors", async ({ page }) => {
     await page.evaluate(() => {
       sessionStorage.removeItem("uness-ai-google-approved");
       window.__setAIAuthUser({ displayName: "Tester", email: "tester@example.com" });
     });
     await page.locator("#uness-ai-open").click();
-    await expect(page.locator("#uness-ai-auth")).toBeVisible();
-    await expect(page.locator("#uness-ai-form")).toBeHidden();
-    await expect(page.locator("#uness-ai-history-btn")).toBeHidden();
-    await expect(page.locator("#uness-ai-google")).toBeFocused();
+    await expect(page.locator("#uness-ai-auth")).toBeHidden();
+    await expect(page.locator("#uness-ai-form")).toBeVisible();
+    await expect(page.locator("#uness-ai-history-btn")).toBeVisible();
 
     let chatRequests = 0;
     page.on("request", request => {
       if (request.url().includes("/chat")) chatRequests++;
     });
-    await page.locator("#uness-ai-google").click();
-    await expect(page.locator("#uness-ai-auth")).toBeHidden();
-    await expect(page.locator("#uness-ai-form")).toBeVisible();
     await page.locator("#uness-ai-input").fill("سؤال تجريبي");
     await page.locator("#uness-ai-send").click();
     await expect(page.locator(".ai-bubble-assistant").last()).toContainText("شرح مبسط", { timeout: 15000 });
