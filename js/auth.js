@@ -28,7 +28,15 @@
         return;
       }
       const script = document.createElement("script");
+      const integrityByUrl = {
+        "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js":
+          "sha384-ZaR6mWzmJtrRibZ1Vm7SoHFr8OXjyAuGAXalGDKqbxFT18oi/z+oZLIRFkpeNor1",
+        "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js":
+          "sha384-I1LYojsZ5RM1cOda44Z2h42Qa6YfsQ1XkXxREnhp4ueYBR/4d1pG1K+NZM537Vsj",
+      };
       script.src = src;
+      script.integrity = integrityByUrl[src];
+      script.crossOrigin = "anonymous";
       script.async = true;
       script.dataset.unessFirebase = src;
       script.onload = () => {
