@@ -15,13 +15,23 @@
     var phone=String(CONFIG.phoneIntl||"").replace(/[^+0-9]/g,"");
     var email=String(CONFIG.email||"");
     var whatsapp=String(CONFIG.whatsappNumber||"").replace(/[^0-9]/g,"");
+    var name=(typeof visitorName==="function"&&visitorName())||"زائر";
+    var message=[
+      "السلام عليكم، أنا "+name+".",
+      "أتواصل معكم عبر موقع "+CONFIG.siteName+" بخصوص خدمة تحويل ملف إلى ملخص.",
+      CONFIG.AD_MSG_INTRO||"أرغب في الاستفسار عن خدمة الملخص.",
+      CONFIG.AD_MSG_FIELDS||"نوع الملف أو المادة: [اكتب هنا]",
+      Number(CONFIG.AD_SPOTS_LEFT)>0&&CONFIG.AD_MSG_DISCOUNT?CONFIG.AD_MSG_DISCOUNT:"",
+      "شكراً لكم."
+    ].filter(Boolean).join("\n");
+    var whatsappHref="https://wa.me/"+whatsapp+"?text="+encodeURIComponent(message);
     return `
       <section class="ad-banner" aria-label="إعلان خدمات Unesstudy">
         <div class="ad-banner-frame">
           <img class="ad-banner-image" src="assets/uness-services-banner.png"
                alt="Unesstudy — خدمات دراسية: ملخصات PDF، اختبارات QCM، مواقع دراسية خاصة، وعروض تقديمية أكاديمية"
                width="2048" height="1152" loading="eager" fetchpriority="high" decoding="async">
-          <a class="ad-banner-hotspot ad-banner-whatsapp" href="https://wa.me/${whatsapp}"
+          <a class="ad-banner-hotspot ad-banner-whatsapp" href="${whatsappHref}"
              target="_blank" rel="noopener" aria-label="تواصل عبر واتساب على الرقم ${phone}"></a>
           <a class="ad-banner-hotspot ad-banner-email" href="mailto:${email}"
              aria-label="إرسال بريد إلكتروني إلى ${email}"></a>

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ai-assistant.js — إعادة تصميم Uness AI بالكامل (الواجهة فقط)
+   ai-assistant.js — إعادة تصميم Unesstudy AI بالكامل (الواجهة فقط)
    ------------------------------------------------------------------
    نفس سلوك النسخة السابقة تماماً: نفس الرابط (POST /chat)، نفس بيانات
    الإرسال {message}، نفس مصادقة Google (window.UnesstudyAuth)، ونفس
@@ -300,9 +300,9 @@
     var hintHtml = hintSeen ? "" : '<span class="ai-hint" aria-hidden="true">اسألني</span>';
 
     stack.innerHTML =
-      '<button class="uness-ai-fab" id="uness-ai-open" type="button" aria-label="افتح Uness AI" aria-controls="uness-ai-panel" aria-expanded="false">' +
+      '<button class="uness-ai-fab" id="uness-ai-open" type="button" aria-label="افتح Unesstudy AI" aria-controls="uness-ai-panel" aria-expanded="false">' +
         '<span class="uness-ai-avatar" aria-hidden="true">' + AI_OWL + "</span>" +
-        '<span class="uness-ai-label">Uness AI</span>' +
+        '<span class="uness-ai-label">Unesstudy AI</span>' +
         '<span class="uness-ai-dot" aria-hidden="true"></span>' +
         hintHtml +
       "</button>";
@@ -333,7 +333,7 @@
         '<header class="ai-head">' +
           '<div class="ai-avatar" id="uness-ai-avatar" aria-hidden="true">' + AI_OWL + "</div>" +
           '<div class="ai-head-copy">' +
-            '<strong id="uness-ai-title">مساعد Uness</strong>' +
+            '<strong id="uness-ai-title">مساعد Unesstudy</strong>' +
             '<span class="ai-statusline"><i class="ai-status-dot"></i><span id="uness-ai-statusline">متصل وجاهز لأسئلتك</span></span>' +
           "</div>" +
           '<div class="ai-head-actions">' +
@@ -362,7 +362,7 @@
           '<button id="uness-ai-google" type="button">المتابعة باستخدام Google</button>' +
         "</div>" +
         '<form class="ai-compose" id="uness-ai-form">' +
-          '<textarea id="uness-ai-input" rows="1" maxlength="' + MAX_CHARS + '" placeholder="اكتب سؤالك هنا..." aria-label="رسالتك إلى Uness AI" required></textarea>' +
+          '<textarea id="uness-ai-input" rows="1" maxlength="' + MAX_CHARS + '" placeholder="اكتب سؤالك هنا..." aria-label="رسالتك إلى Unesstudy AI" required></textarea>' +
           '<button id="uness-ai-send" type="submit" aria-label="إرسال الرسالة" disabled>' + AI_ICON_SEND + "</button>" +
         "</form>" +
         '<p class="ai-statusbar" id="uness-ai-status" role="status"></p>' +
@@ -466,7 +466,7 @@
         sendBtn.disabled = true;
         menu.hidden = true;
         menuBtn.setAttribute("aria-expanded", "false");
-        status.textContent = "خاصك تسجّل الدخول بحساب Google قبل استعمال Uness AI.";
+        status.textContent = "خاصك تسجّل الدخول بحساب Google قبل استعمال Unesstudy AI.";
         setStatusLine("تسجيل الدخول مطلوب");
       } else {
         input.disabled = false;
@@ -495,7 +495,7 @@
     /* ---------- D1 conversations ---------- */
     function getApiBase() {
       var base = window.UnesstudyAuth.getApiBaseUrl();
-      if (!base) throw new Error("رابط خدمة Uness AI غير مضبوط.");
+      if (!base) throw new Error("رابط خدمة Unesstudy AI غير مضبوط.");
       return base.replace(/\/+$/, "");
     }
     async function apiRequest(path, options) {
@@ -591,7 +591,7 @@
       messages.innerHTML =
         '<div class="ai-welcome">' +
           '<span class="ai-welcome-owl" aria-hidden="true">' + AI_OWL + "</span>" +
-          "<strong>مرحباً بك في مساعد Uness</strong>" +
+          "<strong>مرحباً بك في مساعد Unesstudy</strong>" +
           '<p dir="auto">أنا مساعدك الدراسي. اسألني على الدروس، التمارين، أو أي فكرة بغيتي تفهمها — وبالرياضيات كذلك.</p>' +
         "</div>" +
         '<div class="ai-chips" role="list">' +
@@ -888,7 +888,7 @@
       input.disabled = true;
       setBusyAvatar(true);
       setStatusLine("يكتب الآن...");
-      status.textContent = "مساعد Uness كايحضّر الجواب...";
+      status.textContent = "مساعد Unesstudy كايحضّر الجواب...";
       stick = true; newDown.hidden = true;
       var typing = addTypingBubble();
 

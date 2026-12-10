@@ -158,12 +158,52 @@
     await auth.signOut();
   }
 
+  async function updateProfile(displayName) {
+    const name = String(displayName || "").trim();
+    if (!name || name.length > 50) throw new Error("الاسم مطلوب ويجب ألا يتجاوز 50 حرفاً.");
+    const user = await waitForAuthState();
+    if (!user) {
+      const error = new Error("سجّل الدخول بحساب Google أولاً.");
+      error.code = "auth/no-current-user";
+      throw error;
+    }
+    await user.updateProfile({ displayName: name });
+    currentUser = user;
+    authStateListeners.forEach((listener) => {
+      try { listener(user); } catch (error) { console.error("[Unesstudy Auth Listener]", error); }
+    });
+    return user;
+  }
+
+  async function deleteAccount() {
+    const auth = await initFirebase();
+    const user = auth.currentUser || await waitForAuthState();
+    if (!user) {
+      const error = new Error("لا يوجد حساب مسجّل الدخول لحذفه.");
+      error.code = "auth/no-current-user";
+      throw error;
+    }
+    try {
+      await user.delete();
+    } catch (error) {
+      if (!error || error.code !== "auth/requires-recent-login") throw error;
+      const provider = new firebase.auth.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" });
+      await user.reauthenticateWithPopup(provider);
+      await user.delete();
+    }
+    currentUser = null;
+    return true;
+  }
+
   window.UnesstudyAuth = Object.freeze({
     getIdToken,
     getCurrentUser,
     onAuthStateChanged,
     signInWithGoogle,
     signOut,
+    updateProfile,
+    deleteAccount,
     getApiBaseUrl: () => API_BASE_URL || "",
   });
 
