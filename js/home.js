@@ -169,7 +169,7 @@
     const toolsRow = `
       <div class="tool-row">
         ${toolBtnHTML(c, "td",         "TD",           "تمارين مصححة",   `section.html?chap=${c.id}&sec=exercices`, T_ICONS.td, locked)}
-        ${toolBtnHTML(c, "flashcards", "Flashcards",   "بطاقات مراجعة", `flashcards.html?chap=${c.id}`,            T_ICONS.fc, locked)}
+        ${toolBtnHTML(c, "flashcards", "Flashcards",   "بطاقات مراجعة", `flashcards.html?chap=${c.id}",            T_ICONS.fc, locked)}
         ${toolBtnHTML(c, "qcm",        "QCM",          "اختبار سريع",   `qcm.html?chap=${c.id}`,                   T_ICONS.qcm, locked)}
         ${toolBtnHTML(c, "fiche",      "Fiche",        "ملخص مراجعة",   `fiche.html?chap=${c.id}`,                 T_ICONS.fich, locked)}
       </div>`;
@@ -207,8 +207,52 @@
       </div>`;
   }
 
+  /* ---------- بطاقات المساحات (الخطوة: فضاء الخوارزميات) ----------
+     بطاقتان كبيرتان أعلى الصفحة:
+       - الجبر 1: يفتح نفس محتوى الدروس الموجود أسفلها بالضبط (بدون أي تغيير).
+       - الخوارزميات والبرمجة: يفتح algo.html (دائرتان، مسار، محرّك...). */
+  const SPACES = [
+    {
+      id: "algebre",
+      fr: "Algèbre 1",
+      ar: "الجبر 1",
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20 9 4h2l5 16"/><path d="M6.5 14h7"/><path d="M17 4l3 6-3 6"/></svg>',
+      cls: "space-algebre",
+      href: null,   /* المحتوى موجود أسفل البطاقة مباشرة — انزلاق سلس إليه */
+    },
+    {
+      id: "algo",
+      fr: "Algorithmique & Programmation",
+      ar: "الخوارزميات والبرمجة",
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m9 9-2 3 2 3"/><path d="m15 9 2 3-2 3"/></svg>',
+      cls: "space-algo",
+      href: "algo.html",
+    },
+  ];
+
+  function renderSpaces(){
+    const grid = $("#spaces-grid");
+    if(!grid) return;
+    grid.innerHTML = SPACES.map(s => `
+      <button class="space-card ${s.cls}" data-space="${s.id}" ${s.href ? `data-href="${s.href}"` : ""} style="--i:0">
+        <span class="sp-icon">${s.icon}</span>
+        <span class="sp-titles"><span class="fr" dir="ltr">${s.fr}</span><span class="ar">${s.ar}</span></span>
+        <span class="sp-arrow">›</span>
+      </button>`).join("");
+    $all("#spaces-grid .space-card", grid).forEach(card => {
+      card.addEventListener("click", () => {
+        const href = card.dataset.href;
+        if(href){ location.href = href; return; }
+        /* الجبر 1: الانزلاق إلى شبكة الدروس — نفس المحتوى الموجود اليوم */
+        const target = $("#chapters-grid");
+        if(target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+  }
+
   /* ---------- رسم بطاقات الشوابتر ---------- */
   function renderCards(){
+    renderSpaces();
     const grid = $("#chapters-grid");
     grid.innerHTML = CHAPTERS.map(chapterCardHTML).join("");
 
