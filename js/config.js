@@ -121,6 +121,10 @@ const CONFIG = {
 /* اسم الزائر المحفوظ (إن وُجد) — يُقرأ من main.js عبر localStorage */
 function visitorName(){
   try{
+    /* اسم حساب Google هو المرجع الأول للمستخدم المسجّل؛ الاسم المحلي بديل للزائر. */
+    if(typeof profileAuthUser !== "undefined" && profileAuthUser && profileAuthUser.displayName){
+      return String(profileAuthUser.displayName).trim();
+    }
     return (typeof getMyName === "function" && getMyName()) || "";
   }catch(e){
     return "";
@@ -134,9 +138,9 @@ function whatsappLink(customMsg){
   let msg = customMsg;
   if(!msg){
     const name = visitorName();
-    msg = "السلام عليكم أستاذ يونس، أنا " + (name || "زائر") +
-          "، أتواصل معك عبر موقع " + CONFIG.siteName +
-          " بخصوص: [اكتب موضوع رسالتك هنا]. شكراً لك.";
+    msg = "السلام عليكم، أنا " + (name || "زائر") +
+          "، تواصلت معك عبر موقع " + CONFIG.siteName +
+          " بخصوص: [موضوع الرسالة]. شكراً لك.";
   }
   return "https://wa.me/" + CONFIG.whatsappNumber + "?text=" + encodeURIComponent(msg);
 }
@@ -144,6 +148,6 @@ function whatsappLink(customMsg){
 /* رسالة جاهزة لطلب رمز فتح شابتر مقفول (بالصيغة المطلوبة بالضبط) */
 function lockUnlockMsg(chapNum){
   const name = visitorName();
-  return "السلام عليكم أستاذ يونس، أنا " + (name || "زائر") +
+  return "السلام عليكم، أنا " + (name || "زائر") +
     "، أحتاج رمز فتح الشابتر " + chapNum + " في موقع " + CONFIG.siteName + ". شكراً لك.";
 }
