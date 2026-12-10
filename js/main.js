@@ -395,7 +395,7 @@ function initProfileControls() {
         $("#profile-display-name").textContent=name;
         const greeting=$("#greeting");
         if(greeting)greeting.textContent="أهلاً بك يا "+name;
-        status.textContent=profileAuthUser?"تم تحديث الاسم في حسابك المرتبط بـGoogle والموقع.":"تم تحديث الاسم في هذا المتصفح."
+        status.textContent=profileAuthUser?"تم تحديث الاسم في حسابك المرتبط بـGoogle والموقع.":"تم تحديث الاسم في هذا المتصفح.";
       }catch(error){status.textContent="تعذر تحديث الاسم: "+(error.message||"حاول مرة أخرى.");}
       finally{saveButton.disabled=false;}
     });
@@ -408,8 +408,9 @@ function initProfileControls() {
       try{
         const auth=await loadMenuAuthModule();
         if(typeof auth.deleteAccount!=="function")throw new Error("خدمة حذف الحساب غير متاحة حالياً.");
+        const avatarKey = profileAvatarStorageKey(profileAuthUser);
         await auth.deleteAccount();
-        lsDel("yb-name"); lsDel(profileAvatarStorageKey(profileAuthUser));
+        lsDel("yb-name"); lsDel(avatarKey);
         window.location.href="index.html";
       }catch(error){
         $("#profile-status").textContent="تعذر حذف الحساب: "+(error.message||"سجّل الدخول من جديد ثم أعد المحاولة.");
