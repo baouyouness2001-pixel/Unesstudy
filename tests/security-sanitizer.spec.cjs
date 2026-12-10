@@ -10,11 +10,13 @@ test.describe("Uness content security checks", () => {
       '<script>alert(3)</script>' +
       '<svg onload="alert(4)"><circle></circle></svg>' +
       '<iframe src="javascript:alert(5)"></iframe>' +
-      '<a href="javascript:alert(6)">Safe link text</a>'
+      '<a href="javascript:alert(6)">Safe link text</a>' +
+      '<custom-wrap><script>alert(7)</script><b>Nested safe text</b></custom-wrap>'
     ));
 
     expect(sanitized).toContain("<b>Safe</b>");
     expect(sanitized).toContain("Safe link text");
+    expect(sanitized).toContain("<b>Nested safe text</b>");
     expect(sanitized).not.toMatch(/onclick|onerror|onload|<script|<img|<svg|<iframe|javascript:/i);
   });
 
