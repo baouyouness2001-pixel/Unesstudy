@@ -23,7 +23,7 @@
       CONFIG.AD_MSG_FIELDS||"نوع الملف أو المادة: [اكتب هنا]",
       Number(CONFIG.AD_SPOTS_LEFT)>0&&CONFIG.AD_MSG_DISCOUNT?CONFIG.AD_MSG_DISCOUNT:"",
       "شكراً لكم."
-    ].filter(Boolean).join("\\n");
+    ].filter(Boolean).join("\n");
     var whatsappHref="https://wa.me/"+whatsapp+"?text="+encodeURIComponent(message);
     return `
       <section class="ad-banner" aria-label="إعلان خدمات Unesstudy">
