@@ -165,3 +165,31 @@ function pdfOnServer(chap){
     return Promise.resolve(false);
   }
 }
+
+/* إعدادات فصول Algorithmique وملخصات PDF (مصدر واحد للمسارات) */
+const ALGO_CHAPTERS_CFG = [
+  {
+    id: "algo-chap1",
+    num: 1,
+    titleFr: "Les éléments de base d'un algorithme",
+    titleAr: "العناصر الأساسية للخوارزمية",
+    pdf: "assets/pdf/Resume_Algo_Chap1_Youness_Baou.pdf",
+    pdfReady: true
+  },
+  {
+    id: "algo-chap2",
+    num: 2,
+    titleFr: "Les Structures Alternatives",
+    titleAr: "البنيات الشرطية (الاختيارية)",
+    pdf: "assets/pdf/Resume_Algo_Chap2_Youness_Baou.pdf",
+    pdfReady: true
+  },
+  {
+    id: "algo-chap3",
+    num: 3,
+    titleFr: "Les structures répétitives (Les boucles)",
+    titleAr: "البنيات التكرارية (الحلقات)",
+    pdf: "assets/pdf/Resume_Algo_Chap3_Youness_Baou.pdf",
+    pdfReady: true
+  }
+];
