@@ -201,8 +201,7 @@ function buildHeader(){
   h.innerHTML = `
     <div class="h-inner">
       <a class="h-brand" href="index.html">
-        <img class="h-logo" src="${CONFIG.logo}" alt="Logo ${CONFIG.siteName}"
-             onerror="this.onerror=null;this.src='assets/logo.jpg';">
+        <img class="h-logo" src="${CONFIG.logo}" alt="Logo ${CONFIG.siteName}">
         <span class="h-name">
           <b>${CONFIG.siteName}</b>
         </span>
@@ -235,7 +234,7 @@ function buildFooter(){
     <div class="f-inner">
       <div class="f-top">
         <div class="f-brand">
-          <img src="${CONFIG.logo}" alt="Logo" onerror="this.onerror=null;this.src='assets/logo.jpg';">
+          <img src="${CONFIG.logo}" alt="Logo">
           <div class="f-brand-t">
             <b>${CONFIG.siteName}</b>
             
@@ -371,7 +370,7 @@ function buildMenu(){
     <div class="menu-backdrop" id="menu-backdrop"></div>
     <aside class="menu-panel" id="menu-panel" aria-hidden="true">
       <div class="menu-head">
-        <img src="${CONFIG.logo}" alt="Logo" onerror="this.onerror=null;this.src='assets/logo.jpg';">
+        <img src="${CONFIG.logo}" alt="Logo">
         <div class="menu-head-titles">
           <b>${CONFIG.siteName}</b>
           
