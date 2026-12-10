@@ -191,7 +191,6 @@ const AlgoApp = (function(){
   /* ================= الشاشة 2: مسار التعلم ================= */
 
   function renderPath(root){
-    ensureState();
     const ls = allLessons();
     const doneCount = ls.filter(l => state.lessons[l.id] && state.lessons[l.id].done).length;
     let lastChap = null;
@@ -257,7 +256,6 @@ const AlgoApp = (function(){
   /* ================= الشاشة 3: صفحة الدرس ================= */
 
   function renderLesson(root, lessonId){
-    ensureState();
     const ls = allLessons();
     const idx = ls.findIndex(l => l.id === lessonId);
     if(idx < 0){ go("#/path"); return; }
@@ -384,7 +382,6 @@ const AlgoApp = (function(){
   let edRunner = null;
 
   function renderEditor(root){
-    ensureState();
     const code = state.editorCode || "";
     root.innerHTML = `
       <div class="algo-editor">
@@ -544,51 +541,21 @@ const AlgoApp = (function(){
       if(status === "ok") showToast("اكتمل التنفيذ ✓");
     }
 
-    /* التشغيل التفاعلي: عند الانتظار نطلب القيمة من المستخدم */
-    function runInteractive(){
+    function runAll(){
       resetOutputs();
       edStepper = null;
-      const r = AE.run(ta.value, { inputs: [] });
+      edRunner = null;
+      const r = AE.run(ta.value, { inputs: collectInputs() });
       addOut(r.output || []);
-      edRunner = { interpreter: r.interpreter, waiting: !!(r.paused), shown: (r.output || []).length };
       if(r.parseError || r.runError){
         setError(r.parseError || r.runError);
         renderFlow(null, (r.parseError || r.runError).line);
         return;
       }
+      setError(null);
       showVars(r.vars);
       renderFlow(null, null);
-      if(r.paused){
-        askInput(r.waiting.name, () => resumeRunner(null));
-      } else {
-        finishRun("ok");
-      }
-    }
-
-    function resumeRunner(cb){
-      if(!edRunner || !edRunner.interpreter) return;
-      const it = edRunner.interpreter;
-      try{
-        let r = it.gen.next();
-        while(!r.done){
-          if(it.waiting){
-            edRunner.waiting = true;
-            askInput(it.waiting.name, () => resumeRunner(cb));
-            return;
-          }
-          r = it.gen.next();
-        }
-        const out = it.output.slice(edRunner.shown || 0);
-        addOut(out);
-        edRunner.shown = it.output.length;
-        showVars(it.snapshotVars());
-        edRunner.waiting = false;
-        finishRun("ok");
-        if(cb) cb();
-      }catch(e){
-        setError(e.algo ? { line: e.line, msg: e.msg } : { line: 0, msg: e.message });
-        edRunner.waiting = false;
-      }
+      finishRun("ok");
     }
 
     let pendingQueue = [];
@@ -608,11 +575,10 @@ const AlgoApp = (function(){
     /* الخطوة بخطوة */
     function startStep(){
       resetOutputs();
-      edRunner = null;
       try{
         edStepper = new AE.Stepper(ta.value, {});
       }catch(e){
-        setError({ line: 0, msg: e.message });
+        setError(AE.parse ? { line: 0, msg: e.message } : { line: 0, msg: e.message });
         edStepper = null;
         return;
       }
@@ -630,7 +596,7 @@ const AlgoApp = (function(){
       }
       if(r.waiting){
         showVars(r.evt.vars || edStepper.it.snapshotVars());
-        askInput(r.waiting.name, () => { edStepper.provide($("#ed-input", root).value || ""); stepOnce(); });
+        askInput(r.waiting.name, () => stepOnce());
         return;
       }
       const evt = r.evt;
@@ -657,15 +623,57 @@ const AlgoApp = (function(){
       inp.focus();
       const ok = $("#ed-input-ok", root);
       function submit(){
-        const val = inp.value;
         row.hidden = true;
         ok.removeEventListener("click", submit);
         inp.removeEventListener("keydown", onKey);
-        cb(val);
+        if(edStepper) edStepper.provide(inp.value);
+        if(edRunner && edRunner.waiting){ edRunner.interpreter.pendingValue = inp.value; edRunner.interpreter.waiting = null; resumeRunner(cb); return; }
+        cb();
       }
       function onKey(e){ if(e.key === "Enter") submit(); }
       ok.addEventListener("click", submit);
       inp.addEventListener("keydown", onKey);
+    }
+
+    function resumeRunner(cb){
+      const it = edRunner.interpreter;
+      try{
+        let r = it.gen.next();
+        while(!r.done){
+          if(it.waiting){ edRunner = { interpreter: it, waiting: true }; askInput(it.waiting.name, () => resumeRunner(cb)); return; }
+          r = it.gen.next();
+        }
+        addOut(it.output.slice(edRunner.shown || 0));
+        edRunner.shown = it.output.length;
+        showVars(it.snapshotVars());
+        edRunner = null;
+        finishRun("ok");
+        if(cb) cb();
+      }catch(e){
+        setError(e.algo ? { line: e.line, msg: e.msg } : { line: 0, msg: e.message });
+        edRunner = null;
+      }
+    }
+
+    /* تشغيل تفاعلي: عند الانتظار نطلب القيمة من المستخدم */
+    function runInteractive(){
+      resetOutputs();
+      edStepper = null;
+      const r = AE.run(ta.value, { inputs: [] });
+      addOut(r.output || []);
+      edRunner = { interpreter: r.interpreter, waiting: !!(r.paused), shown: (r.output || []).length };
+      if(r.parseError || r.runError){
+        setError(r.parseError || r.runError);
+        renderFlow(null, (r.parseError || r.runError).line);
+        return;
+      }
+      showVars(r.vars);
+      renderFlow(null, null);
+      if(r.paused){
+        askInput(r.waiting.name, () => {});
+      } else {
+        finishRun("ok");
+      }
     }
 
     $("#ed-run", root).addEventListener("click", runInteractive);
@@ -727,7 +735,6 @@ const AlgoApp = (function(){
   /* ================= الشاشة 6: QCM الشابتر ================= */
 
   function renderQCM(root, chapId){
-    ensureState();
     const bank = (window.ALGO_QCM || {})[chapId] || [];
     const ch = getAlgoChapter(chapId);
     if(!ch || !bank.length){ go("#/path"); return; }
@@ -802,7 +809,6 @@ const AlgoApp = (function(){
   const SRS_STEPS = [1, 2, 4, 8, 16]; /* أيام */
 
   function renderCards(root){
-    ensureState();
     const cards = window.ALGO_FLASHCARDS || [];
     const srs = state.cards;
     const due = (c) => {
@@ -915,7 +921,6 @@ const AlgoApp = (function(){
   }
 
   function render(){
-    ensureState();
     const root = $("#algo-screen-root");
     if(!root) return;
     currentHash = location.hash || "#/spaces";
