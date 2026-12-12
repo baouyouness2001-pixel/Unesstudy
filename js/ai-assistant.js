@@ -77,12 +77,38 @@
           `شيفرة داخل السطر`، وكتل ```شيفرة``` مع لغة وزر نسخ
         - الصيغ الرياضية تبقى كما هي لتحوّلها KaTeX لاحقاً على DOM
      ====================================================================== */
+  /*
+   * عزل المقاطع اللاتينية داخل النص العربي حتى لا يعيد محرك bidi ترتيب
+   * الكلمات الفرنسية أو علامات الترقيم. تُترك المعادلات وكتل الشيفرة كما هي.
+   */
+  function isolateBidiRuns(html) {
+    var mathParts = [];
+    html = String(html).replace(/\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$[^$\n]+\$/g, function (match) {
+      var token = String.fromCharCode(0xE000 + mathParts.length);
+      mathParts.push(match);
+      return token;
+    });
+
+    var inCode = 0;
+    var result = html.split(/(<[^>]+>)/g).map(function (part) {
+      if (/^<code\b/i.test(part)) { inCode++; return part; }
+      if (/^<\/code\b/i.test(part)) { inCode = Math.max(0, inCode - 1); return part; }
+      if (inCode || part.charAt(0) === "<") return part;
+      return part.replace(/(?=[\p{Script=Latin}\p{N}])[\p{Script=Latin}\p{M}\p{N}\p{S}\t .,!?;:()[\]{}'"’/&%$#@=+–—…«»‹›-]+/gu,
+        '<span class="ai-ltr" dir="ltr">$&</span>');
+    }).join("");
+
+    return result.replace(/[\uE000-\uF8FF]/g, function (token) {
+      return mathParts[token.charCodeAt(0) - 0xE000] || token;
+    });
+  }
+
   function inlineMd(text) {
     var s = escapeHtml(text);
     s = s.replace(/`([^`\n]+)`/g, '<code class="ai-icode">$1</code>');
     s = s.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
     s = s.replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,!?،؛]|$)/g, "$1<em>$2</em>");
-    return s;
+    return isolateBidiRuns(s);
   }
 
   function renderMarkdown(raw) {
@@ -116,11 +142,11 @@
         var rows = [];
         while (i < lines.length && /^\s*\|.+\|\s*$/.test(lines[i])) { rows.push(splitRow(lines[i])); i++; }
         var tHtml = '<div class="ai-table" dir="auto"><table><thead><tr>';
-        head.forEach(function (h) { tHtml += "<th>" + inlineMd(h) + "</th>"; });
+        head.forEach(function (h) { tHtml += '<th dir="auto">' + inlineMd(h) + "</th>"; });
         tHtml += "</tr></thead><tbody>";
         rows.forEach(function (r) {
           tHtml += "<tr>";
-          head.forEach(function (h, c) { tHtml += "<td>" + inlineMd(r[c] || "") + "</td>"; });
+          head.forEach(function (h, c) { tHtml += '<td dir="auto">' + inlineMd(r[c] || "") + "</td>"; });
           tHtml += "</tr>";
         });
         tHtml += "</tbody></table></div>";
@@ -144,7 +170,7 @@
           i++;
         }
         var lHtml = "<" + (ordered ? "ol" : "ul") + ' dir="auto">';
-        items.forEach(function (it) { lHtml += "<li>" + inlineMd(it) + "</li>"; });
+        items.forEach(function (it) { lHtml += '<li dir="auto">' + inlineMd(it) + "</li>"; });
         lHtml += "</" + (ordered ? "ol" : "ul") + ">";
         blocks.push({ type: "rich", html: lHtml });
         continue;
