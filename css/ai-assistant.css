@@ -397,6 +397,16 @@
 
 /* ---------- 8) تنسيق Markdown داخل الفقاعات ---------- */
 .ai-bubble p{ margin:0 0 .55em; }
+/* Latin/French fragments inside RTL replies keep their own LTR ordering. */
+.ai-bubble .ai-ltr,
+.ai-bubble [dir="ltr"]{
+  direction:ltr;
+  unicode-bidi:isolate;
+}
+.ai-bubble [dir="rtl"]{
+  direction:rtl;
+  unicode-bidi:isolate;
+}
 .ai-bubble p:last-child{ margin-bottom:0; }
 .ai-bubble h3,.ai-bubble h4,.ai-bubble h5,.ai-bubble h6{
   margin:.5em 0 .4em; color:#ffd76a; font-size:1.06em; line-height:1.6;
