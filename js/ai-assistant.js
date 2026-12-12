@@ -529,12 +529,28 @@
         historyList.appendChild(empty); return;
       }
       conversationList.forEach(function (item) {
+        var row = document.createElement("div");
+        row.className = "ai-history-row";
+
         var button = document.createElement("button");
         button.type = "button";
         button.className = "ai-history-item" + (Number(item.id) === Number(currentConversationId) ? " is-active" : "");
         button.textContent = item.title || "محادثة جديدة";
         button.addEventListener("click", function () { openConversation(item.id); });
-        historyList.appendChild(button);
+
+        var deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.className = "ai-history-delete";
+        deleteButton.textContent = "×";
+        deleteButton.setAttribute("aria-label", "حذف المحادثة: " + (item.title || "محادثة جديدة"));
+        deleteButton.title = "حذف المحادثة";
+        deleteButton.addEventListener("click", function () {
+          deleteConversation(item.id, deleteButton);
+        });
+
+        row.appendChild(button);
+        row.appendChild(deleteButton);
+        historyList.appendChild(row);
       });
     }
     async function loadConversations() {
@@ -555,6 +571,31 @@
       currentConversationId = Number(data.conversation.id);
       conversationList.unshift(data.conversation); renderConversationList();
       return currentConversationId;
+    }
+    async function deleteConversation(id, button) {
+      if (busy || !isAuthenticated) return;
+      if (!window.confirm("واش متأكد بغيتي تحذف هاد المحادثة؟ غادي تتحذف الرسائل ديالها نهائياً.")) return;
+
+      button.disabled = true;
+      try {
+        await apiRequest("/conversations/" + encodeURIComponent(id), { method: "DELETE" });
+        conversationList = conversationList.filter(function (item) {
+          return Number(item.id) !== Number(id);
+        });
+
+        if (Number(currentConversationId) === Number(id)) {
+          currentConversationId = null;
+          stopReveal();
+          messages.textContent = "";
+          renderWelcome();
+        }
+
+        renderConversationList();
+        status.textContent = "تم حذف المحادثة بنجاح.";
+      } catch (error) {
+        button.disabled = false;
+        status.textContent = "تعذر حذف المحادثة. حاول مرة أخرى.";
+      }
     }
     async function openConversation(id) {
       if (busy) return;
