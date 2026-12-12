@@ -529,54 +529,13 @@
         historyList.appendChild(empty); return;
       }
       conversationList.forEach(function (item) {
-        var row = document.createElement("div");
-        row.className = "ai-history-row";
-
         var button = document.createElement("button");
         button.type = "button";
         button.className = "ai-history-item" + (Number(item.id) === Number(currentConversationId) ? " is-active" : "");
         button.textContent = item.title || "محادثة جديدة";
         button.addEventListener("click", function () { openConversation(item.id); });
-
-        var deleteButton = document.createElement("button");
-        deleteButton.type = "button";
-        deleteButton.className = "ai-history-delete";
-        deleteButton.textContent = "×";
-        deleteButton.setAttribute("aria-label", "حذف المحادثة: " + (item.title || "محادثة جديدة"));
-        deleteButton.title = "حذف المحادثة";
-        deleteButton.addEventListener("click", function (event) {
-          event.preventDefault();
-          event.stopPropagation();
-          deleteConversation(item.id, deleteButton);
-        });
-
-        row.appendChild(button);
-        row.appendChild(deleteButton);
-        historyList.appendChild(row);
+        historyList.appendChild(button);
       });
-    }
-    async function deleteConversation(id, button) {
-      if (!isAuthenticated || busy || !id) return;
-      if (!window.confirm("واش متأكد بغيتي تحذف هاد المحادثة نهائياً؟ ما يمكنش ترجعها من بعد.")) return;
-
-      button.disabled = true;
-      try {
-        await apiRequest("/conversations/" + encodeURIComponent(id), { method: "DELETE" });
-        conversationList = conversationList.filter(function (item) {
-          return String(item.id) !== String(id);
-        });
-        if (String(currentConversationId) === String(id)) {
-          currentConversationId = null;
-          stopReveal();
-          messages.textContent = "";
-          renderWelcome();
-        }
-        renderConversationList();
-        status.textContent = "تم حذف المحادثة.";
-      } catch (error) {
-        button.disabled = false;
-        status.textContent = "تعذر حذف المحادثة. حاول مرة أخرى.";
-      }
     }
     async function loadConversations() {
       if (historyLoading) return;
