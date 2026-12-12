@@ -334,7 +334,7 @@ const AI_MOCK_ANSWER =
   "وسنطبق القانون على مثلث قائم بسيط داخل الامتحان دون تعقيد.\n\n" +
   "Oui, bien sûr ! Youness Baou هو المؤسس ديال Unesstudy، ودرس Algèbre 1 فـ FST Errachidia.\n\n" +
   "$$a^2 + b^2 = c^2$$\n\n" +
-  "Et maintenant en français : la fonction $f(x)=2x+1$ est affine."
+  "Et maintenant en français : la fonction $f(x)=2x+1$ est affine.";
 
 test.describe("Unesstudy AI chat world (redesign)", () => {
   test.beforeEach(async ({ page }) => {
