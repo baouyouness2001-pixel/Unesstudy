@@ -332,8 +332,9 @@ const AI_AUTH_STUB = `
 const AI_MOCK_ANSWER =
   "هذا **شرح مبسط** لنظرية فيثاغورس.\n\n" +
   "وسنطبق القانون على مثلث قائم بسيط داخل الامتحان دون تعقيد.\n\n" +
+  "Oui, bien sûr ! Youness Baou هو المؤسس ديال Unesstudy، ودرس Algèbre 1 فـ FST Errachidia.\n\n" +
   "$$a^2 + b^2 = c^2$$\n\n" +
-  "Et maintenant en français : la fonction $f(x)=2x+1$ est affine.";
+  "Et maintenant en français : la fonction $f(x)=2x+1$ est affine."
 
 test.describe("Unesstudy AI chat world (redesign)", () => {
   test.beforeEach(async ({ page }) => {
@@ -427,6 +428,16 @@ test.describe("Unesstudy AI chat world (redesign)", () => {
       els.map(e => getComputedStyle(e).direction));
     expect(dirs).toContain("rtl");
     expect(dirs).toContain("ltr");
+
+    /* Latin/French runs embedded in one Arabic paragraph must be isolated LTR. */
+    const latinRuns = await bubble.locator(".ai-ltr").evaluateAll(els =>
+      els.map(el => ({ text: el.textContent, direction: getComputedStyle(el).direction,
+        unicodeBidi: getComputedStyle(el).unicodeBidi }))
+    );
+    for (const phrase of ["Oui, bien sûr !", "Youness Baou", "Unesstudy", "Algèbre 1", "FST Errachidia"]) {
+      expect(latinRuns.some(run => run.text.includes(phrase) &&
+        run.direction === "ltr" && run.unicodeBidi === "isolate")).toBeTruthy();
+    }
   });
 
   test("creates a titled conversation and restores it from saved history", async ({ page }) => {
