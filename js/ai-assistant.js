@@ -94,7 +94,7 @@
       if (/^<code\b/i.test(part)) { inCode++; return part; }
       if (/^<\/code\b/i.test(part)) { inCode = Math.max(0, inCode - 1); return part; }
       if (inCode || part.charAt(0) === "<") return part;
-      return part.replace(/(?:[\p{Script=Latin}\p{M}\p{N}]|&(?:#\d+|#x[0-9a-f]+|[a-z][a-z0-9]+);)+(?:[ \t]+(?:[\p{Script=Latin}\p{M}\p{N}]|&(?:#\d+|#x[0-9a-f]+|[a-z][a-z0-9]+);)+)*(?:[.,!?;:()[\]{}'’/+–—-]+)?/giu,
+      return part.replace(/(?=[\p{Script=Latin}\p{N}])[\p{Script=Latin}\p{M}\p{N}\p{P}\p{S}\t ]+/gu,
         '<span class="ai-ltr" dir="ltr">$&</span>');
     }).join("");
 
@@ -105,7 +105,7 @@
 
   function inlineMd(text) {
     var s = escapeHtml(text);
-    s = s.replace(/\x60([^\x60\n]+)\x60/g, '<code class="ai-icode">$1</code>');
+    s = s.replace(/`([^`\n]+)`/g, '<code class="ai-icode">$1</code>');
     s = s.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
     s = s.replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,!?،؛]|$)/g, "$1<em>$2</em>");
     return isolateBidiRuns(s);
