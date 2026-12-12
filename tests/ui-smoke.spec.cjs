@@ -453,6 +453,34 @@ test.describe("Unesstudy AI chat world (redesign)", () => {
     await expect(page.locator(".ai-bubble-assistant").last()).toContainText("جواب قديم");
   });
 
+  test("deletes only the selected saved conversation after confirmation", async ({ page }) => {
+    let deleted = false;
+    await page.route("**/conversations", route => {
+      if (route.request().method() === "GET") {
+        return route.fulfill({ status: 200, contentType: "application/json",
+          body: JSON.stringify({ conversations: deleted ? [] : [{ id: 101, title: "محادثة للاختبار" }] }) });
+      }
+      return route.fallback();
+    });
+    await page.route("**/conversations/*", route => {
+      const url = new URL(route.request().url());
+      if (route.request().method() === "DELETE" && url.pathname === "/conversations/101") {
+        deleted = true;
+        return route.fulfill({ status: 200, contentType: "application/json",
+          body: JSON.stringify({ success: true, deleted: true }) });
+      }
+      return route.fallback();
+    });
+
+    await page.locator("#uness-ai-open").click();
+    await page.locator("#uness-ai-history-btn").click();
+    await expect(page.locator(".ai-history-item")).toContainText("محادثة للاختبار");
+    page.once("dialog", dialog => dialog.accept());
+    await page.locator(".ai-history-delete").click();
+    await expect(page.locator(".ai-history-empty")).toContainText("مازال ما عندك حتى محادثة محفوظة.");
+    expect(deleted).toBe(true);
+  });
+
   test("clicking the revealing bubble skips the typing animation instantly", async ({ page }) => {
     const longAnswer = Array(160).fill("جملة تجريبية للكشف التدريجي الطويل في مساعد Unesstudy للجبر الأول.").join(" ");
     await page.route("**/chat", route => route.fulfill({
