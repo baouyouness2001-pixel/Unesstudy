@@ -2,6 +2,28 @@ const { test, expect } = require("@playwright/test");
 const BASE_URL = process.env.BASE_URL || "http://127.0.0.1:4173";
 
 test.describe("Unesstudy UI smoke checks", () => {
+  test.beforeEach(async ({ page }) => {
+    /* Keep the existing product smoke suite independent from the production
+       visitor maintenance gate. A dedicated test below exercises that gate. */
+    await page.route("**/js/maintenance.js", route => route.fulfill({
+      status: 200, contentType: "application/javascript", body: ""
+    }));
+  });
+
+  test("visitors receive the maintenance screen when no verified admin is signed in", async ({ page }) => {
+    await page.unroute("**/js/maintenance.js");
+    await page.route("**/js/auth.js", route => route.fulfill({
+      status: 200,
+      contentType: "application/javascript",
+      body: 'window.UnesstudyAuth = { getCurrentUser: async () => null };'
+    }));
+    await page.goto(`${BASE_URL}/`);
+    await expect(page.locator(".unes-maintenance")).toBeVisible();
+    await expect(page.locator("#unes-maintenance-title")).toHaveText("مغلق للصيانة");
+    await expect(page.locator("#gate")).toHaveCount(0);
+    await expect(page.locator("#uness-ai-open")).toHaveCount(0);
+  });
+
   test("first-visit gate, home cards, navigation, theme and ad banner", async ({ page }) => {
     await page.setViewportSize({ width: 1365, height: 900 });
     await page.goto(`${BASE_URL}/`);
