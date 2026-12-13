@@ -105,8 +105,9 @@
       loginButton.disabled = true;
       status.textContent = isFrench ? "Connexion à Google..." : "جارٍ تسجيل الدخول عبر Google...";
       try {
-        const existingUser = await auth.getCurrentUser();
-        if (existingUser && !isAdmin(existingUser)) await auth.signOut();
+        /* Do not await getCurrentUser()/signOut() here: that can consume the
+           browser's transient user activation and cause the Google popup to be
+           blocked before it opens. The auth module requests account selection. */
         const user = await auth.signInWithGoogle();
         if (isAdmin(user)) {
           revealSite();
