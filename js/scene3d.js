@@ -113,7 +113,7 @@ import * as THREE from '../vendor/three/three.module.js';
         vec2 d3 = normalize(vec2( 0.4, -0.8));
         vec2 d4 = normalize(vec2(-0.2, -0.4));
 
-        float h  = wave(p, d1, 0.20, 1.0,0.34);
+        float h  = wave(p, d1, 0.20, 1.0, 0.34);
         h       += wave(p, d2, 0.34, 1.5, 0.20);
         h       += wave(p, d3, 0.65, 2.1, 0.10);
         h       += wave(p, d4, 1.30, 2.8, 0.05);
