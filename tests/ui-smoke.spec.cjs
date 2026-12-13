@@ -453,6 +453,33 @@ test.describe("Unesstudy AI chat world (redesign)", () => {
     await expect(page.locator(".ai-bubble-assistant").last()).toContainText("جواب قديم");
   });
 
+  test("deletes a saved conversation through the authenticated DELETE endpoint", async ({ page }) => {
+    let deleteRequest = null;
+    await page.route("**/conversations/101", async route => {
+      if (route.request().method() === "DELETE") {
+        deleteRequest = {
+          method: route.request().method(),
+          authorization: route.request().headers().authorization
+        };
+        return route.fulfill({
+          status: 200, contentType: "application/json",
+          body: JSON.stringify({ success: true, deletedConversationId: 101 })
+        });
+      }
+      return route.continue();
+    });
+
+    await page.evaluate(() => { window.confirm = () => true; });
+    await page.locator("#uness-ai-open").click();
+    await page.locator("#uness-ai-history-btn").click();
+    await expect(page.locator(".ai-history-item").first()).toContainText("اشرح لي نظرية فيثاغورس");
+    await page.locator(".ai-history-delete").first().click();
+
+    await expect.poll(() => deleteRequest && deleteRequest.method).toBe("DELETE");
+    expect(deleteRequest.authorization).toBe("Bearer test-token");
+    await expect(page.locator(".ai-history-empty")).toContainText("مازال ما عندك حتى محادثة محفوظة.");
+  });
+
   test("clicking the revealing bubble skips the typing animation instantly", async ({ page }) => {
     const longAnswer = Array(160).fill("جملة تجريبية للكشف التدريجي الطويل في مساعد Unesstudy للجبر الأول.").join(" ");
     await page.route("**/chat", route => route.fulfill({
