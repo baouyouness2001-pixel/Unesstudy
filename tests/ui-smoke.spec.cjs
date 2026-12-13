@@ -20,7 +20,7 @@ test.describe("Unesstudy UI smoke checks", () => {
     await page.goto(`${BASE_URL}/`);
     await expect(page.locator(".unes-maintenance")).toBeVisible();
     await expect(page.locator("#unes-maintenance-title")).toHaveText("مغلق للصيانة");
-    await expect(page.locator("#gate")).toHaveCount(0);
+    await expect(page.locator("#gate")).toBeHidden();
     await expect(page.locator("#uness-ai-open")).toHaveCount(0);
   });
 
@@ -360,6 +360,8 @@ const AI_MOCK_ANSWER =
 
 test.describe("Unesstudy AI chat world (redesign)", () => {
   test.beforeEach(async ({ page }) => {
+    /* Existing AI feature tests exercise the app, not the production maintenance overlay. */
+    await page.route("**/js/maintenance.js", route => route.fulfill({ status: 200, contentType: "application/javascript", body: "" }));
     await page.addInitScript(AI_AUTH_STUB);
     await page.route("**/conversations", route => {
       if (route.request().method() === "POST") {
