@@ -1,38 +1,128 @@
-# Unesstudy — Algèbre 1
+# Unesstudy
 
-موقع تعليمي لمادة **Algèbre 1 (M112)** — FST Errachidia، جامعة مولاي إسماعيل، السنة الجامعية 2026/2027.
+**Plateforme pédagogique pour l’apprentissage des mathématiques.**
 
-**الموقع المنشور:** https://baouyouness2001-pixel.github.io/Unesstudy/
+Unesstudy accompagne les étudiants dans la révision du module **Algèbre 1 (M112)** de la FST Errachidia — Université Moulay Ismaïl, année universitaire **2026–2027**.
 
-## بدء الاستخدام
-- افتح `index.html` مباشرة في المتصفح، أو افتح رابط الموقع المنشور.
-- لا يحتاج المشروع إلى تثبيت حزم؛ ملفات KaTeX والخطوط موجودة محلياً داخل `vendor/`.
+<p align="center">
+  <a href="https://baouyouness2001-pixel.github.io/Unesstudy/"><strong>Ouvrir le site Unesstudy</strong></a>
+  ·
+  <a href="https://github.com/baouyouness2001-pixel/Unesstudy">Dépôt GitHub</a>
+</p>
 
-## خريطة المستودع
-| المسار | المحتوى |
+---
+
+## Présentation
+
+Le dépôt contient le code source du site web Unesstudy, publié avec **GitHub Pages**. Le projet utilise une architecture simple en HTML, CSS et JavaScript, sans framework de build.
+
+Selon les contenus et modules disponibles sur le site, on y trouve notamment :
+
+- des supports de cours et fiches de révision ;
+- des exercices et activités pédagogiques ;
+- des QCM et des cartes mémoire (*flashcards*) ;
+- des résumés de cours au format PDF ;
+- des outils de calcul mathématique ;
+- une interface adaptée aux écrans d’ordinateur et de téléphone.
+
+## Aperçu du dépôt
+
+| Dossier / fichier | Rôle |
 |---|---|
-| `index.html` وباقي ملفات HTML في الجذر | صفحات الموقع |
-| `css/` | ملفات التنسيق |
-| `js/` | منطق الموقع والبيانات |
-| `js/content/` | محتوى الدروس والتمارين وQCM والبطاقات |
-| `assets/` | الشعار والأيقونة وملفات PDF |
-| `assets/pdf/` | ملخصات الشابتر بصيغة PDF |
-| `vendor/` | المكتبات والخطوط المحلية اللازمة للتشغيل |
-| `tests/` | اختبارات MathKit وواجهة المستخدم |
-| `.github/workflows/` | فحوصات CI ونشر GitHub Pages |
-| `docs/` | التوثيق وقوائم التحقق |
-| `AGENTS.md` | قواعد العمل والتعديل داخل المستودع |
-| `CREDITS.md` و`LICENSE` | المصادر والتراخيص |
+| `index.html` | Page d’accueil |
+| `section.html`, `fiche.html`, `qcm.html`, `flashcards.html` | Pages d’apprentissage et de révision |
+| `tools.html` | Outils mathématiques |
+| `about.html`, `contact.html` | Présentation et contact |
+| `privacy.html`, `terms.html` | Informations de confidentialité et conditions |
+| `css/` | Feuilles de style |
+| `js/` | Logique du site et configuration |
+| `js/content/` | Contenus pédagogiques organisés par chapitre |
+| `assets/` | Logos, icônes, images et documents PDF |
+| `vendor/` | Bibliothèques et ressources locales tierces |
+| `tests/` | Tests automatisés |
+| `.github/workflows/` | Workflows de vérification GitHub Actions |
+| `docs/` | Documentation technique et listes de vérification |
+| `AGENTS.md` | Instructions de contribution et règles de sécurité |
 
-## التحقق قبل الدمج
-- شغّل اختبارات MathKit الموجودة في `tests/mathkit.test.js`.
-- شغّل فحص الواجهة الموجود في `tests/ui-smoke.spec.cjs` عبر GitHub Actions.
-- راجع التغييرات وتأكد أن ملفات الموقع لم تتغير إذا كان العمل توثيقياً فقط.
+## Technologies
 
-## قواعد مهمة
-- لا تحذف ملفات من `vendor/` أو `assets/` لمجرد تشابه الامتداد؛ قد تكون مطلوبة للتشغيل.
-- لا تعدّل صفحات HTML أو CSS أو JavaScript عند إجراء تنظيف للتوثيق فقط.
-- اشتغل في فرع منفصل وافتح Pull Request إلى `main`.
-- احتفظ بملفات المحتوى وملخصات PDF والاختبارات؛ لا تحذف أي ملف إلا بعد التأكد أنه غير مستخدم وغير مطلوب.
+- **HTML5, CSS3 et JavaScript** pour le site.
+- **KaTeX** pour l’affichage des expressions mathématiques.
+- **MathKit** pour les opérations mathématiques de la calculatrice.
+- **GitHub Pages** pour l’hébergement du site.
+- Des services externes peuvent être utilisés par certaines fonctionnalités ; leur disponibilité dépend de leur propre configuration.
 
-راجع [دليل المشروع](docs/PROJECT-README.md)، [قائمة التحقق](docs/MANUAL-TEST-CHECKLIST.md)، و[سجل التحقق](docs/VERIFICATION.md).
+Les dépendances front-end nécessaires à l’affichage des mathématiques et des polices sont conservées localement dans `vendor/`.
+
+## Exécuter le site en local
+
+Aucune installation de dépendances n’est nécessaire pour lancer le serveur statique de prévisualisation.
+
+Avec Python 3 :
+
+```bash
+python3 -m http.server 4173
+```
+
+Puis ouvrir :
+
+```text
+http://localhost:4173/
+```
+
+Arrêter le serveur avec `Ctrl+C`.
+
+## Vérifications
+
+Les principaux contrôles automatisés sont définis dans `.github/workflows/`.
+
+Exécuter les tests MathKit :
+
+```bash
+node tests/mathkit.test.js
+```
+
+Vérifier la syntaxe JavaScript des fichiers concernés :
+
+```bash
+find js vendor/mathkit tests -name '*.js' -print0 | xargs -0 -n1 node --check
+```
+
+Les tests d’interface utilisent Playwright et sont exécutés par le workflow **UI smoke tests**. Consultez l’onglet **Actions** du dépôt pour connaître le résultat réel des exécutions.
+
+## Contribuer au projet
+
+Pour préserver la stabilité du site :
+
+1. Lire les consignes de [AGENTS.md](AGENTS.md).
+2. Créer une branche dédiée à la modification.
+3. Garder les changements limités à l’objectif demandé.
+4. Vérifier le diff et exécuter les contrôles pertinents.
+5. Ouvrir une Pull Request vers `main`.
+6. Attendre la revue et la validation avant toute fusion.
+
+Ne pas modifier directement `main`. Ne pas supprimer des fichiers, ressources, branches ou configurations sans vérifier leur utilité et leur historique.
+
+## Documentation et politiques
+
+- [Consignes du dépôt](AGENTS.md)
+- [Documentation du projet](docs/PROJECT-README.md)
+- [Liste de vérification manuelle](docs/MANUAL-TEST-CHECKLIST.md)
+- [Vérification des contenus pédagogiques](docs/VERIFICATION.md)
+- [Sources et crédits](CREDITS.md)
+- [Politique de sécurité](SECURITY.md)
+- [Avis de propriété](LICENSE)
+- [Avis relatif aux marques](TRADEMARKS.md)
+
+## Droits et réutilisation
+
+Le dépôt est public afin que son contenu puisse être consulté. **La visibilité publique ne constitue pas, à elle seule, une autorisation de réutiliser le code, les contenus ou l’identité visuelle d’Unesstudy.**
+
+Les créations originales appartenant au projet sont soumises à l’avis de propriété du fichier [LICENSE](LICENSE). Les bibliothèques, polices et autres ressources tierces restent soumises à leurs licences et conditions d’origine. Voir [CREDITS.md](CREDITS.md) et [TRADEMARKS.md](TRADEMARKS.md).
+
+---
+
+<p align="center">
+  <strong>Unesstudy</strong><br>
+  Apprendre, comprendre et progresser.
+</p>
