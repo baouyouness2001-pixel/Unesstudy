@@ -46,10 +46,12 @@
       ".unes-maintenance h1{margin:0 0 12px;font-size:clamp(1.8rem,6vw,2.5rem);font-weight:900;color:#142747;}",
       ".unes-maintenance p{margin:0;color:#5e6c82;font-size:1.04rem;line-height:1.9;}",
       ".unes-maintenance-mark{width:54px;height:4px;margin:24px auto 0;border-radius:8px;background:#c49a45;}",
-      ".unes-maintenance-login{display:inline-flex;align-items:center;justify-content:center;min-height:46px;margin-top:22px;padding:0 22px;border:0;border-radius:12px;background:#1b376b;color:#fff;font:700 15px system-ui,sans-serif;cursor:pointer;}",
-      ".unes-maintenance-login:disabled{opacity:.6;cursor:wait;}",
-      ".unes-maintenance-status{min-height:1.5em;margin-top:12px!important;font-size:.88rem!important;color:#a33!important;}",
-      "@media(prefers-color-scheme:dark){.unes-maintenance{background:#101827;color:#eef3fb}.unes-maintenance-card{background:#182438;border-color:#2a3b55}.unes-maintenance h1{color:#fff}.unes-maintenance p{color:#bdc9da}.unes-maintenance-status{color:#ffb4a9!important}}"
+      ".unes-maintenance-login{display:flex;align-items:center;justify-content:center;width:30px;height:30px;margin:19px auto 0;padding:0;border:1px solid rgba(27,55,107,.18);border-radius:50%;background:rgba(27,55,107,.055);color:#1b376b;opacity:.48;cursor:pointer;transition:opacity .18s ease,background .18s ease,transform .18s ease;}",
+      ".unes-maintenance-login:hover,.unes-maintenance-login:focus-visible{opacity:1;background:rgba(27,55,107,.12);transform:scale(1.08);outline:2px solid rgba(27,55,107,.25);outline-offset:2px;}",
+      ".unes-maintenance-login:disabled{opacity:.35;cursor:wait;}",
+      ".unes-maintenance-login svg{width:15px;height:15px;}",
+      ".unes-maintenance-status{min-height:1.5em;margin-top:10px!important;font-size:.82rem!important;color:#a33!important;}",
+      "@media(prefers-color-scheme:dark){.unes-maintenance{background:#101827;color:#eef3fb}.unes-maintenance-card{background:#182438;border-color:#2a3b55}.unes-maintenance h1{color:#fff}.unes-maintenance p{color:#bdc9da}.unes-maintenance-login{background:rgba(160,185,255,.08);border-color:rgba(160,185,255,.2);color:#b8caff}.unes-maintenance-login:hover,.unes-maintenance-login:focus-visible{background:rgba(160,185,255,.18)}.unes-maintenance-status{color:#ffb4a9!important}}"
     ].join("");
     document.head.appendChild(style);
 
@@ -79,10 +81,13 @@
     mark.className = "unes-maintenance-mark";
     mark.setAttribute("aria-hidden", "true");
 
+    /* Small, discreet key icon: opens the admin-only Google sign-in flow. */
     const loginButton = document.createElement("button");
     loginButton.type = "button";
     loginButton.className = "unes-maintenance-login";
-    loginButton.textContent = isFrench ? "Connexion administrateur" : "دخول المسؤول";
+    loginButton.setAttribute("aria-label", isFrench ? "Accès administrateur" : "دخول المسؤول");
+    loginButton.title = isFrench ? "Accès administrateur" : "دخول المسؤول";
+    loginButton.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v3"/></svg>';
 
     const status = document.createElement("p");
     status.className = "unes-maintenance-status";
