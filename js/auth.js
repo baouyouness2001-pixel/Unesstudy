@@ -70,6 +70,8 @@
     if (!API_KEY_READY) throw new Error("Firebase configuration is not complete");
     const auth = await initFirebase();
     const provider = new firebase.auth.GoogleAuthProvider();
+    /* Explicit account picker lets the admin choose the authorized Google account. */
+    provider.setCustomParameters({ prompt: "select_account" });
     const credential = await auth.signInWithPopup(provider);
     const user = credential && credential.user ? credential.user : null;
     if (user) {
