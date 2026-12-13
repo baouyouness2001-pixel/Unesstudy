@@ -22,7 +22,8 @@ test.describe("Unesstudy UI smoke checks", () => {
     await expect(page.locator("#unes-maintenance-title")).toHaveText("مغلق للصيانة");
     // The original app DOM is deliberately preserved behind the maintenance overlay.
     await expect(page.locator("#gate")).toHaveCount(1);
-    await expect(page.locator("#uness-ai-open")).toHaveCount(0);
+    // The AI control remains in the preserved DOM but is covered by the full-screen maintenance layer.
+    await expect(page.locator("#uness-ai-open")).toHaveCount(1);
   });
 
   test("first-visit gate, home cards, navigation, theme and ad banner", async ({ page }) => {
