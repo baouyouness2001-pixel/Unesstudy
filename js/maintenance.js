@@ -1,49 +1,129 @@
 /* ==========================================================================
    maintenance.js — Visitor-only maintenance screen.
-   Admin access requires a verified Google account matching the exact email.
-   This is a presentation gate for the static site, not server-side data access
-   control. The Worker/API remains deployed and unchanged.
+   Only the verified Google account listed below can bypass the screen.
+   This is a presentation gate for this static site, not server-side API access
+   control. The Cloudflare Worker/API is intentionally left unchanged.
    ========================================================================== */
 (function () {
   "use strict";
 
   const ADMIN_EMAIL = "baouyouness2001@gmail.com";
   const isFrench = document.documentElement.lang === "fr";
+  let maintenanceScreen = null;
 
-  /* Hide the site while Firebase restores the signed-in session. */
+  /* Prevent page flash while Firebase restores the existing login session. */
   document.documentElement.style.visibility = "hidden";
 
-  function revealSite() {
-    document.documentElement.style.visibility = "visible";
-    document.documentElement.removeAttribute("data-maintenance");
+  function isAdmin(user) {
+    return !!(
+      user &&
+      typeof user.email === "string" &&
+      user.email.trim().toLowerCase() === ADMIN_EMAIL &&
+      user.emailVerified === true
+    );
   }
 
-  function showMaintenance() {
+  function revealSite() {
+    if (maintenanceScreen) {
+      maintenanceScreen.remove();
+      maintenanceScreen = null;
+    }
+    document.documentElement.style.visibility = "visible";
+  }
+
+  function showMaintenance(auth) {
+    if (maintenanceScreen) {
+      document.documentElement.style.visibility = "visible";
+      return;
+    }
+
     const style = document.createElement("style");
     style.textContent = [
-      "html,body{min-height:100%;margin:0!important;background:#f4f6fb!important;}",
-      "body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif!important;}",
-      ".unes-maintenance{min-height:100vh;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;direction:rtl;color:#17233d;}",
+      "html,body{min-height:100%;margin:0!important;}",
+      ".unes-maintenance{position:fixed;inset:0;z-index:2147483647;min-height:100vh;box-sizing:border-box;display:flex;align-items:center;justify-content:center;overflow:auto;padding:24px;text-align:center;direction:rtl;background:#f4f6fb;color:#17233d;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;}",
       ".unes-maintenance-card{width:min(520px,100%);box-sizing:border-box;padding:42px 28px;border:1px solid #e1e7f0;border-radius:24px;background:#fff;box-shadow:0 18px 55px rgba(24,42,76,.09);}",
       ".unes-maintenance-logo{width:76px;height:76px;object-fit:contain;margin:0 auto 18px;}",
       ".unes-maintenance h1{margin:0 0 12px;font-size:clamp(1.8rem,6vw,2.5rem);font-weight:900;color:#142747;}",
       ".unes-maintenance p{margin:0;color:#5e6c82;font-size:1.04rem;line-height:1.9;}",
       ".unes-maintenance-mark{width:54px;height:4px;margin:24px auto 0;border-radius:8px;background:#c49a45;}",
-      "@media(prefers-color-scheme:dark){.unes-maintenance{background:#101827;color:#eef3fb}.unes-maintenance-card{background:#182438;border-color:#2a3b55}.unes-maintenance h1{color:#fff}.unes-maintenance p{color:#bdc9da}}"
+      ".unes-maintenance-login{display:inline-flex;align-items:center;justify-content:center;min-height:46px;margin-top:22px;padding:0 22px;border:0;border-radius:12px;background:#1b376b;color:#fff;font:700 15px system-ui,sans-serif;cursor:pointer;}",
+      ".unes-maintenance-login:disabled{opacity:.6;cursor:wait;}",
+      ".unes-maintenance-status{min-height:1.5em;margin-top:12px!important;font-size:.88rem!important;color:#a33!important;}",
+      "@media(prefers-color-scheme:dark){.unes-maintenance{background:#101827;color:#eef3fb}.unes-maintenance-card{background:#182438;border-color:#2a3b55}.unes-maintenance h1{color:#fff}.unes-maintenance p{color:#bdc9da}.unes-maintenance-status{color:#ffb4a9!important}}"
     ].join("");
     document.head.appendChild(style);
-    document.body.innerHTML =
-      '<main class="unes-maintenance" role="main" aria-labelledby="unes-maintenance-title">' +
-        '<section class="unes-maintenance-card">' +
-          '<img class="unes-maintenance-logo" src="assets/logo.svg" alt="Unesstudy">' +
-          '<h1 id="unes-maintenance-title">' + (isFrench ? "Fermé pour maintenance" : "مغلق للصيانة") + '</h1>' +
-          '<p>' + (isFrench
-            ? "Le site Unesstudy est temporairement indisponible pour maintenance. Merci de revenir bientôt."
-            : "موقع Unesstudy مغلق مؤقتاً لإجراء بعض أعمال الصيانة والتطوير. شكراً لتفهمكم، نراكم قريباً.") + '</p>' +
-          '<div class="unes-maintenance-mark" aria-hidden="true"></div>' +
-        '</section>' +
-      '</main>';
-    revealSite();
+
+    maintenanceScreen = document.createElement("main");
+    maintenanceScreen.className = "unes-maintenance";
+    maintenanceScreen.setAttribute("role", "main");
+    maintenanceScreen.setAttribute("aria-labelledby", "unes-maintenance-title");
+
+    const card = document.createElement("section");
+    card.className = "unes-maintenance-card";
+
+    const logo = document.createElement("img");
+    logo.className = "unes-maintenance-logo";
+    logo.src = "assets/logo.svg";
+    logo.alt = "Unesstudy";
+
+    const heading = document.createElement("h1");
+    heading.id = "unes-maintenance-title";
+    heading.textContent = isFrench ? "Fermé pour maintenance" : "مغلق للصيانة";
+
+    const message = document.createElement("p");
+    message.textContent = isFrench
+      ? "Le site Unesstudy est temporairement indisponible pour maintenance. Merci de revenir bientôt."
+      : "موقع Unesstudy مغلق مؤقتاً لإجراء بعض أعمال الصيانة والتطوير. شكراً لتفهمكم، نراكم قريباً.";
+
+    const mark = document.createElement("div");
+    mark.className = "unes-maintenance-mark";
+    mark.setAttribute("aria-hidden", "true");
+
+    const loginButton = document.createElement("button");
+    loginButton.type = "button";
+    loginButton.className = "unes-maintenance-login";
+    loginButton.textContent = isFrench ? "Connexion administrateur" : "دخول المسؤول";
+
+    const status = document.createElement("p");
+    status.className = "unes-maintenance-status";
+    status.setAttribute("role", "status");
+    status.setAttribute("aria-live", "polite");
+    status.textContent = "";
+
+    loginButton.addEventListener("click", async function () {
+      if (!auth || typeof auth.signInWithGoogle !== "function") {
+        status.textContent = isFrench
+          ? "Le service de connexion est indisponible."
+          : "خدمة تسجيل الدخول غير متاحة حالياً.";
+        return;
+      }
+      loginButton.disabled = true;
+      status.textContent = isFrench ? "Connexion à Google..." : "جارٍ تسجيل الدخول عبر Google...";
+      try {
+        const existingUser = await auth.getCurrentUser();
+        if (existingUser && !isAdmin(existingUser)) await auth.signOut();
+        const user = await auth.signInWithGoogle();
+        if (isAdmin(user)) {
+          revealSite();
+          return;
+        }
+        status.textContent = isFrench
+          ? "Ce compte Google n'a pas l'autorisation administrateur."
+          : "هاد الحساب ما عندوش صلاحية Admin.";
+      } catch (error) {
+        status.textContent = isFrench
+          ? "Échec de connexion. Réessayez."
+          : "تعذر تسجيل الدخول. حاول مرة أخرى.";
+        console.error("[Unesstudy Maintenance Auth]", error);
+      } finally {
+        loginButton.disabled = false;
+      }
+    });
+
+    card.append(logo, heading, message, mark, loginButton, status);
+    maintenanceScreen.appendChild(card);
+    document.body.appendChild(maintenanceScreen);
+    document.documentElement.style.visibility = "visible";
   }
 
   function loadAuthModule() {
@@ -71,17 +151,12 @@
     try {
       const auth = await loadAuthModule();
       const user = await auth.getCurrentUser();
-      const isAdmin = !!(
-        user &&
-        user.email &&
-        user.email.toLowerCase() === ADMIN_EMAIL &&
-        user.emailVerified === true
-      );
-      if (isAdmin) revealSite();
-      else showMaintenance();
+      if (isAdmin(user)) revealSite();
+      else showMaintenance(auth);
     } catch (error) {
-      /* Fail closed: if identity cannot be verified, visitors see maintenance. */
-      showMaintenance();
+      /* Fail closed: no verified identity means the maintenance screen stays. */
+      showMaintenance(window.UnesstudyAuth || null);
+      console.error("[Unesstudy Maintenance Check]", error);
     }
   }
 
