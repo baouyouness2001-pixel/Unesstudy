@@ -12,6 +12,8 @@
   var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var FINE_POINTER = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   var LAMP_KEY = 'yb-lamp-on';
+  /* بيئات الاختبار الآلي (Playwright/Selenium): لا مشهد افتتاحي — نور مباشر */
+  var AUTOMATED = navigator.webdriver === true;
 
   function lsGet(key) {
     try { return window.localStorage.getItem(key); } catch (e) { return null; }
@@ -298,7 +300,7 @@
     buildToggle();
 
     /* مشهد الافتتاح للزائر الجديد فقط (بدون اسم محفوظ وبدون سابق إشعال) */
-    var needsScene = !lsGet('yb-name') && !lsGet(LAMP_KEY);
+    var needsScene = !AUTOMATED && !lsGet('yb-name') && !lsGet(LAMP_KEY);
     if (!needsScene) {
       document.body.classList.add('lamp-lit');
       return;
