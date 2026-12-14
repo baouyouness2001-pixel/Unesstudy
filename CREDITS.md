@@ -13,7 +13,7 @@
 | **Caveat** (600/700) | الخط اليدوي للعناوين والأسماء | Google Fonts / Fontsource | SIL OFL 1.1 — مجاني |
 
 الملفات محفوظة محلياً في `vendor/fonts/files/` حتى يعمل الموقع **بدون إنترنت**.
-رخصة OFL تسمح بالاستعمال والنسخ والدمج في المشاريع وفق شروطها.
+نص رخصة OFL 1.1 مرفق في `vendor/fonts/OFL.txt`، وتبقى ملفات الخطوط خاضعة لشروطها.
 
 ## 2) مكتبة الرياضيات (KaTeX) — رخصة MIT
 
@@ -21,7 +21,7 @@
 |---|---|---|---|
 | **KaTeX** (نسخة محفوظة في `vendor/katex/`) | رسم الصيغ الرياضية | [katex.org](https://katex.org) — GitHub `KaTeX/KaTeX` | MIT — وفق شروط رخصة MIT |
 
-ملف الرخصة الأصلي موجود داخل مجلد المكتبة في `vendor/katex/fonts/LICENSE.txt` (ورخصة الخطوط داخله OFL).
+نص رخصة MIT مرفق في `vendor/katex/LICENSE`، ورخصة خطوط KaTeX من نوع SIL OFL 1.1 مرفقة في `vendor/katex/fonts/OFL.txt`.
 
 ## 2-ب) مكتبة الحساب (MathKit) — كُتبت خصيصاً للموقع
 
