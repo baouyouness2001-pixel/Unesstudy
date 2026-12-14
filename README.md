@@ -111,14 +111,21 @@ Ne pas modifier directement `main`. Ne pas supprimer des fichiers, ressources, b
 - [Vérification des contenus pédagogiques](docs/VERIFICATION.md)
 - [Sources et crédits](CREDITS.md)
 - [Politique de sécurité](SECURITY.md)
-- [Avis de propriété](LICENSE)
+- [Licence du logiciel](LICENSE)
+- [Licence et exclusions du contenu pédagogique](CONTENT-LICENSE.md)
 - [Avis relatif aux marques](TRADEMARKS.md)
 
-## Droits et réutilisation
+## Licence du logiciel, contenu et marque
 
-Le dépôt est public afin que son contenu puisse être consulté. **La visibilité publique ne constitue pas, à elle seule, une autorisation de réutiliser le code, les contenus ou l’identité visuelle d’Unesstudy.**
+Le code logiciel original couvert par le fichier [LICENSE](LICENSE) est distribué sous **Apache License 2.0**. Cela autorise notamment l'utilisation, la modification et la redistribution du code couvert, selon les conditions de cette licence.
 
-Les créations originales appartenant au projet sont soumises à l’avis de propriété du fichier [LICENSE](LICENSE). Les bibliothèques, polices et autres ressources tierces restent soumises à leurs licences et conditions d’origine. Voir [CREDITS.md](CREDITS.md) et [TRADEMARKS.md](TRADEMARKS.md).
+Cette licence ne couvre pas tout ce qui se trouve dans le dépôt. Les exclusions sont explicitées dans le fichier LICENSE :
+
+- Les cours, résumés, exercices, corrections, QCM, flashcards et données pédagogiques restent réservés selon [CONTENT-LICENSE.md](CONTENT-LICENSE.md).
+- Le nom **Unesstudy**, le nom **Uness**, les logos et l'identité visuelle restent réservés selon [TRADEMARKS.md](TRADEMARKS.md). Le code peut être réutilisé sous un autre nom et avec une autre identité visuelle.
+- Les bibliothèques, polices et ressources tierces conservent leurs licences d'origine, indiquées dans [CREDITS.md](CREDITS.md) et dans leurs dossiers respectifs.
+
+La visibilité publique du dépôt ne donne pas, à elle seule, de droits supplémentaires sur les éléments exclus de la licence logicielle.
 
 ---
 
