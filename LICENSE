@@ -18,6 +18,10 @@ No trademark, service-mark, logo, or branding rights are granted under this lice
 
 For the avoidance of doubt, the Apache-2.0 license below applies only within the scope described above.
 
+EARLIER GPL-3.0 RELEASES
+
+The repository previously included the GNU General Public License version 3.0. This change does not retroactively revoke permissions validly granted under GPL-3.0 for earlier versions distributed while that license applied. Those earlier grants remain subject to their original terms.
+
                                  Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
