@@ -488,6 +488,25 @@ function buildMenu(){
       </div>`;
   }).join("");
 
+  const algoMenuHTML = (typeof ALGO_CHAPTERS_CFG !== "undefined" ? ALGO_CHAPTERS_CFG : []).map(ac => `
+      <div class="menu-chap" data-chap="${ac.id}">
+        <button class="menu-chap-head" type="button" data-locked="0" aria-expanded="false">
+          <span class="menu-chap-num">A${ac.num}</span>
+          <span class="menu-chap-titles">
+            <span class="fr">${ac.titleFr}</span>
+            <span class="ar">${ac.titleAr}</span>
+          </span>
+          <svg class="menu-chap-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="menu-sec-list">
+          <a href="algo.html?view=path&chap=${ac.id}">
+            <span class="fr">Parcours &amp; Outils</span>
+            <span class="ar">مسار الدروس والتمارين</span>
+          </a>
+          ${ac.pdfReady && ac.pdf ? `<a class="menu-pdf" href="${ac.pdf}" download>${ICON_DOC} ${isFrench ? "Télécharger le résumé du chapitre (PDF)" : "تحميل ملخص الشابتر PDF"}</a>` : ""}
+        </div>
+      </div>`).join("");
+
   root.innerHTML = `
     <div class="menu-backdrop" id="menu-backdrop"></div>
     <aside class="menu-panel" id="menu-panel" aria-hidden="true">
@@ -505,6 +524,10 @@ function buildMenu(){
         <a class="menu-link" href="index.html">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>
           ${document.documentElement.lang === "fr" ? "Accueil" : "الرئيسية"}
+        </a>
+        <a class="menu-link" href="algo.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h14"/></svg>
+          ${isFrench ? "Algorithmique" : "الخوارزميات والبرمجة"}
         </a>
         <a class="menu-link" href="tools.html">
           ${ICON_TOOLS}
@@ -551,6 +574,8 @@ function buildMenu(){
         </section>
         <div class="menu-sep"></div>
         ${chaptersHTML}
+        <p class="menu-section-label">Algorithmique</p>
+        ${algoMenuHTML}
         <button class="menu-danger" id="menu-reset" type="button">${isFrench ? "Modifier mon nom / Effacer mes données" : "مسح بياناتي المحلية"}</button>
         <p class="menu-note">${isFrench ? "Modifiez votre nom et votre photo depuis le profil. La suppression du compte ne supprime pas les conversations enregistrées." : "يمكنك تعديل اسمك وصورتك من الملف الشخصي. حذف الحساب لا يحذف محادثات المساعد المحفوظة؛ راجع سياسة الخصوصية."}</p>
       </div>
