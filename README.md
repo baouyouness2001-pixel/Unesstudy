@@ -52,6 +52,18 @@ Selon les contenus et modules disponibles sur le site, on y trouve notamment :
 - **GitHub Pages** pour l’hébergement du site.
 - Des services externes peuvent être utilisés par certaines fonctionnalités ; leur disponibilité dépend de leur propre configuration.
 
+راجع [دليل المشروع](docs/PROJECT-README.md)، [قائمة التحقق](docs/MANUAL-TEST-CHECKLIST.md)، و[سجل التحقق](docs/VERIFICATION.md).
+
+## إضافة محتوى لمسار الخوارزميات (`Algorithmique`)
+لإضافة درس أو تمرين أو سؤال QCM أو بطاقة مراجعة جديدة بدون تعديل منطق الموقع:
+1. افتح الملف `js/algo-data.js`.
+2. داخل الفصل المناسب (`chapters[0..2]`):
+   - لإضافة **درس**: انسخ قالباً من مصفوفة `lessons` وعدّل `id`, `titleFr`, `titleAr`, `defFr`, `syntaxFr`, `arExplain`, `exampleCode`, `quiz`.
+   - لإضافة **تمرين TD**: انسخ قالباً في مصفوفة `exercices` (`tag`, `titleFr`, `statementFr`, `solutionCode`, `solutionAr`).
+   - لإضافة **سؤال QCM**: انسخ قالباً في مصفوفة `qcm` (`qFr`, `choices`, `correct`, `ar`, `source`).
+   - لإضافة **بطاقة مراجعة**: انسخ قالباً في مصفوفة `flashcards` (`fr`, `defFr`, `ar`).
+3. لتحديث مسارات ملفات PDF الخاصة بالخوارزميات، عدّل `ALGO_CHAPTERS_CFG` في `js/data.js` فقط.
+
 Les dépendances front-end nécessaires à l’affichage des mathématiques et des polices sont conservées localement dans `vendor/`.
 
 ## Exécuter le site en local
