@@ -26,7 +26,7 @@
 
 ## التحقق قبل الدمج
 - شغّل اختبارات MathKit الموجودة في `tests/mathkit.test.js`.
-- شغّل فحص الواجهة الموجودة في `tests/ui-smoke.spec.cjs` عبر GitHub Actions.
+- شغّل فحص الواجهة الموجود في `tests/ui-smoke.spec.cjs` عبر GitHub Actions.
 - راجع التغييرات وتأكد أن ملفات الموقع لم تتغير إذا كان العمل توثيقياً فقط.
 
 ## قواعد مهمة
