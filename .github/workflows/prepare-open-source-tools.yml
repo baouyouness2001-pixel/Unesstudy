@@ -53,7 +53,7 @@ jobs:
           set -euo pipefail
           N=/tmp/uness-oss/node_modules
           V=vendor/uness-tools
-          mkdir -p "$V"/{mermaid,pdfjs, pdf-lib,jszip,dompurify,fuse,highlight,chartjs,tesseract/core,tesseract/lang,mathjax,licenses}
+          mkdir -p "$V"/{mermaid,pdfjs,pdf-lib,jszip,dompurify,fuse,highlight,chartjs,tesseract/core,tesseract/lang,mathjax,licenses}
 
           cp "$N/mermaid/dist/mermaid.min.js" "$V/mermaid/"
           cp "$N/pdfjs-dist/build/pdf.min.mjs" "$V/pdfjs/"
