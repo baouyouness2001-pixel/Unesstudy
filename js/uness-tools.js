@@ -119,12 +119,12 @@
     const language = $("ut-code-language").value;
     const output = $("ut-code-output");
     try {
-      const [module, purifier] = await Promise.all([
-        loadModule("../vendor/uness-tools/highlight/highlight-entry.mjs"),
+      await Promise.all([
+        loadScript("vendor/uness-tools/highlight/highlight.min.js"),
         loadScript("vendor/uness-tools/dompurify/purify.min.js")
       ]);
-      const hljs = module.default;
-      const highlighted = hljs.highlight(source, { language, ignoreIllegals: true }).value;
+      if (!window.hljs) throw new Error("Highlight.js غير متاحة.");
+      const highlighted = window.hljs.highlight(source, { language, ignoreIllegals: true }).value;
       output.innerHTML = "<pre><code class=\"hljs\">" +
         window.DOMPurify.sanitize(highlighted, { USE_PROFILES: { html: true } }) +
         "</code></pre>";
