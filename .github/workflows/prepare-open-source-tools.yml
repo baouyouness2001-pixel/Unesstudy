@@ -6,7 +6,7 @@ on:
       - feat/uness-tools-open-source-suite
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: vendor-tools-${{ github.ref }}
@@ -20,7 +20,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          persist-credentials: false
+          persist-credentials: true
 
       - name: Setup Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -66,6 +66,7 @@ jobs:
           cp "$N/dompurify/dist/purify.min.js" "$V/dompurify/"
           cp "$N/fuse.js/dist/fuse.min.mjs" "$V/fuse/"
           cp -R "$N/highlight.js/es" "$V/highlight/"
+          cp "$N/highlight.js/styles/github-dark.min.css" "$V/highlight/"
           cat > "$V/highlight/highlight-entry.mjs" <<'EOF'
           import hljs from "./es/common.js";
           window.hljs = hljs;
@@ -73,6 +74,7 @@ jobs:
           EOF
           cp "$N/chart.js/dist/chart.umd.min.js" "$V/chartjs/"
           cp "$N/tesseract.js/dist/tesseract.min.js" "$V/tesseract/"
+          cp "$N/tesseract.js/dist/worker.min.js" "$V/tesseract/"
           for asset in tesseract-core-lstm.js tesseract-core-lstm.wasm.js tesseract-core-lstm.wasm tesseract-core-simd-lstm.js tesseract-core-simd-lstm.wasm.js tesseract-core-simd-lstm.wasm LICENSE; do
             cp "$N/tesseract.js-core/$asset" "$V/tesseract/core/"
           done
@@ -101,6 +103,16 @@ jobs:
           MathJax 3.2.2 (TeX-to-SVG component bundle) — Apache-2.0; KaTeX remains the primary renderer.
           KaTeX is already vendored separately at vendor/katex/ (MIT); it is retained as the site's primary math renderer.
           EOF
+
+      - name: Commit generated vendor assets to this task branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add vendor/uness-tools
+          git commit -m "vendor: add pinned local open-source tool assets"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
 
       - name: Upload vendor bundle for review
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
