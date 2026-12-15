@@ -247,6 +247,7 @@
         gzip: true,
         /* Avoid blob-worker CSP inheritance; run the bundled same-origin worker directly. */
         workerBlobURL: false,
+        errorHandler: (error) => { console.error("[Uness Tools OCR worker]", error); },
         logger: (message) => {
           if (message && typeof message.progress === "number") {
             progress.value = Math.max(0, Math.min(1, message.progress));
@@ -260,7 +261,9 @@
       progress.value = 1;
       status("ut-ocr-status", "اكتمل استخراج النص محلياً.", "good");
     } catch (error) {
-      status("ut-ocr-status", error.message || "تعذر استخراج النص من الصورة.", "error");
+      console.error("[Uness Tools OCR]", error);
+      const detail = error && (error.message || error.reason || error.error);
+      status("ut-ocr-status", detail ? "تعذر استخراج النص: " + String(detail).slice(0, 180) : "تعذر استخراج النص من الصورة. راجع سجل المتصفح للتفاصيل.", "error");
     } finally {
       if (worker) {
         try { await worker.terminate(); } catch (error) {}
