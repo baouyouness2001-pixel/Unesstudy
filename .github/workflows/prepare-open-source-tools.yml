@@ -66,6 +66,7 @@ jobs:
           cp "$N/dompurify/dist/purify.min.js" "$V/dompurify/"
           cp "$N/fuse.js/dist/fuse.min.mjs" "$V/fuse/"
           cp -R "$N/highlight.js/es" "$V/highlight/"
+          cp -R "$N/highlight.js/lib" "$V/highlight/"
           cp "$N/highlight.js/styles/github-dark.min.css" "$V/highlight/"
           cat > "$V/highlight/highlight-entry.mjs" <<'EOF'
           import hljs from "./es/common.js";
