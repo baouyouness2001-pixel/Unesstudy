@@ -245,6 +245,8 @@
         corePath: "vendor/uness-tools/tesseract/core/",
         langPath: "vendor/uness-tools/tesseract/lang",
         gzip: true,
+        /* Avoid blob-worker CSP inheritance; run the bundled same-origin worker directly. */
+        workerBlobURL: false,
         logger: (message) => {
           if (message && typeof message.progress === "number") {
             progress.value = Math.max(0, Math.min(1, message.progress));
