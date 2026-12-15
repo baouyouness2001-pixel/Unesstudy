@@ -65,7 +65,12 @@ jobs:
           cp "$N/jszip/dist/jszip.min.js" "$V/jszip/"
           cp "$N/dompurify/dist/purify.min.js" "$V/dompurify/"
           cp "$N/fuse.js/dist/fuse.min.mjs" "$V/fuse/"
-          cp "$N/highlight.js/build/highlight.min.js" "$V/highlight/"
+          cp -R "$N/highlight.js/es" "$V/highlight/"
+          cat > "$V/highlight/highlight-entry.mjs" <<'EOF'
+          import hljs from "./es/common.js";
+          window.hljs = hljs;
+          export default hljs;
+          EOF
           cp "$N/chart.js/dist/chart.umd.min.js" "$V/chartjs/"
           cp "$N/tesseract.js/dist/tesseract.min.js" "$V/tesseract/"
           cp -R "$N/tesseract.js-core" "$V/tesseract/core/"
