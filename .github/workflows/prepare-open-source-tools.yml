@@ -39,7 +39,7 @@ jobs:
             jszip@3.10.1 \
             dompurify@3.3.1 \
             fuse.js@7.5.0 \
-            highlight.js@11.11.1 \
+            @highlightjs/cdn-assets@11.11.1 \
             chart.js@4.5.1 \
             tesseract.js@6.0.1 \
             mathjax@3.2.2 \
@@ -78,10 +78,11 @@ jobs:
           cp "$N/@tesseract.js-data/ara/4.0.0_best_int/ara.traineddata.gz" "$V/tesseract/lang/"
           cp "$N/mathjax/es5/tex-svg.js" "$V/mathjax/"
 
-          for pkg in mermaid pdfjs-dist pdf-lib jszip dompurify fuse.js highlight.js chart.js tesseract.js tesseract.js-core mathjax; do
+          for pkg in mermaid pdfjs-dist pdf-lib jszip dompurify fuse.js chart.js tesseract.js tesseract.js-core mathjax; do
             if [ -f "$N/$pkg/LICENSE" ]; then cp "$N/$pkg/LICENSE" "$V/licenses/$pkg-LICENSE"; fi
             if [ -f "$N/$pkg/LICENSE.md" ]; then cp "$N/$pkg/LICENSE.md" "$V/licenses/$pkg-LICENSE.md"; fi
           done
+          cp "$N/@highlightjs/cdn-assets/LICENSE" "$V/licenses/highlight.js-LICENSE"
           # Language-data packages declare MIT; the package metadata is recorded in VERSIONS.txt.
 
           cat > "$V/VERSIONS.txt" <<'EOF'
