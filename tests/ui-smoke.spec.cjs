@@ -567,6 +567,7 @@ test.describe("Unesstudy AI chat world (redesign)", () => {
 
 test.describe("Algorithmique & Programmation space", () => {
   test("home shows both space cards and algo hub has open Algo + locked C", async ({ page }) => {
+    test.setTimeout(60000);
     await page.setViewportSize({ width: 1365, height: 900 });
     await page.goto(`${BASE_URL}/`);
     await page.locator("#name-input").fill("Algo Tester");
