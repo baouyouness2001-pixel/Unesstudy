@@ -25,7 +25,7 @@ test.describe("Uness Tools — local open-source utilities", () => {
 
     await page.locator("#ut-code-render").click();
     await expect(page.locator("#ut-code-output .hljs")).toBeVisible();
-    await expect(page.locator("#ut-code-output .hljs-keyword")).toBeVisible();
+    await expect(page.locator("#ut-code-output .hljs-keyword").first()).toBeVisible();
 
     await page.locator("#ut-chart-render").click();
     await expect.poll(() => page.locator("#ut-chart-canvas").evaluate(canvas => canvas.width)).toBeGreaterThan(0);
