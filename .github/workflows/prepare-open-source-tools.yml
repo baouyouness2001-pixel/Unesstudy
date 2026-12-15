@@ -83,9 +83,7 @@ jobs:
             if [ -f "$N/$pkg/LICENSE" ]; then cp "$N/$pkg/LICENSE" "$V/licenses/$pkg-LICENSE"; fi
             if [ -f "$N/$pkg/LICENSE.md" ]; then cp "$N/$pkg/LICENSE.md" "$V/licenses/$pkg-LICENSE.md"; fi
           done
-          for lang in eng fra ara; do
-            cp "$N/@tesseract.js-data/$lang/LICENSE" "$V/licenses/tesseract-data-$lang-LICENSE"
-          done
+          # Language-data packages declare MIT; the package metadata is recorded in VERSIONS.txt.
 
           cat > "$V/VERSIONS.txt" <<'EOF'
           Mermaid 11.12.3 — MIT
