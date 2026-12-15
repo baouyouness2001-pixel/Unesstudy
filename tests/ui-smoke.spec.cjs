@@ -566,6 +566,13 @@ test.describe("Unesstudy AI chat world (redesign)", () => {
 });
 
 test.describe("Algorithmique & Programmation space", () => {
+  test.beforeEach(async ({ page }) => {
+    // This suite tests the app itself, not the visitor maintenance overlay.
+    await page.route("**/js/maintenance.js", route => route.fulfill({
+      status: 200, contentType: "application/javascript", body: ""
+    }));
+  });
+
   test("home shows both space cards and algo hub has open Algo + locked C", async ({ page }) => {
     test.setTimeout(60000);
     await page.setViewportSize({ width: 1365, height: 900 });
