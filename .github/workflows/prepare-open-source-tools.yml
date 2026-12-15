@@ -73,11 +73,13 @@ jobs:
           EOF
           cp "$N/chart.js/dist/chart.umd.min.js" "$V/chartjs/"
           cp "$N/tesseract.js/dist/tesseract.min.js" "$V/tesseract/"
-          cp -R "$N/tesseract.js-core" "$V/tesseract/core/"
+          for asset in tesseract-core-lstm.js tesseract-core-lstm.wasm.js tesseract-core-lstm.wasm tesseract-core-simd-lstm.js tesseract-core-simd-lstm.wasm.js tesseract-core-simd-lstm.wasm LICENSE; do
+            cp "$N/tesseract.js-core/$asset" "$V/tesseract/core/"
+          done
           cp "$N/@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz" "$V/tesseract/lang/"
           cp "$N/@tesseract.js-data/fra/4.0.0_best_int/fra.traineddata.gz" "$V/tesseract/lang/"
           cp "$N/@tesseract.js-data/ara/4.0.0_best_int/ara.traineddata.gz" "$V/tesseract/lang/"
-          cp -R "$N/mathjax/es5" "$V/mathjax/"
+          cp "$N/mathjax/es5/tex-svg.js" "$V/mathjax/"
 
           for pkg in mermaid pdfjs-dist pdf-lib jszip dompurify fuse.js highlight.js chart.js tesseract.js tesseract.js-core mathjax; do
             if [ -f "$N/$pkg/LICENSE" ]; then cp "$N/$pkg/LICENSE" "$V/licenses/$pkg-LICENSE"; fi
@@ -96,7 +98,7 @@ jobs:
           Chart.js 4.5.1 — MIT
           Tesseract.js 6.0.1 and tesseract.js-core — Apache-2.0
           Tesseract language data eng/fra/ara 1.0.0 — MIT
-          MathJax 3.2.2 — Apache-2.0
+          MathJax 3.2.2 (TeX-to-SVG component bundle) — Apache-2.0; KaTeX remains the primary renderer.
           KaTeX is already vendored separately at vendor/katex/ (MIT); it is retained as the site's primary math renderer.
           EOF
 
