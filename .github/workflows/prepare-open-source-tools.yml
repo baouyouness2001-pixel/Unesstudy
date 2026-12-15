@@ -1,0 +1,106 @@
+name: Prepare local open-source tools
+
+on:
+  push:
+    branches:
+      - feat/uness-tools-open-source-suite
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vendor-tools-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  prepare-vendor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+
+      - name: Install pinned browser packages in a temporary directory
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/uness-oss
+          npm install --prefix /tmp/uness-oss --no-save --ignore-scripts --no-audit --no-fund \
+            mermaid@11.12.3 \
+            pdfjs-dist@4.10.38 \
+            pdf-lib@1.17.1 \
+            jszip@3.10.1 \
+            dompurify@3.3.1 \
+            fuse.js@7.5.0 \
+            highlight.js@11.11.1 \
+            chart.js@4.5.1 \
+            tesseract.js@6.0.1 \
+            mathjax@3.2.2 \
+            @tesseract.js-data/eng@1.0.0 \
+            @tesseract.js-data/fra@1.0.0 \
+            @tesseract.js-data/ara@1.0.0
+
+      - name: Assemble local browser assets and license notices
+        shell: bash
+        run: |
+          set -euo pipefail
+          N=/tmp/uness-oss/node_modules
+          V=vendor/uness-tools
+          mkdir -p "$V"/{mermaid,pdfjs, pdf-lib,jszip,dompurify,fuse,highlight,chartjs,tesseract/core,tesseract/lang,mathjax,licenses}
+
+          cp "$N/mermaid/dist/mermaid.min.js" "$V/mermaid/"
+          cp "$N/pdfjs-dist/build/pdf.min.mjs" "$V/pdfjs/"
+          cp "$N/pdfjs-dist/build/pdf.worker.min.mjs" "$V/pdfjs/"
+          cp -R "$N/pdfjs-dist/cmaps" "$V/pdfjs/"
+          cp -R "$N/pdfjs-dist/standard_fonts" "$V/pdfjs/"
+          cp -R "$N/pdfjs-dist/wasm" "$V/pdfjs/"
+          cp "$N/pdf-lib/dist/pdf-lib.min.js" "$V/pdf-lib/"
+          cp "$N/jszip/dist/jszip.min.js" "$V/jszip/"
+          cp "$N/dompurify/dist/purify.min.js" "$V/dompurify/"
+          cp "$N/fuse.js/dist/fuse.min.js" "$V/fuse/"
+          cp "$N/highlight.js/build/highlight.min.js" "$V/highlight/"
+          cp "$N/chart.js/dist/chart.umd.min.js" "$V/chartjs/"
+          cp "$N/tesseract.js/dist/tesseract.min.js" "$V/tesseract/"
+          cp -R "$N/tesseract.js-core" "$V/tesseract/core/"
+          cp "$N/@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz" "$V/tesseract/lang/"
+          cp "$N/@tesseract.js-data/fra/4.0.0_best_int/fra.traineddata.gz" "$V/tesseract/lang/"
+          cp "$N/@tesseract.js-data/ara/4.0.0_best_int/ara.traineddata.gz" "$V/tesseract/lang/"
+          cp -R "$N/mathjax/es5" "$V/mathjax/"
+
+          for pkg in mermaid pdfjs-dist pdf-lib jszip dompurify fuse.js highlight.js chart.js tesseract.js tesseract.js-core mathjax; do
+            if [ -f "$N/$pkg/LICENSE" ]; then cp "$N/$pkg/LICENSE" "$V/licenses/$pkg-LICENSE"; fi
+            if [ -f "$N/$pkg/LICENSE.md" ]; then cp "$N/$pkg/LICENSE.md" "$V/licenses/$pkg-LICENSE.md"; fi
+          done
+          for lang in eng fra ara; do
+            cp "$N/@tesseract.js-data/$lang/LICENSE" "$V/licenses/tesseract-data-$lang-LICENSE"
+          done
+
+          cat > "$V/VERSIONS.txt" <<'EOF'
+          Mermaid 11.12.3 — MIT
+          PDF.js (pdfjs-dist) 4.10.38 — Apache-2.0
+          pdf-lib 1.17.1 — MIT
+          JSZip 3.10.1 — MIT OR GPL-3.0-or-later; distributed under MIT terms
+          DOMPurify 3.3.1 — Apache-2.0 OR MPL-2.0; distributed under Apache-2.0 terms
+          Fuse.js 7.5.0 — Apache-2.0
+          Highlight.js 11.11.1 — BSD-3-Clause
+          Chart.js 4.5.1 — MIT
+          Tesseract.js 6.0.1 and tesseract.js-core — Apache-2.0
+          Tesseract language data eng/fra/ara 1.0.0 — MIT
+          MathJax 3.2.2 — Apache-2.0
+          KaTeX is already vendored separately at vendor/katex/ (MIT); it is retained as the site's primary math renderer.
+          EOF
+
+      - name: Upload vendor bundle for review
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: uness-local-open-source-tools
+          path: vendor/uness-tools/
+          if-no-files-found: error
+          retention-days: 7
