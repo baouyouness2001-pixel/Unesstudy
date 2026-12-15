@@ -4,6 +4,10 @@
    نصوص الإعلان، وأقفال الشوابتر (الرموز) — بدون لمس أي ملف آخر.
    ========================================================================== */
 
+/* جذر الموقع: كل صفحة تحدده قبل تحميل السكريبتات، وu() تُلحق به أي مسار مطلق من الجذر */
+window.UNESS_ROOT = window.UNESS_ROOT || "";
+function u(path){ return (window.UNESS_ROOT || "") + path; }
+
 const CONFIG = {
 
   /* ----- اسم الموقع (يظهر في الهيدر والعنوان والترحيب) ----- */
@@ -12,7 +16,7 @@ const CONFIG = {
   /* ----- اللوغو -----
      لوغوك الحقيقي موجود بالفعل باسم assets/logo.svg
      إذا أردت لاحقاً استعمال نسخة أخرى: ضع الملف في مجلد assets وغيّر المسار هنا */
-  logo: "assets/logo.svg",
+  logo: u("assets/logo.svg"),
 
   /* ----- صاحب الموقع -----
      الاسم الشخصي يظهر في الموقع في مكان واحد فقط: جملة الفوتر الثابتة
@@ -96,7 +100,7 @@ const CONFIG = {
   AD_BTN_TEXT: "اطلب ملخصك على واتساب",
   /* زر ثانٍ: يفتح نموذجاً حقيقياً (ملخص الشابتر 2) في تبويب جديد */
   AD_SECOND_BTN_TEXT: "شاهد نموذجاً",
-  AD_SECOND_BTN_HREF: "assets/pdf/Resume_Chap2_Youness_Baou.pdf",
+  AD_SECOND_BTN_HREF: u("assets/pdf/Resume_Chap2_Youness_Baou.pdf"),
   /* فيديو Instagram: لا يُحمَّل أي مورد خارجي قبل نقر الزائر على البطاقة */
   AD_VIDEO_URL: "https://www.instagram.com/reel/DgFS92AC_5Y/",
   AD_VIDEO_HINT: "شاهد الفيديو التعريفي قبل أن تطلب",

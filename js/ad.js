@@ -32,7 +32,7 @@
     return `
       <section class="ad-banner" aria-label="إعلان خدمات Unesstudy">
         <div class="ad-banner-frame">
-          <img class="ad-banner-image" src="assets/uness-services-banner.png"
+          <img class="ad-banner-image" src="${u("assets/uness-services-banner.png")}"
                alt="Unesstudy — خدمات دراسية: ملخصات PDF، اختبارات QCM، مواقع دراسية خاصة، وعروض تقديمية أكاديمية"
                width="2048" height="1152" loading="eager" fetchpriority="high" decoding="async">
           <a class="ad-banner-hotspot ad-banner-whatsapp" href="${whatsappHref}"

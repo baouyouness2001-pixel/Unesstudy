@@ -65,7 +65,7 @@
 
     const logo = document.createElement("img");
     logo.className = "unes-maintenance-logo";
-    logo.src = "assets/logo.svg";
+    logo.src = (window.UNESS_ROOT || "") + "assets/logo.svg";
     logo.alt = "Unesstudy";
 
     const heading = document.createElement("h1");
@@ -142,7 +142,7 @@
         return;
       }
       const script = document.createElement("script");
-      script.src = "js/auth.js";
+      script.src = (window.UNESS_ROOT || "") + "js/auth.js";
       script.async = true;
       script.dataset.maintenanceAuth = "true";
       script.onload = () => window.UnesstudyAuth
