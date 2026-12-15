@@ -157,7 +157,7 @@
       : c.sections.filter(s => !(c.id === "chap1" && s.id === "exercices")).map(s => {
           const hasContent = !!SECTION_FILES[c.id + "/" + s.id];
           return hasContent
-            ? `<a class="chip" href="section.html?chap=${c.id}&sec=${s.id}">
+            ? `<a class="chip" href="${u("subjects/algebre/section.html?chap=" + c.id + "&sec=" + s.id)}">
                  <span>${s.fr}</span><span class="chip-ar">${s.ar}</span>
                </a>`
             : `<span class="chip chip-soon" title="يُضاف في الخطوات القادمة">
@@ -168,10 +168,10 @@
     /* صف الأدوات: TD / Flashcards / QCM / Fiche (الخطوة 4) */
     const toolsRow = `
       <div class="tool-row">
-        ${toolBtnHTML(c, "td",         "TD",           "تمارين مصححة",   `section.html?chap=${c.id}&sec=exercices`, T_ICONS.td, locked)}
-        ${toolBtnHTML(c, "flashcards", "Flashcards",   "بطاقات مراجعة", `flashcards.html?chap=${c.id}`,            T_ICONS.fc, locked)}
-        ${toolBtnHTML(c, "qcm",        "QCM",          "اختبار سريع",   `qcm.html?chap=${c.id}`,                   T_ICONS.qcm, locked)}
-        ${toolBtnHTML(c, "fiche",      "Fiche",        "ملخص مراجعة",   `fiche.html?chap=${c.id}`,                 T_ICONS.fich, locked)}
+        ${toolBtnHTML(c, "td",         "TD",           "تمارين مصححة",   u("subjects/algebre/section.html?chap=" + c.id + "&sec=exercices"), T_ICONS.td, locked)}
+        ${toolBtnHTML(c, "flashcards", "Flashcards",   "بطاقات مراجعة", u("subjects/algebre/flashcards.html?chap=" + c.id),            T_ICONS.fc, locked)}
+        ${toolBtnHTML(c, "qcm",        "QCM",          "اختبار سريع",   u("subjects/algebre/qcm.html?chap=" + c.id),                   T_ICONS.qcm, locked)}
+        ${toolBtnHTML(c, "fiche",      "Fiche",        "ملخص مراجعة",   u("subjects/algebre/fiche.html?chap=" + c.id),                 T_ICONS.fich, locked)}
       </div>`;
 
     /* زر الملخص في أسفل البطاقة: PDF مباشر أو صفحة ملخص أو «قريباً»
@@ -260,10 +260,10 @@
     const btn = $("#continue-btn");
     btn.textContent = last ? "تابع من حيث توقفت" : "ابدأ الدراسة";
     btn.onclick = () => {
-      if(last){ location.href = last; }
+      if(last){ location.href = u(last); }
       else{
         const c = CHAPTERS[0], s = c.sections[0];
-        location.href = "section.html?chap=" + c.id + "&sec=" + s.id;
+        location.href = u("subjects/algebre/section.html?chap=" + c.id + "&sec=" + s.id);
       }
     };
   }
