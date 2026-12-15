@@ -60,7 +60,7 @@ jobs:
           cp "$N/pdfjs-dist/build/pdf.worker.min.mjs" "$V/pdfjs/"
           cp -R "$N/pdfjs-dist/cmaps" "$V/pdfjs/"
           cp -R "$N/pdfjs-dist/standard_fonts" "$V/pdfjs/"
-          cp -R "$N/pdfjs-dist/wasm" "$V/pdfjs/"
+          if [ -d "$N/pdfjs-dist/wasm" ]; then cp -R "$N/pdfjs-dist/wasm" "$V/pdfjs/"; fi
           cp "$N/pdf-lib/dist/pdf-lib.min.js" "$V/pdf-lib/"
           cp "$N/jszip/dist/jszip.min.js" "$V/jszip/"
           cp "$N/dompurify/dist/purify.min.js" "$V/dompurify/"
