@@ -72,10 +72,22 @@ test.describe("Uness Tools — local open-source utilities", () => {
     test.setTimeout(150000);
     await page.goto(`${BASE_URL}/uness-tools.html`);
     await page.locator("#ut-ocr-language").selectOption("eng");
+    const imageBase64 = await page.evaluate(() => {
+      const canvas = document.createElement("canvas");
+      canvas.width = 480;
+      canvas.height = 120;
+      const context = canvas.getContext("2d");
+      context.fillStyle = "#fff";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.fillStyle = "#111";
+      context.font = "bold 42px Arial";
+      context.fillText("UNESS OCR TEST 123", 18, 76);
+      return canvas.toDataURL("image/png").split(",")[1];
+    });
     await page.locator("#ut-ocr-file").setInputFiles({
-      name: "tiny.png",
+      name: "ocr-test.png",
       mimeType: "image/png",
-      buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADUlEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC", "base64")
+      buffer: Buffer.from(imageBase64, "base64")
     });
     await page.locator("#ut-ocr-run").click();
     await expect(page.locator("#ut-ocr-status")).toContainText("اكتمل استخراج النص محلياً.", { timeout: 120000 });
