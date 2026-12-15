@@ -73,7 +73,7 @@
     try {
       if (!window.MathJax) {
         window.MathJax = {
-          tex: { inlineMath: [["\\\\(", "\\\\)"]], displayMath: [["\\\\[", "\\\\]"] },
+          tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]] },
           svg: { fontCache: "global" },
           startup: { typeset: false }
         };
@@ -83,7 +83,7 @@
         }
       }
       if (window.MathJax.typesetClear) window.MathJax.typesetClear([output]);
-      output.textContent = "\\\\[" + source + "\\\\]";
+      output.textContent = "\\[" + source + "\\]";
       await window.MathJax.typesetPromise([output]);
       status("ut-math-status", "تم العرض محلياً بواسطة MathJax.", "good");
     } catch (error) {
