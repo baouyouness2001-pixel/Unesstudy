@@ -242,7 +242,7 @@
       const language = $("ut-ocr-language").value;
       worker = await window.Tesseract.createWorker(language, 1, {
         workerPath: "vendor/uness-tools/tesseract/worker.min.js",
-        corePath: "vendor/uness-tools/tesseract/core",
+        corePath: "vendor/uness-tools/tesseract/core/",
         langPath: "vendor/uness-tools/tesseract/lang",
         gzip: true,
         logger: (message) => {
