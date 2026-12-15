@@ -160,13 +160,13 @@ function buildBottomNav(){
 
   const items = [
     { id:"home",  label:(document.documentElement.lang === "fr" ? "Accueil" : "الرئيسية"), icon:ICON_HOME2, active:onHome,
-      href:"index.html" },
+      href:u("index.html") },
     { id:"lessons",label:(document.documentElement.lang === "fr" ? "Cours" : "الدروس"),   icon:ICON_MENU,  active:false,
       href:null },   /* فتح القائمة الجانبية */
     { id:"tools",  label:(document.documentElement.lang === "fr" ? "Outils" : "الأدوات"),  icon:ICON_TOOLS, active:(page === "tools.html"),
-      href:"tools.html" },   /* صفحة الحاسبة: علمية، عقدية، متعددات حدود، كسور */
+      href:u("tools/tools.html") },   /* صفحة الحاسبة: علمية، عقدية، متعددات حدود، كسور */
     { id:"about",  label:(document.documentElement.lang === "fr" ? "À propos" : "عن الموقع"), icon:ICON_INFO,  active:(page === "about.html"),
-      href:"about.html" },
+      href:u("about.html") },
   ];
 
   nav.innerHTML = items.map(it => `
@@ -201,7 +201,7 @@ function buildHeader(){
   if(!h) return;
   h.innerHTML = `
     <div class="h-inner">
-      <a class="h-brand" href="index.html">
+      <a class="h-brand" href="${u("index.html")}">
         <img class="h-logo" src="${CONFIG.logo}" alt="Logo ${CONFIG.siteName}">
         <span class="h-name">
           <b>${CONFIG.siteName}</b>
@@ -245,10 +245,10 @@ function buildFooter(){
           <a href="${whatsappLink()}" target="_blank" rel="noopener" title="واتساب">${ICON_WA} ${CONFIG.phoneDisplay}</a>
           <a href="mailto:${CONFIG.email}" title="بريد إلكتروني">${ICON_MAIL} ${CONFIG.email}</a>
           <a href="tel:${CONFIG.phoneIntl}" title="اتصال">${ICON_PHONE} اتصال</a>
-          <a href="about.html" title="عن الموقع">عن الموقع</a>
-          <a href="contact.html" title="صفحة التواصل">صفحة التواصل</a>
-          <a href="privacy.html" title="سياسة الخصوصية">سياسة الخصوصية</a>
-          <a href="terms.html" title="شروط الاستخدام">شروط الاستخدام</a>
+          <a href="${u("about.html")}" title="عن الموقع">عن الموقع</a>
+          <a href="${u("contact.html")}" title="صفحة التواصل">صفحة التواصل</a>
+          <a href="${u("privacy.html")}" title="سياسة الخصوصية">سياسة الخصوصية</a>
+          <a href="${u("terms.html")}" title="شروط الاستخدام">شروط الاستخدام</a>
         </div>
       </div>
       <div class="f-credit">${CONFIG.footerCredit}</div>
@@ -290,7 +290,7 @@ function loadMenuAuthModule(){
   if(menuAuthModulePromise) return menuAuthModulePromise;
   menuAuthModulePromise = new Promise((resolve,reject)=>{
     const script = document.createElement("script");
-    script.src = "js/auth.js";
+    script.src = u("js/auth.js");
     script.async = true;
     script.onload = () => window.UnesstudyAuth
       ? resolve(window.UnesstudyAuth)
@@ -325,7 +325,7 @@ function setProfileUI(user) {
   nameLabel.textContent = displayName;
   emailLabel.textContent = user && user.email ? user.email : "الاسم محفوظ في هذا المتصفح";
   const googlePhoto = user && user.photoURL ? user.photoURL : "";
-  avatar.src = savedAvatar || googlePhoto || "assets/logo.svg";
+  avatar.src = savedAvatar || googlePhoto || u("assets/logo.svg");
   const triggerAvatar = $("#menu-profile-trigger-avatar");
   const triggerIcon = $("#menu-profile-trigger-icon");
   const triggerWrap = $(".menu-profile-trigger-avatar-wrap");
@@ -424,7 +424,7 @@ function initProfileControls() {
         const avatarKey = profileAvatarStorageKey(profileAuthUser);
         await auth.deleteAccount();
         lsDel("yb-name"); lsDel(avatarKey);
-        window.location.href="index.html";
+        window.location.href=u("index.html");
       }catch(error){
         $("#profile-status").textContent="تعذر حذف الحساب: "+(error.message||"سجّل الدخول من جديد ثم أعد المحاولة.");
         deleteButton.disabled=false;
@@ -463,7 +463,7 @@ function buildMenu(){
       ? `<p class="menu-locked-note">${ICON_LOCK} ${isFrench ? "Ce chapitre est verrouillé. Cliquez sur son titre pour demander le code d’accès." : "هذا الشابتر مقفول برمز — اضغط على عنوانه لطلب رمز الفتح."}</p>`
       : (
           c.sections.map(s => `
-            <a href="section.html?chap=${c.id}&sec=${s.id}">
+            <a href="${u("subjects/algebre/section.html?chap=" + c.id + "&sec=" + s.id)}">
               <span class="fr">${s.fr}</span>
               <span class="ar">${s.ar}</span>
             </a>`).join("") +
@@ -499,7 +499,7 @@ function buildMenu(){
           <svg class="menu-chap-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
         </button>
         <div class="menu-sec-list">
-          <a href="algo.html?view=path&chap=${ac.id}">
+          <a href="${u("subjects/algo/algo.html?view=path&chap=" + ac.id)}">
             <span class="fr">Parcours &amp; Outils</span>
             <span class="ar">مسار الدروس والتمارين</span>
           </a>
@@ -521,23 +521,23 @@ function buildMenu(){
         </button>
       </div>
       <div class="menu-body">
-        <a class="menu-link" href="index.html">
+        <a class="menu-link" href="${u("index.html")}">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>
           ${document.documentElement.lang === "fr" ? "Accueil" : "الرئيسية"}
         </a>
-        <a class="menu-link" href="algo.html">
+        <a class="menu-link" href="${u("subjects/algo/algo.html")}">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h14"/></svg>
           ${isFrench ? "Algorithmique" : "الخوارزميات والبرمجة"}
         </a>
-        <a class="menu-link" href="tools.html">
+        <a class="menu-link" href="${u("tools/tools.html")}">
           ${ICON_TOOLS}
           ${document.documentElement.lang === "fr" ? "Outils et calculatrice" : "الأدوات والحاسبة"}
         </a>
-        <a class="menu-link" href="about.html">
+        <a class="menu-link" href="${u("about.html")}">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
           ${document.documentElement.lang === "fr" ? "À propos" : "عن الموقع"}
         </a>
-        <a class="menu-link" href="contact.html">
+        <a class="menu-link" href="${u("contact.html")}">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.7A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.2a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>
           ${document.documentElement.lang === "fr" ? "Contact" : "تواصل معي"}
         </a>
@@ -553,7 +553,7 @@ function buildMenu(){
         <section class="menu-profile" id="menu-profile-panel" aria-labelledby="profile-section-title" hidden>
           <h3 id="profile-section-title">الملف الشخصي والحساب</h3>
           <div class="profile-identity">
-            <img id="profile-avatar" src="assets/logo.svg" alt="الصورة الشخصية">
+            <img id="profile-avatar" src="${u("assets/logo.svg")}" alt="الصورة الشخصية">
             <div class="profile-identity-copy"><b id="profile-display-name">زائر</b><span id="profile-email">الاسم محفوظ في هذا المتصفح</span></div>
           </div>
           <label class="profile-field-label" for="profile-name-input">الاسم</label>
@@ -623,7 +623,7 @@ function buildMenu(){
       const auth = await loadMenuAuthModule();
       await auth.signOut();
       lsDel("yb-name");
-      location.href = "index.html";
+      location.href = u("index.html");
     }catch(error){
       showToast("تعذر تسجيل الخروج: " + (error.message || "حاول مرة أخرى."));
       button.disabled = false;
@@ -636,7 +636,7 @@ function buildMenu(){
   /* كل رابط داخل القائمة يغلق القائمة */
   $all("#menu-panel a").forEach(a => a.addEventListener("click", closeMenu));
 
-  /* Task 2: إظهار «${isFrench ? "Télécharger le résumé du chapitre (PDF)" : "تحميل ملخص الشابتر PDF"}» في القائمة الجانبية تلقائياً
+  /* Task 2: إظهار «تحميل ملخص الشابتر PDF» في القائمة الجانبية تلقائياً
      بمجرد رفع الملف إلى assets/pdf (فحص pdfOnServer في js/data.js).
      الشابتر المقفول لا يُفحص — لا طلب شبكة ولا تسريب للمسار. */
   CHAPTERS.filter(c => !c.pdfReady && c.pdf).forEach(c => {
@@ -688,7 +688,7 @@ function resetMyData(){
     if(key && key.indexOf("unesstudy-profile-avatar:") === 0) lsDel(key);
   }
   showToast("تم مسح بياناتك");
-  setTimeout(() => { location.href = "index.html"; }, 600);
+  setTimeout(() => { location.href = u("index.html"); }, 600);
 }
 
 
