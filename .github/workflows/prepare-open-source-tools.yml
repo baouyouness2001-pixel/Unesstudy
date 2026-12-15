@@ -64,7 +64,7 @@ jobs:
           cp "$N/pdf-lib/dist/pdf-lib.min.js" "$V/pdf-lib/"
           cp "$N/jszip/dist/jszip.min.js" "$V/jszip/"
           cp "$N/dompurify/dist/purify.min.js" "$V/dompurify/"
-          cp "$N/fuse.js/dist/fuse.min.js" "$V/fuse/"
+          cp "$N/fuse.js/dist/fuse.min.mjs" "$V/fuse/"
           cp "$N/highlight.js/build/highlight.min.js" "$V/highlight/"
           cp "$N/chart.js/dist/chart.umd.min.js" "$V/chartjs/"
           cp "$N/tesseract.js/dist/tesseract.min.js" "$V/tesseract/"
