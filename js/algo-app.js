@@ -1,5 +1,8 @@
 /* ==========================================================================
    algo-app.js — واجهة وتفاعل فضاء الخوارزميات والبرمجة (Unesstudy)
+   بنية المسار: فصلان فقط — الفصل 1 «Algorithmique» مفتوح، الفصل 2 «Langage C»
+   مقفل بانتظار الملخصات الرسمية (بدون أي محتوى مُختلق).
+   الأمثلة في الدروس والتمارين أكواد ثابتة (static) — لا يوجد أي محرر تفاعلي.
    يعمل بالكامل دون أي inline event handlers التزاماً بسياسة CSP.
    ========================================================================== */
 
@@ -48,7 +51,7 @@
   function allLessonsFlat(){
     const out = [];
     ALGO_COURSE.chapters.forEach(c => {
-      c.lessons.forEach(l => out.push({ chap: c, lesson: l }));
+      (c.lessons || []).forEach(l => out.push({ chap: c, lesson: l }));
     });
     return out;
   }
@@ -70,11 +73,9 @@
   }
 
   let state = {
-    view: "hub",          /* hub | path | lesson | ide | exercices | qcm | flashcards | fiche */
+    view: "hub",          /* hub | path | lesson | exercices | qcm | flashcards | fiche */
     chapId: "algo-chap1",
-    lessonId: "c1-l1",
-    ideCode: "",
-    ideInput: ""
+    lessonId: "c1-l1"
   };
 
   /* قراءة الحالة من الرابط عند الفتح */
@@ -87,6 +88,10 @@
 
   function currentChap(){
     return ALGO_COURSE.chapters.find(c => c.id === state.chapId) || ALGO_COURSE.chapters[0];
+  }
+
+  function chapIsLocked(chap){
+    return !!chap.locked;
   }
 
   /* ---------- نافذة قفل Langage C (SHA-256 + واتساب بدون أي محتوى C) ---------- */
@@ -142,7 +147,7 @@
     });
   }
 
-  /* ---------- 1) شاشة الدائرتين المتصلتين (Motion Graphic) ---------- */
+  /* ---------- 1) شاشة الفصلين (Motion Graphic) ---------- */
   function renderHub(){
     app.innerHTML = `
       <div class="algo-crumb">
@@ -150,10 +155,11 @@
       </div>
       <section class="hub-stage">
         <h1 class="hub-title">الخوارزميات والبرمجة</h1>
-        <p class="hub-sub" dir="ltr">Algorithmique &amp; Programmation — اختر المسار للبدء</p>
+        <p class="hub-sub" dir="ltr">Algorithmique &amp; Programmation en C — اختر الفصل للبدء</p>
 
         <div class="hub-diagram">
           <button type="button" class="hub-node hub-node-open" id="hub-algo-btn">
+            <span class="hub-node-num">الفصل 1</span>
             <span class="hub-node-icon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h14"/><circle cx="19" cy="12" r="2"/></svg>
             </span>
@@ -168,79 +174,118 @@
           </svg>
 
           <button type="button" class="hub-node hub-node-locked" id="hub-c-btn">
+            <span class="hub-node-num">الفصل 2</span>
             <span class="hub-node-icon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
             </span>
             <span class="hub-node-title">Langage C</span>
             <span class="hub-node-ar">لغة C</span>
-            <span class="hub-node-status">مقفل برمز</span>
+            <span class="hub-node-status">مقفل — بانتظار الملخصات</span>
           </button>
         </div>
       </section>`;
 
     document.getElementById("hub-algo-btn").addEventListener("click", () => {
+      state.chapId = "algo-chap1";
       state.view = "path";
       render();
     });
     document.getElementById("hub-c-btn").addEventListener("click", openAlgoCModal);
   }
 
+  /* ---------- شاشة الفصل المقفل (Langage C — بانتظار الملخصات) ---------- */
+  function renderLockedChapter(chap){
+    const waHref = (typeof whatsappLink === "function" && typeof algoCUnlockMsg === "function")
+      ? whatsappLink(algoCUnlockMsg())
+      : "#";
+    app.innerHTML = `
+      <div class="algo-crumb">
+        <button type="button" class="algo-back-btn" id="back-hub">← العودة لاختيار الفصل</button>
+      </div>
+      <section class="lesson-card algo-locked-card">
+        <div class="lock-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        </div>
+        <h1>الفصل ${chap.num} — <span class="fr-ltr">${esc(chap.titleFr)}</span> <span style="color:var(--muted)">(${esc(chap.titleAr)})</span></h1>
+        <div class="lesson-block is-ar"><strong>حالة الفصل:</strong> مقفل حالياً — بانتظار الملخصات الرسمية.</div>
+        <p class="fr-ltr algo-pending-fr">${esc(chap.pendingFr || "")}</p>
+        <p class="algo-pending-ar">${esc(chap.pendingAr || "")}</p>
+        <div class="algo-tools-group" style="justify-content:center;margin-top:14px">
+          <a class="btn btn-wa" href="${esc(waHref)}" target="_blank" rel="noopener">اطلب فتح الفصل عبر واتساب</a>
+          <button type="button" class="btn btn-soft" id="algo-c-code-btn">إدخال رمز الفتح</button>
+        </div>
+      </section>`;
+
+    document.getElementById("back-hub").addEventListener("click", () => { state.view = "hub"; render(); });
+    document.getElementById("algo-c-code-btn").addEventListener("click", openAlgoCModal);
+  }
+
   /* ---------- 2) مسار التعلم على طريقة Duolingo ---------- */
   function renderPath(){
+    const chap = currentChap();
+    if(chapIsLocked(chap) || !(chap.lessons || []).length){
+      renderLockedChapter(chap);
+      return;
+    }
+
     const prog = loadProgress();
     const flat = allLessonsFlat();
     const doneCount = flat.filter(x => Number(prog.completed[x.lesson.id] || 0) >= 70).length;
     const pct = Math.round((doneCount / flat.length) * 100);
-    const chap = currentChap();
 
-    const tabsHTML = ALGO_COURSE.chapters.map(c => `
-      <button type="button" class="algo-chap-tab ${c.id === chap.id ? "is-active" : ""}" data-chap-tab="${c.id}">
-        <div class="algo-chap-tab-num">الفصل ${c.num}</div>
-        <div class="algo-chap-tab-fr">${esc(c.titleFr)}</div>
-        <div class="algo-chap-tab-ar">${esc(c.titleAr)}</div>
-      </button>`).join("");
+    const pdfsHTML = (chap.pdfs || []).map(p =>
+      `<a class="btn btn-soft" href="${esc(p.url)}" download>${esc(p.labelAr)}</a>`).join("");
 
-    const pdfBtnHTML = (chap.pdfReady && chap.pdf)
-      ? `<a class="btn btn-soft" href="${esc(chap.pdf)}" download>تحميل ملخص الشابتر PDF</a>`
-      : "";
-
-    const nodesHTML = chap.lessons.map((l, idx) => {
-      const score = Number(prog.completed[l.id] || 0);
-      const completed = score >= 70;
-      const unlocked = isLessonUnlocked(l.id, prog);
-      const cls = completed ? "is-completed" : (unlocked ? "is-available" : "is-locked");
-      const offset = (idx % 3 === 1) ? "offset-left" : (idx % 3 === 2 ? "offset-right" : "");
-      const icon = completed ? "✓" : (unlocked ? (idx + 1) : "🔒");
-      const conn = (idx < chap.lessons.length - 1)
-        ? `<svg class="path-connector-svg" viewBox="0 0 60 40" aria-hidden="true">
-             <path class="path-connector-line ${completed ? "" : "is-locked"}" d="M 30 0 Q 38 20 30 40" />
-           </svg>`
-        : "";
-      return `
-        <div class="path-step-wrap">
-          <div class="path-node-row ${offset}">
-            <button type="button" class="path-circle ${cls}" data-lesson-id="${l.id}" ${unlocked ? "" : "disabled"}>
-              ${icon}
-            </button>
-            <div class="path-label-card">
-              <div class="path-label-fr">${esc(l.titleFr)}</div>
-              <div class="path-label-ar">${esc(l.titleAr)} • ${esc(l.duration)}</div>
-            </div>
+    /* عقد المسار مرتبة حسب الأقسام (sections) داخل الفصل الواحد */
+    let nodesHTML = "";
+    (chap.sections || []).forEach((sec, si) => {
+      nodesHTML += `
+        <div class="path-section-head" data-section="${esc(sec.id)}">
+          <span class="path-section-num">${si + 1}</span>
+          <div class="path-section-titles">
+            <span class="fr-ltr">${esc(sec.titleFr)}</span>
+            <span class="ar">${esc(sec.titleAr)}</span>
           </div>
-          ${conn}
         </div>`;
-    }).join("");
+      const secLessons = chap.lessons.filter(l => l.sectionId === sec.id);
+      secLessons.forEach((l, idx) => {
+        const score = Number(prog.completed[l.id] || 0);
+        const completed = score >= 70;
+        const unlocked = isLessonUnlocked(l.id, prog);
+        const cls = completed ? "is-completed" : (unlocked ? "is-available" : "is-locked");
+        const offset = (idx % 3 === 1) ? "offset-left" : (idx % 3 === 2 ? "offset-right" : "");
+        const icon = completed ? "✓" : (unlocked ? (idx + 1) : "🔒");
+        const conn = (idx < secLessons.length - 1)
+          ? `<svg class="path-connector-svg" viewBox="0 0 60 40" aria-hidden="true">
+               <path class="path-connector-line ${completed ? "" : "is-locked"}" d="M 30 0 Q 38 20 30 40" />
+             </svg>`
+          : "";
+        nodesHTML += `
+          <div class="path-step-wrap">
+            <div class="path-node-row ${offset}">
+              <button type="button" class="path-circle ${cls}" data-lesson-id="${l.id}" ${unlocked ? "" : "disabled"}>
+                ${icon}
+              </button>
+              <div class="path-label-card">
+                <div class="path-label-fr">${esc(l.titleFr)}</div>
+                <div class="path-label-ar">${esc(l.titleAr)} • ${esc(l.duration)}</div>
+              </div>
+            </div>
+            ${conn}
+          </div>`;
+      });
+    });
 
     app.innerHTML = `
       <div class="algo-crumb">
-        <button type="button" class="algo-back-btn" id="back-hub">← العودة لاختيار المسار</button>
+        <button type="button" class="algo-back-btn" id="back-hub">← العودة لاختيار الفصل</button>
         <button type="button" class="btn btn-primary" id="continue-algo-btn">تابع من حيث توقفت</button>
       </div>
 
       <section class="algo-header-card">
         <div class="algo-header-top">
           <div>
-            <h1 class="algo-course-title">مسار الخوارزميات — <span dir="ltr">Algorithmique</span></h1>
+            <h1 class="algo-course-title">الفصل ${chap.num} — <span dir="ltr">${esc(chap.titleFr)}</span></h1>
             <p class="algo-teacher-line">
               أستاذ المادة: <strong dir="ltr">${esc(ALGO_COURSE.teacher)}</strong> — ${esc(ALGO_COURSE.teacherThankAr)}
             </p>
@@ -257,17 +302,14 @@
         </div>
       </section>
 
-      <div class="algo-chap-tabs">${tabsHTML}</div>
-
       <div class="algo-chap-tools">
         <div class="algo-tools-group">
           <button type="button" class="algo-tool-chip" data-tool="exercices">✏️ تمارين TD (${chap.exercices.length})</button>
           <button type="button" class="algo-tool-chip" data-tool="qcm">✅ اختبار QCM (${chap.qcm.length})</button>
           <button type="button" class="algo-tool-chip" data-tool="flashcards">🗂️ بطاقات المراجعة (${chap.flashcards.length})</button>
           <button type="button" class="algo-tool-chip" data-tool="fiche">📄 Fiche de révision</button>
-          <button type="button" class="algo-tool-chip" data-tool="ide">💻 محرر الأكواد</button>
         </div>
-        ${pdfBtnHTML}
+        ${pdfsHTML}
       </div>
 
       <div class="algo-path-canvas">${nodesHTML}</div>`;
@@ -282,17 +324,9 @@
       render();
     });
 
-    app.querySelectorAll("[data-chap-tab]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        state.chapId = btn.dataset.chapTab;
-        render();
-      });
-    });
-
     app.querySelectorAll("[data-tool]").forEach(btn => {
       btn.addEventListener("click", () => {
         state.view = btn.dataset.tool;
-        if(state.view === "ide" && !state.ideCode) state.ideCode = chap.lessons[0].exampleCode;
         render();
       });
     });
@@ -311,132 +345,19 @@
     });
   }
 
-  /* ---------- 3) مكوّن محرر الأكواد + المخطط الانسيابي ---------- */
-  function mountIDE(container, initialCode, initialInput){
-    let session = null;
-    container.innerHTML = `
-      <div class="ide-grid">
-        <div class="ide-panel">
-          <div class="ide-toolbar">
-            <button type="button" class="btn btn-primary" id="ide-run">▶ تشغيل</button>
-            <button type="button" class="btn btn-soft" id="ide-step">⏭ خطوة بخطوة</button>
-            <button type="button" class="btn btn-ghost" id="ide-reset">↺ إعادة</button>
-          </div>
-          <div class="ide-editor-wrap">
-            <div class="ide-lines" id="ide-lines"></div>
-            <textarea class="ide-textarea" id="ide-code" spellcheck="false">${esc(initialCode || "")}</textarea>
-          </div>
-          <div class="ide-stdin-row">
-            <label for="ide-stdin"><strong>مدخلات Lire (مفصولة بفاصلة):</strong></label>
-            <input type="text" class="ide-stdin-input" id="ide-stdin" value="${esc(initialInput || "")}" placeholder="مثال: 5, 10">
-          </div>
-          <div id="ide-err-box"></div>
-          <p style="margin:10px 0 4px;font-weight:700">المخرجات (Écrire):</p>
-          <div class="ide-console" id="ide-console"></div>
-        </div>
-
-        <div class="ide-panel">
-          <p style="margin:0 0 8px;font-weight:700">جدول المتغيرات (Tableau de suivi):</p>
-          <table class="var-table">
-            <thead><tr><th>Variable</th><th>Type</th><th>Valeur</th></tr></thead>
-            <tbody id="ide-vars"><tr><td colspan="3">اضغط تشغيل أو خطوة بخطوة...</td></tr></tbody>
-          </table>
-          <p style="margin:14px 0 6px;font-weight:700">المخطط الانسيابي (Organigramme):</p>
-          <div class="flowchart-box" id="ide-flow"></div>
-        </div>
-      </div>`;
-
-    const ta = container.querySelector("#ide-code");
-    const linesEl = container.querySelector("#ide-lines");
-    const stdinEl = container.querySelector("#ide-stdin");
-    const errEl = container.querySelector("#ide-err-box");
-    const outEl = container.querySelector("#ide-console");
-    const varsEl = container.querySelector("#ide-vars");
-    const flowEl = container.querySelector("#ide-flow");
-
-    function updateLineNumbers(activeLine){
-      const count = ta.value.split(/\r?\n/).length;
-      let html = "";
-      for(let i = 1; i <= count; i++){
-        html += `<div class="ide-line-num ${activeLine === i ? "is-active" : ""}">${i}</div>`;
-      }
-      linesEl.innerHTML = html;
-    }
-
-    function renderFlow(activeNodeId){
-      try{
-        const ast = AlgoInterpreter.parseProgram(ta.value);
-        flowEl.innerHTML = AlgoInterpreter.generateFlowchartSVG(ast, activeNodeId);
-      }catch(e){
-        flowEl.innerHTML = `<span style="color:var(--muted);font-size:.82rem">المخطط يظهر عند سلامة البنية.</span>`;
-      }
-    }
-
-    function renderState(st){
-      updateLineNumbers(st.done ? null : st.currentLine);
-      outEl.textContent = st.outputs.join("\n");
-      errEl.innerHTML = st.error ? `<div class="ide-error">${esc(st.error)}</div>` : "";
-      varsEl.innerHTML = st.vars.length
-        ? st.vars.map(v => `<tr><td>${esc(v.name)}</td><td>${esc(v.type)}</td><td><strong>${esc(v.value)}</strong></td></tr>`).join("")
-        : `<tr><td colspan="3">لا توجد متغيرات مصرّح بها</td></tr>`;
-      renderFlow(st.done ? null : st.activeNodeId);
-    }
-
-    function initSession(){
-      const inputs = stdinEl.value.trim() ? stdinEl.value.split(",").map(s => s.trim()) : [];
-      try{
-        session = AlgoInterpreter.createSession(ta.value, inputs);
-        errEl.innerHTML = "";
-        return true;
-      }catch(e){
-        errEl.innerHTML = `<div class="ide-error">${esc(e.message)}</div>`;
-        return false;
-      }
-    }
-
-    container.querySelector("#ide-run").addEventListener("click", () => {
-      if(!initSession()) return;
-      const st = session.runAll();
-      renderState(st);
-    });
-
-    container.querySelector("#ide-step").addEventListener("click", () => {
-      if(!session){
-        if(!initSession()) return;
-      }
-      const st = session.step();
-      renderState(st);
-      if(st.done) session = null;
-    });
-
-    container.querySelector("#ide-reset").addEventListener("click", () => {
-      session = null;
-      errEl.innerHTML = "";
-      outEl.textContent = "";
-      varsEl.innerHTML = `<tr><td colspan="3">تمت إعادة الضبط</td></tr>`;
-      updateLineNumbers(null);
-      renderFlow(null);
-    });
-
-    ta.addEventListener("input", () => {
-      session = null;
-      updateLineNumbers(null);
-      renderFlow(null);
-    });
-
-    updateLineNumbers(null);
-    renderFlow(null);
-  }
-
-  /* ---------- 4) صفحة الدرس الفردي ---------- */
+  /* ---------- 3) صفحة الدرس الفردي (أمثلة ثابتة — بدون أي محرر) ---------- */
   function renderLesson(){
     const chap = currentChap();
+    if(chapIsLocked(chap) || !(chap.lessons || []).length){
+      renderLockedChapter(chap);
+      return;
+    }
     const lesson = chap.lessons.find(l => l.id === state.lessonId) || chap.lessons[0];
     const prog = loadProgress();
     prog.lastLesson = lesson.id;
     saveProgress(prog);
 
-    const quizHTML = lesson.quiz.map((q, qi) => `
+    const quizHTML = (lesson.quiz || []).map((q, qi) => `
       <div class="lesson-card" data-lquiz="${qi}">
         <p class="fr-ltr"><strong>Q${qi + 1}: ${esc(q.qFr)}</strong></p>
         <div class="algo-tools-group" style="margin-top:8px">
@@ -449,7 +370,7 @@
     app.innerHTML = `
       <div class="algo-crumb">
         <button type="button" class="algo-back-btn" id="back-path">← العودة إلى المسار</button>
-        <span class="stat-pill">${esc(lesson.source)}</span>
+        <span class="stat-pill">${esc(lesson.source || "")}</span>
       </div>
 
       <article class="lesson-card">
@@ -469,14 +390,15 @@
           <p style="margin:0"><strong>الشرح بالعربية:</strong> ${esc(lesson.arExplain)}</p>
         </div>
 
-        <p style="font-weight:700;margin:14px 0 4px">مثال من المقرر (جرّبه خطوة بخطوة):</p>
-        <div id="lesson-ide-mount"></div>
+        <p style="font-weight:700;margin:14px 0 4px">مثال من المقرر (كود ثابت للمراجعة):</p>
+        <pre class="pseudo-pre" id="lesson-example">${esc(lesson.exampleCode)}</pre>
       </article>
 
       <section class="lesson-card">
         <h3 style="margin-top:0">تمرين تطبيقي سريع</h3>
         <p>${esc(lesson.miniExercise.promptAr)}</p>
-        <button type="button" class="btn btn-soft" id="load-mini-ex">تحميل التمرين في المحرر أعلاه</button>
+        <p class="fr-ltr" style="color:var(--muted);font-size:.9rem;margin:6px 0 4px">Canevas de départ (code statique) :</p>
+        <pre class="pseudo-pre">${esc(lesson.miniExercise.starter)}</pre>
       </section>
 
       <section>
@@ -487,12 +409,6 @@
       </section>`;
 
     document.getElementById("back-path").addEventListener("click", () => { state.view = "path"; render(); });
-    mountIDE(document.getElementById("lesson-ide-mount"), lesson.exampleCode, lesson.exampleInput);
-
-    document.getElementById("load-mini-ex").addEventListener("click", () => {
-      mountIDE(document.getElementById("lesson-ide-mount"), lesson.miniExercise.starter, "");
-      showToast("تم تحميل التمرين في المحرر!");
-    });
 
     const selected = {};
     app.querySelectorAll("[data-lchoice]").forEach(btn => {
@@ -507,7 +423,7 @@
 
     document.getElementById("submit-lquiz").addEventListener("click", () => {
       let ok = 0;
-      lesson.quiz.forEach((q, qi) => {
+      (lesson.quiz || []).forEach((q, qi) => {
         const fb = document.getElementById("lquiz-fb-" + qi);
         if(selected[qi] === q.correct){
           ok++;
@@ -532,22 +448,13 @@
     });
   }
 
-  /* ---------- 5) محرر الأكواد المستقل ---------- */
-  function renderIDE(){
-    const chap = currentChap();
-    app.innerHTML = `
-      <div class="algo-crumb">
-        <button type="button" class="algo-back-btn" id="back-path">← العودة إلى المسار</button>
-        <span class="stat-pill">محرر الخوارزميات — Algorithmique فقط</span>
-      </div>
-      <div id="standalone-ide"></div>`;
-    document.getElementById("back-path").addEventListener("click", () => { state.view = "path"; render(); });
-    mountIDE(document.getElementById("standalone-ide"), state.ideCode || chap.lessons[0].exampleCode, state.ideInput);
-  }
-
-  /* ---------- 6) تمارين TD ---------- */
+  /* ---------- 4) تمارين TD (حلول مصححة — بدون أي محرر) ---------- */
   function renderExercices(){
     const chap = currentChap();
+    if(chapIsLocked(chap)){
+      renderLockedChapter(chap);
+      return;
+    }
     const listHTML = chap.exercices.map((ex, i) => `
       <div class="lesson-card">
         <div class="algo-header-top">
@@ -558,7 +465,6 @@
         ${ex.codeGiven ? `<pre class="pseudo-pre">${esc(ex.codeGiven)}</pre>` : ""}
         <div class="algo-tools-group">
           <button type="button" class="btn btn-soft" data-reveal-ex="${i}">إظهار الحل خطوة بخطوة</button>
-          <button type="button" class="btn btn-primary" data-try-ex="${i}">جرّب في المحرر</button>
         </div>
         <div id="ex-sol-${i}" hidden style="margin-top:12px">
           <pre class="pseudo-pre">${esc(ex.solutionCode)}</pre>
@@ -580,19 +486,15 @@
         el.hidden = !el.hidden;
       });
     });
-    app.querySelectorAll("[data-try-ex]").forEach(b => {
-      b.addEventListener("click", () => {
-        const ex = chap.exercices[Number(b.dataset.tryEx)];
-        state.ideCode = ex.codeGiven || ex.solutionCode;
-        state.view = "ide";
-        render();
-      });
-    });
   }
 
-  /* ---------- 7) QCM الفصل ---------- */
+  /* ---------- 5) QCM الفصل ---------- */
   function renderQCM(){
     const chap = currentChap();
+    if(chapIsLocked(chap)){
+      renderLockedChapter(chap);
+      return;
+    }
     let questions = chap.qcm.map((q, i) => ({ ...q, origIdx: i }));
     let cur = 0;
     let score = 0;
@@ -663,9 +565,13 @@
     draw();
   }
 
-  /* ---------- 8) بطاقات المراجعة 3D ---------- */
+  /* ---------- 6) بطاقات المراجعة 3D ---------- */
   function renderFlashcards(){
     const chap = currentChap();
+    if(chapIsLocked(chap)){
+      renderLockedChapter(chap);
+      return;
+    }
     const queue = chap.flashcards.slice();
     let idx = 0;
 
@@ -705,9 +611,13 @@
     draw();
   }
 
-  /* ---------- 9) ورقة المراجعة القابلة للطباعة (Fiche de révision) ---------- */
+  /* ---------- 7) ورقة المراجعة القابلة للطباعة (Fiche de révision) ---------- */
   function renderFiche(){
     const chap = currentChap();
+    if(chapIsLocked(chap)){
+      renderLockedChapter(chap);
+      return;
+    }
     app.innerHTML = `
       <div class="algo-crumb no-print">
         <button type="button" class="algo-back-btn" id="back-path">← العودة</button>
@@ -733,7 +643,6 @@
     if(state.view === "hub") renderHub();
     else if(state.view === "path") renderPath();
     else if(state.view === "lesson") renderLesson();
-    else if(state.view === "ide") renderIDE();
     else if(state.view === "exercices") renderExercices();
     else if(state.view === "qcm") renderQCM();
     else if(state.view === "flashcards") renderFlashcards();
