@@ -1,0 +1,62 @@
+/* ==========================================================================
+   chess.css — صفحة لعبة الشطرنج (Unesstudy)
+   تصميم متجاوب، يدعم الوضع الداكن عبر متغيرات الموقع، RTL محترم.
+   ========================================================================== */
+
+.chess-shell{padding-bottom:34px}
+.chess-topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:10px 0 16px}
+.chess-topbar h1{margin:0;font-size:1.5rem}
+.chess-fr{color:var(--muted);font-size:.85rem;font-weight:700;margin-inline-start:8px}
+.chess-tag{display:block;width:100%;color:var(--muted);font-size:.8rem;line-height:1.6}
+
+.chess-layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(260px,1fr);gap:16px;align-items:start}
+
+/* ---------- الحالة ---------- */
+.chess-status{padding:13px 16px;font-weight:800;font-size:.95rem;margin-bottom:12px}
+.chess-status.is-check{border-color:var(--err);color:var(--err)}
+.chess-status.is-over{border-color:var(--ex);color:var(--ex)}
+
+/* ---------- الرقعة ---------- */
+.chess-board-wrap{padding:10px;border:1px solid var(--border);border-radius:16px;background:var(--bg-soft);box-shadow:var(--shadow-sm)}
+.chess-board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));aspect-ratio:1/1;width:100%;max-width:640px;margin:0 auto;border:2px solid var(--border);border-radius:8px;overflow:hidden;touch-action:manipulation}
+.chess-square{position:relative;display:grid;place-items:center;padding:0;border:0;min-width:0;min-height:0;cursor:pointer;font:inherit;background:transparent}
+.chess-square.is-light{background:#f0d9b5}
+.chess-square.is-dark{background:#b58863}
+.chess-square.is-selected{outline:3px solid var(--primary);outline-offset:-3px;z-index:1}
+.chess-square.is-target::after{content:"";position:absolute;width:26%;height:26%;border-radius:50%;background:rgba(20,120,60,.55)}
+.chess-square.is-capture::after{width:78%;height:78%;border-radius:10%;background:transparent;border:4px solid rgba(190,40,40,.65);box-sizing:border-box}
+.chess-square:focus-visible{outline:3px solid var(--primary);outline-offset:-3px;z-index:2}
+.chess-glyph{line-height:1;font-size:clamp(1.2rem,4.6vw,2.4rem);color:#1f1a17;text-shadow:0 1px 0 rgba(255,255,255,.35);user-select:none}
+.chess-glyph.is-white-piece{color:#faf7f2;text-shadow:0 1px 2px rgba(0,0,0,.55),0 0 1px rgba(0,0,0,.65)}
+
+/* ---------- الجانب: التحكم والسجل ---------- */
+.chess-side{display:grid;gap:14px;min-width:0}
+.chess-controls h2,.chess-history h2,.chess-rules h2{margin:0 0 10px;font-size:.98rem;color:var(--primary)}
+.chess-field{display:block;margin:10px 0;color:var(--muted);font-size:.8rem;font-weight:800}
+.chess-field select{display:block;width:100%;min-width:0;margin-top:6px;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--bg-soft);color:var(--text);font:inherit;font-size:.86rem}
+.chess-btn-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.chess-moves-list{max-height:230px;overflow:auto;margin:0;padding-inline-start:18px;color:var(--text);font-size:.86rem;line-height:1.8;direction:ltr;text-align:left}
+.chess-moves-list li{margin:0}
+.chess-move-num{color:var(--muted);font-weight:800}
+.chess-rules ul{margin:0;padding-inline-start:18px;color:var(--muted);font-size:.8rem;line-height:1.9}
+
+/* ---------- نافذة الترقية ---------- */
+.chess-promo-backdrop{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:rgba(10,12,18,.55);padding:16px}
+.chess-promo{max-width:340px;width:100%;text-align:center}
+.chess-promo p{margin:0 0 12px;font-weight:800}
+.chess-promo-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.chess-promo-btn{padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--bg-soft);color:var(--text);font:inherit;font-weight:800;cursor:pointer}
+.chess-promo-btn:hover{border-color:var(--primary);color:var(--primary)}
+
+/* ---------- تجاوب ---------- */
+@media(max-width:900px){
+  .chess-layout{grid-template-columns:minmax(0,1fr)}
+  .chess-board{max-width:520px}
+}
+@media(max-width:480px){
+  .chess-topbar h1{font-size:1.2rem}
+  .chess-square.is-target::after{width:32%;height:32%}
+}
+@media (prefers-reduced-motion: reduce){
+  .chess-square,.chess-promo-btn{transition:none}
+}
