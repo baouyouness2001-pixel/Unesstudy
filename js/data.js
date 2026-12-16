@@ -166,7 +166,8 @@ function pdfOnServer(chap){
   }
 }
 
-/* إعدادات فصول Algorithmique وملخصات PDF (مصدر واحد للمسارات) */
+/* إعدادات فصول Algorithmique وملخصات PDF (مصدر واحد للمسارات) — فصلان فقط:
+   الفصل الثالث (Les boucles) غير مدرج عمداً؛ ولا يُضاف أي فصل إلا من ملف PDF موجود. */
 const ALGO_CHAPTERS_CFG = [
   {
     id: "algo-chap1",
@@ -182,14 +183,6 @@ const ALGO_CHAPTERS_CFG = [
     titleFr: "Les Structures Alternatives",
     titleAr: "البنيات الشرطية (الاختيارية)",
     pdf: "assets/pdf/Resume_Algo_Chap2_Youness_Baou.pdf",
-    pdfReady: true
-  },
-  {
-    id: "algo-chap3",
-    num: 3,
-    titleFr: "Les structures répétitives (Les boucles)",
-    titleAr: "البنيات التكرارية (الحلقات)",
-    pdf: "assets/pdf/Resume_Algo_Chap3_Youness_Baou.pdf",
     pdfReady: true
   }
 ];
