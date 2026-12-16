@@ -33,17 +33,14 @@
 .ut-result:hover{border-color:var(--primary)}
 .ut-result strong{display:block;color:var(--primary);font-size:.84rem}
 .ut-result span{display:block;margin-top:4px;color:var(--muted);font-size:.75rem;line-height:1.6}
+.ut-counter{font-size:.78rem;font-weight:900;color:var(--muted);direction:ltr}
 .ut-chart-stage{position:relative;width:100%;height:250px;padding:10px 0}
 .ut-file-tool{padding:13px 0;border-top:1px solid var(--border)}
+.ut-file-tool:first-of-type{border-top:0;padding-top:0}
 .ut-file-tool h3{margin:0 0 7px;font-size:.9rem;color:var(--text)}
 .ut-file-tool + .ut-file-tool{margin-top:8px}
-/* دمج ملفي PDF: منتقيان منفصلان بترتيب الدمج */
-.ut-merge-pickers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:4px 0 10px}
-.ut-merge-picker{min-width:0;padding:12px;border:1px dashed var(--border);border-radius:13px;background:var(--bg-soft)}
-.ut-merge-picker .ut-field-label{margin-top:0}
-.ut-merge-picker .ut-status{margin-top:6px}
-.ut-tool-hint{margin:0 0 4px;color:var(--muted);font-size:.76rem;line-height:1.7}
-@media(max-width:760px){.ut-merge-pickers{grid-template-columns:minmax(0,1fr)}}
+.ut-merge-block{background:var(--bg-soft);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px}
+.ut-merge-hint{margin:0 0 4px;color:var(--muted);font-size:.78rem;line-height:1.7}
 .ut-privacy-note{margin:18px 0 0;padding:12px 14px;border:1px solid var(--border);border-radius:12px;color:var(--muted);font-size:.78rem;line-height:1.8}
 @media(max-width:760px){.ut-grid{grid-template-columns:minmax(0,1fr)}.ut-intro{padding:19px}.ut-intro-mark{flex-basis:58px;width:58px;height:58px;border-radius:18px;font-size:2rem}.ut-card{padding:16px}.ut-card-head h2{font-size:.98rem}.ut-controls .btn{flex:1 1 auto}.ut-controls select{flex:1 1 130px;width:100%}}
 @media(max-width:390px){.ut-intro{align-items:flex-start}.ut-intro-mark{display:none}.ut-card{padding:13px}.ut-controls{gap:7px}.ut-controls .btn{width:100%}}

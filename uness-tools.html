@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://www.gstatic.com https://apis.google.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://firebaseinstallations.googleapis.com https://firebaselogging.googleapis.com https://uness-ai-backend.baouyouness2001.workers.dev; frame-src https://unesstudy.firebaseapp.com https://accounts.google.com; form-action 'self'; upgrade-insecure-requests">
-  <meta name="description" content="Uness Tools — أدوات تعليمية مجانية ومحلية للرياضيات والملفات والرسوم البيانية.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://www.gstatic.com https://apis.google.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://firebaseinstallations.googleapis.com https://firebaselogging.googleapis.com https://uness-ai-backend.baouyouness2001.workers.dev; frame-src https://unesstudy.firebaseapp.com https://accounts.google.com; form-action 'self'; upgrade-insecure-requests">
+  <meta name="description" content="Uness Tools — أدوات تعليمية مجانية ومحلية للرياضيات والرسوم البيانية ودمج الملفات.">
   <title>Uness Tools — مختبر الأدوات | Unesstudy</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="stylesheet" href="vendor/fonts/fonts.css">
@@ -24,7 +24,10 @@
     <div class="tool-topbar">
       <h1 class="hand">Uness Tools</h1>
       <span class="tt-ar">مختبر الأدوات التعليمية — مجاني ويعمل محلياً</span>
-      <div class="tt-actions"><a class="btn btn-ghost" href="index.html">العودة للموقع</a></div>
+      <div class="tt-actions">
+        <a class="btn btn-ghost" href="tools.html">الحاسبة العلمية</a>
+        <a class="btn btn-ghost" href="index.html">العودة للموقع</a>
+      </div>
     </div>
 
     <section class="ut-intro card">
@@ -46,7 +49,7 @@
     <div class="ut-grid">
       <section class="ut-card card" id="ut-search">
         <div class="ut-card-head"><span class="ut-icon">⌕</span><div><h2>البحث الذكي داخل الدروس</h2><p>Fuse.js — يبحث في الدروس المتاحة ومسار الخوارزميات.</p></div></div>
-        <div class="ut-controls"><input id="ut-search-query" type="search" placeholder="مثال: applications, polynômes, boucles..." autocomplete="off"><button class="btn btn-primary" id="ut-search-button">ابحث</button></div>
+        <div class="ut-controls"><input id="ut-search-query" type="search" placeholder="مثال: applications, polynômes, affectation..." autocomplete="off"><button class="btn btn-primary" id="ut-search-button">ابحث</button></div>
         <p class="ut-status" id="ut-search-status" role="status">سيتم تجهيز فهرس الدروس عند أول عملية بحث.</p>
         <div id="ut-search-results" class="ut-results" aria-live="polite"></div>
       </section>
@@ -60,33 +63,33 @@
       </section>
 
       <section class="ut-card card" id="ut-chart">
-        <div class="ut-card-head"><span class="ut-icon">▥</span><div><h2>الرسوم البيانية</h2><p>Chart.js — تمثيل القيم بيانياً.</p></div></div>
+        <div class="ut-card-head"><span class="ut-icon">▥</span><div><h2>الرسوم البيانية</h2><p>Chart.js — قيم وعناوين ونوع الرسم، كل شيء محلياً.</p></div></div>
         <label class="ut-field-label" for="ut-chart-values">القيم، مفصولة بفواصل</label>
         <input id="ut-chart-values" type="text" dir="ltr" value="3, 5, 8, 6, 10" inputmode="decimal">
-        <div class="ut-controls"><select id="ut-chart-type" aria-label="نوع الرسم"><option value="bar">أعمدة</option><option value="line">منحنى</option></select><button class="btn btn-primary" id="ut-chart-render">رسم</button></div>
+        <label class="ut-field-label" for="ut-chart-labels">عناوين القيم (اختياري، بنفس العدد)</label>
+        <input id="ut-chart-labels" type="text" dir="ltr" value="Ex1, Ex2, Ex3, Ex4, TD" autocomplete="off">
+        <div class="ut-controls">
+          <select id="ut-chart-type" aria-label="نوع الرسم"><option value="bar">أعمدة</option><option value="line">منحنى</option><option value="pie">دائري</option><option value="radar">رادار</option></select>
+          <button class="btn btn-primary" id="ut-chart-render">رسم</button>
+        </div>
         <div class="ut-chart-stage"><canvas id="ut-chart-canvas"></canvas></div>
         <p class="ut-status" id="ut-chart-status" role="status"></p>
       </section>
 
       <section class="ut-card card" id="ut-files">
-        <div class="ut-card-head"><span class="ut-icon">▣</span><div><h2>أدوات الملفات</h2><p>pdf-lib لدمج ملفي PDF، وJSZip لضغط الملفات — المعالجة محلية 100%.</p></div></div>
-        <div class="ut-file-tool" id="ut-merge-tool">
+        <div class="ut-card-head"><span class="ut-icon">▣</span><div><h2>أدوات الملفات</h2><p>دمج ملفين PDF محلياً، أو ضغط عدة ملفات في ZIP — دون أي رفع.</p></div></div>
+        <div class="ut-file-tool ut-merge-block">
           <h3>دمج ملفي PDF في ملف واحد</h3>
-          <p class="ut-tool-hint">اختَر الملف الأول ثم الملف الثاني (بترتيب الدمج)، ثم اضغط «دمج». تُعالج الملفات داخل متصفحك ولا تُرفع إلى أي خادم.</p>
-          <div class="ut-merge-pickers">
-            <div class="ut-merge-picker">
-              <label class="ut-field-label" for="ut-pdf-merge-a">الملف الأول (PDF)</label>
-              <input id="ut-pdf-merge-a" type="file" accept="application/pdf,.pdf" required>
-              <p class="ut-status" id="ut-pdf-merge-a-status" role="status"></p>
-            </div>
-            <div class="ut-merge-picker">
-              <label class="ut-field-label" for="ut-pdf-merge-b">الملف الثاني (PDF)</label>
-              <input id="ut-pdf-merge-b" type="file" accept="application/pdf,.pdf" required>
-              <p class="ut-status" id="ut-pdf-merge-b-status" role="status"></p>
-            </div>
+          <p class="ut-merge-hint">اختَر الملف الأول ثم الثاني (PDF فقط)، ثم اضغط دمج — النتيجة تُنزَّل مباشرة إلى جهازك.</p>
+          <label class="ut-field-label" for="ut-merge-file-a">الملف الأول (PDF)</label>
+          <input id="ut-merge-file-a" type="file" accept="application/pdf,.pdf">
+          <label class="ut-field-label" for="ut-merge-file-b">الملف الثاني (PDF)</label>
+          <input id="ut-merge-file-b" type="file" accept="application/pdf,.pdf">
+          <div class="ut-controls">
+            <button class="btn btn-primary" id="ut-merge">دمج وتنزيل PDF</button>
+            <span id="ut-merge-count" class="ut-counter">0 / 2</span>
           </div>
-          <button class="btn btn-primary" id="ut-pdf-merge">دمج وتنزيل PDF</button>
-          <p class="ut-status" id="ut-pdf-merge-status" role="status"></p>
+          <p class="ut-status" id="ut-merge-status" role="status"></p>
         </div>
         <div class="ut-file-tool">
           <h3>ضغط ملفات في ZIP</h3>
@@ -97,7 +100,7 @@
       </section>
     </div>
 
-    <p class="ut-privacy-note">الخصوصية: الأدوات تعالج الملفات المختارة محلياً في المتصفح. لا تختَر ملفات حساسة على جهاز أو متصفح لا تثق به، ولا تغلق الصفحة أثناء المعالجة.</p>
+    <p class="ut-privacy-note">الخصوصية: الأدوات تعالج الملفات المختارة محلياً في المتصفح ولا تُرسل أي ملف إلى أي خادم. لا تختَر ملفات حساسة على جهاز أو متصفح لا تثق به، ولا تغلق الصفحة أثناء المعالجة.</p>
   </main>
 
   <nav id="bottom-nav" aria-label="التنقل السريع"></nav>
