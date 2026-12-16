@@ -3,13 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'wasm-unsafe-eval' https://www.gstatic.com https://apis.google.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://firebaseinstallations.googleapis.com https://firebaselogging.googleapis.com https://uness-ai-backend.baouyouness2001.workers.dev; worker-src 'self' blob:; frame-src https://unesstudy.firebaseapp.com https://accounts.google.com; form-action 'self'; upgrade-insecure-requests">
-  <meta name="description" content="Uness Tools — أدوات تعليمية مجانية ومحلية للرياضيات والملفات والخوارزميات.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://www.gstatic.com https://apis.google.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://firebaseinstallations.googleapis.com https://firebaselogging.googleapis.com https://uness-ai-backend.baouyouness2001.workers.dev; frame-src https://unesstudy.firebaseapp.com https://accounts.google.com; form-action 'self'; upgrade-insecure-requests">
+  <meta name="description" content="Uness Tools — أدوات تعليمية مجانية ومحلية للرياضيات والملفات والرسوم البيانية.">
   <title>Uness Tools — مختبر الأدوات | Unesstudy</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="stylesheet" href="vendor/fonts/fonts.css">
   <link rel="stylesheet" href="vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="vendor/uness-tools/highlight/github-dark.min.css">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/style-step1.css">
   <link rel="stylesheet" href="css/ai-assistant.css">
@@ -40,10 +39,6 @@
     <nav class="ut-jump" aria-label="أقسام الأدوات">
       <a href="#ut-search">البحث</a>
       <a href="#ut-math">الرياضيات</a>
-      <a href="#ut-diagram">المخططات</a>
-      <a href="#ut-pdf">PDF</a>
-      <a href="#ut-ocr">OCR</a>
-      <a href="#ut-code">الأكواد</a>
       <a href="#ut-chart">الرسوم البيانية</a>
       <a href="#ut-files">الملفات</a>
     </nav>
@@ -64,54 +59,6 @@
         <p class="ut-status" id="ut-math-status" role="status"></p>
       </section>
 
-      <section class="ut-card card" id="ut-diagram">
-        <div class="ut-card-head"><span class="ut-icon">◇</span><div><h2>مخططات الخوارزميات</h2><p>Mermaid — حوّل النص إلى Flowchart ومخططات توضيحية.</p></div></div>
-        <textarea id="ut-diagram-source" rows="7" dir="ltr" spellcheck="false">flowchart TD
-  A[Début] --> B[Lire n]
-  B --> C{n mod 2 = 0 ?}
-  C -- Oui --> D[Afficher Pair]
-  C -- Non --> E[Afficher Impair]
-  D --> F[Fin]
-  E --> F</textarea>
-        <div class="ut-controls"><button class="btn btn-primary" id="ut-diagram-render">إنشاء المخطط</button></div>
-        <div class="ut-output ut-diagram-output" id="ut-diagram-output" aria-live="polite"></div>
-        <p class="ut-status" id="ut-diagram-status" role="status"></p>
-      </section>
-
-      <section class="ut-card card" id="ut-pdf">
-        <div class="ut-card-head"><span class="ut-icon">▤</span><div><h2>قارئ PDF محلي</h2><p>PDF.js — قراءة الملف داخل الموقع دون رفعه.</p></div></div>
-        <label class="ut-file-label" for="ut-pdf-file">اختَر ملف PDF</label>
-        <input id="ut-pdf-file" type="file" accept="application/pdf,.pdf">
-        <div class="ut-controls"><button class="btn btn-soft" id="ut-pdf-prev" disabled>السابق</button><span id="ut-pdf-page" class="ut-counter">0 / 0</span><button class="btn btn-soft" id="ut-pdf-next" disabled>التالي</button></div>
-        <div class="ut-pdf-stage"><canvas id="ut-pdf-canvas"></canvas></div>
-        <p class="ut-status" id="ut-pdf-status" role="status">اختر ملفاً لبدء القراءة.</p>
-      </section>
-
-      <section class="ut-card card" id="ut-ocr">
-        <div class="ut-card-head"><span class="ut-icon">▧</span><div><h2>استخراج النص من الصور OCR</h2><p>Tesseract.js — يدعم العربية والفرنسية والإنجليزية محلياً.</p></div></div>
-        <label class="ut-file-label" for="ut-ocr-file">اختَر صورة واضحة</label>
-        <input id="ut-ocr-file" type="file" accept="image/png,image/jpeg,image/webp">
-        <div class="ut-controls">
-          <select id="ut-ocr-language" aria-label="لغة التعرف"><option value="ara+fra+eng">العربية + الفرنسية + الإنجليزية</option><option value="fra+eng">Français + English</option><option value="ara">العربية</option><option value="fra">Français</option><option value="eng">English</option></select>
-          <button class="btn btn-primary" id="ut-ocr-run">استخراج النص</button>
-        </div>
-        <progress id="ut-ocr-progress" max="1" value="0"></progress>
-        <p class="ut-status" id="ut-ocr-status" role="status">أول تشغيل قد يستغرق وقتاً إضافياً لتحميل المحرك المحلي.</p>
-        <textarea id="ut-ocr-output" rows="6" placeholder="النص المستخرج سيظهر هنا..." readonly></textarea>
-        <button class="btn btn-soft" id="ut-ocr-copy" disabled>نسخ النص</button>
-      </section>
-
-      <section class="ut-card card" id="ut-code">
-        <div class="ut-card-head"><span class="ut-icon">&lt;/&gt;</span><div><h2>عارض الأكواد</h2><p>Highlight.js — تلوين الكود وقراءته بوضوح.</p></div></div>
-        <div class="ut-controls"><select id="ut-code-language" aria-label="لغة البرمجة"><option value="javascript">JavaScript</option><option value="c">C</option><option value="python">Python</option><option value="json">JSON</option><option value="bash">Bash</option><option value="xml">HTML / XML</option></select></div>
-        <textarea id="ut-code-input" rows="6" dir="ltr" spellcheck="false">for (let i = 1; i <= 5; i++) {
-  console.log(i);
-}</textarea>
-        <div class="ut-controls"><button class="btn btn-primary" id="ut-code-render">تلوين الكود</button></div>
-        <div class="ut-output ut-code-output" id="ut-code-output"><pre><code class="hljs">الكود الملوّن سيظهر هنا.</code></pre></div>
-        <p class="ut-status" id="ut-code-status" role="status"></p>
-      </section>
-
       <section class="ut-card card" id="ut-chart">
         <div class="ut-card-head"><span class="ut-icon">▥</span><div><h2>الرسوم البيانية</h2><p>Chart.js — تمثيل القيم بيانياً.</p></div></div>
         <label class="ut-field-label" for="ut-chart-values">القيم، مفصولة بفواصل</label>
@@ -122,10 +69,22 @@
       </section>
 
       <section class="ut-card card" id="ut-files">
-        <div class="ut-card-head"><span class="ut-icon">▣</span><div><h2>أدوات الملفات</h2><p>pdf-lib لدمج ملفات PDF، وJSZip لضغط الملفات.</p></div></div>
-        <div class="ut-file-tool">
-          <h3>دمج ملفات PDF</h3>
-          <input id="ut-pdf-merge-files" type="file" accept="application/pdf,.pdf" multiple>
+        <div class="ut-card-head"><span class="ut-icon">▣</span><div><h2>أدوات الملفات</h2><p>pdf-lib لدمج ملفي PDF، وJSZip لضغط الملفات — المعالجة محلية 100%.</p></div></div>
+        <div class="ut-file-tool" id="ut-merge-tool">
+          <h3>دمج ملفي PDF في ملف واحد</h3>
+          <p class="ut-tool-hint">اختَر الملف الأول ثم الملف الثاني (بترتيب الدمج)، ثم اضغط «دمج». تُعالج الملفات داخل متصفحك ولا تُرفع إلى أي خادم.</p>
+          <div class="ut-merge-pickers">
+            <div class="ut-merge-picker">
+              <label class="ut-field-label" for="ut-pdf-merge-a">الملف الأول (PDF)</label>
+              <input id="ut-pdf-merge-a" type="file" accept="application/pdf,.pdf" required>
+              <p class="ut-status" id="ut-pdf-merge-a-status" role="status"></p>
+            </div>
+            <div class="ut-merge-picker">
+              <label class="ut-field-label" for="ut-pdf-merge-b">الملف الثاني (PDF)</label>
+              <input id="ut-pdf-merge-b" type="file" accept="application/pdf,.pdf" required>
+              <p class="ut-status" id="ut-pdf-merge-b-status" role="status"></p>
+            </div>
+          </div>
           <button class="btn btn-primary" id="ut-pdf-merge">دمج وتنزيل PDF</button>
           <p class="ut-status" id="ut-pdf-merge-status" role="status"></p>
         </div>
@@ -151,6 +110,8 @@
   <script src="js/data.js"></script>
   <script src="js/contents.js"></script>
   <script src="js/algo-data.js"></script>
+  <script src="js/algo-content-bases.js"></script>
+  <script src="js/algo-content-alternatives.js"></script>
   <script src="js/sha256.js"></script>
   <script src="js/lock.js"></script>
   <script src="vendor/katex/katex.min.js" defer></script>
