@@ -70,11 +70,9 @@
   }
 
   let state = {
-    view: "hub",          /* hub | path | lesson | ide | exercices | qcm | flashcards | fiche */
+    view: "hub",          /* hub | path | lesson | exercices | qcm | flashcards | fiche */
     chapId: "algo-chap1",
-    lessonId: "c1-l1",
-    ideCode: "",
-    ideInput: ""
+    lessonId: "c1-l1"
   };
 
   /* قراءة الحالة من الرابط عند الفتح */
@@ -265,7 +263,6 @@
           <button type="button" class="algo-tool-chip" data-tool="qcm">✅ اختبار QCM (${chap.qcm.length})</button>
           <button type="button" class="algo-tool-chip" data-tool="flashcards">🗂️ بطاقات المراجعة (${chap.flashcards.length})</button>
           <button type="button" class="algo-tool-chip" data-tool="fiche">📄 Fiche de révision</button>
-          <button type="button" class="algo-tool-chip" data-tool="ide">💻 محرر الأكواد</button>
         </div>
         ${pdfBtnHTML}
       </div>
@@ -292,7 +289,6 @@
     app.querySelectorAll("[data-tool]").forEach(btn => {
       btn.addEventListener("click", () => {
         state.view = btn.dataset.tool;
-        if(state.view === "ide" && !state.ideCode) state.ideCode = chap.lessons[0].exampleCode;
         render();
       });
     });
@@ -309,123 +305,6 @@
         render();
       });
     });
-  }
-
-  /* ---------- 3) مكوّن محرر الأكواد + المخطط الانسيابي ---------- */
-  function mountIDE(container, initialCode, initialInput){
-    let session = null;
-    container.innerHTML = `
-      <div class="ide-grid">
-        <div class="ide-panel">
-          <div class="ide-toolbar">
-            <button type="button" class="btn btn-primary" id="ide-run">▶ تشغيل</button>
-            <button type="button" class="btn btn-soft" id="ide-step">⏭ خطوة بخطوة</button>
-            <button type="button" class="btn btn-ghost" id="ide-reset">↺ إعادة</button>
-          </div>
-          <div class="ide-editor-wrap">
-            <div class="ide-lines" id="ide-lines"></div>
-            <textarea class="ide-textarea" id="ide-code" spellcheck="false">${esc(initialCode || "")}</textarea>
-          </div>
-          <div class="ide-stdin-row">
-            <label for="ide-stdin"><strong>مدخلات Lire (مفصولة بفاصلة):</strong></label>
-            <input type="text" class="ide-stdin-input" id="ide-stdin" value="${esc(initialInput || "")}" placeholder="مثال: 5, 10">
-          </div>
-          <div id="ide-err-box"></div>
-          <p style="margin:10px 0 4px;font-weight:700">المخرجات (Écrire):</p>
-          <div class="ide-console" id="ide-console"></div>
-        </div>
-
-        <div class="ide-panel">
-          <p style="margin:0 0 8px;font-weight:700">جدول المتغيرات (Tableau de suivi):</p>
-          <table class="var-table">
-            <thead><tr><th>Variable</th><th>Type</th><th>Valeur</th></tr></thead>
-            <tbody id="ide-vars"><tr><td colspan="3">اضغط تشغيل أو خطوة بخطوة...</td></tr></tbody>
-          </table>
-          <p style="margin:14px 0 6px;font-weight:700">المخطط الانسيابي (Organigramme):</p>
-          <div class="flowchart-box" id="ide-flow"></div>
-        </div>
-      </div>`;
-
-    const ta = container.querySelector("#ide-code");
-    const linesEl = container.querySelector("#ide-lines");
-    const stdinEl = container.querySelector("#ide-stdin");
-    const errEl = container.querySelector("#ide-err-box");
-    const outEl = container.querySelector("#ide-console");
-    const varsEl = container.querySelector("#ide-vars");
-    const flowEl = container.querySelector("#ide-flow");
-
-    function updateLineNumbers(activeLine){
-      const count = ta.value.split(/\r?\n/).length;
-      let html = "";
-      for(let i = 1; i <= count; i++){
-        html += `<div class="ide-line-num ${activeLine === i ? "is-active" : ""}">${i}</div>`;
-      }
-      linesEl.innerHTML = html;
-    }
-
-    function renderFlow(activeNodeId){
-      try{
-        const ast = AlgoInterpreter.parseProgram(ta.value);
-        flowEl.innerHTML = AlgoInterpreter.generateFlowchartSVG(ast, activeNodeId);
-      }catch(e){
-        flowEl.innerHTML = `<span style="color:var(--muted);font-size:.82rem">المخطط يظهر عند سلامة البنية.</span>`;
-      }
-    }
-
-    function renderState(st){
-      updateLineNumbers(st.done ? null : st.currentLine);
-      outEl.textContent = st.outputs.join("\n");
-      errEl.innerHTML = st.error ? `<div class="ide-error">${esc(st.error)}</div>` : "";
-      varsEl.innerHTML = st.vars.length
-        ? st.vars.map(v => `<tr><td>${esc(v.name)}</td><td>${esc(v.type)}</td><td><strong>${esc(v.value)}</strong></td></tr>`).join("")
-        : `<tr><td colspan="3">لا توجد متغيرات مصرّح بها</td></tr>`;
-      renderFlow(st.done ? null : st.activeNodeId);
-    }
-
-    function initSession(){
-      const inputs = stdinEl.value.trim() ? stdinEl.value.split(",").map(s => s.trim()) : [];
-      try{
-        session = AlgoInterpreter.createSession(ta.value, inputs);
-        errEl.innerHTML = "";
-        return true;
-      }catch(e){
-        errEl.innerHTML = `<div class="ide-error">${esc(e.message)}</div>`;
-        return false;
-      }
-    }
-
-    container.querySelector("#ide-run").addEventListener("click", () => {
-      if(!initSession()) return;
-      const st = session.runAll();
-      renderState(st);
-    });
-
-    container.querySelector("#ide-step").addEventListener("click", () => {
-      if(!session){
-        if(!initSession()) return;
-      }
-      const st = session.step();
-      renderState(st);
-      if(st.done) session = null;
-    });
-
-    container.querySelector("#ide-reset").addEventListener("click", () => {
-      session = null;
-      errEl.innerHTML = "";
-      outEl.textContent = "";
-      varsEl.innerHTML = `<tr><td colspan="3">تمت إعادة الضبط</td></tr>`;
-      updateLineNumbers(null);
-      renderFlow(null);
-    });
-
-    ta.addEventListener("input", () => {
-      session = null;
-      updateLineNumbers(null);
-      renderFlow(null);
-    });
-
-    updateLineNumbers(null);
-    renderFlow(null);
   }
 
   /* ---------- 4) صفحة الدرس الفردي ---------- */
@@ -469,14 +348,17 @@
           <p style="margin:0"><strong>الشرح بالعربية:</strong> ${esc(lesson.arExplain)}</p>
         </div>
 
-        <p style="font-weight:700;margin:14px 0 4px">مثال من المقرر (جرّبه خطوة بخطوة):</p>
-        <div id="lesson-ide-mount"></div>
+        <div class="lesson-block is-example">
+          <p class="fr-ltr" style="margin:0 0 6px"><strong>مثال من المقرر:</strong></p>
+          <pre class="pseudo-pre">${esc(lesson.exampleCode)}</pre>
+        </div>
       </article>
 
       <section class="lesson-card">
         <h3 style="margin-top:0">تمرين تطبيقي سريع</h3>
         <p>${esc(lesson.miniExercise.promptAr)}</p>
-        <button type="button" class="btn btn-soft" id="load-mini-ex">تحميل التمرين في المحرر أعلاه</button>
+        <pre class="pseudo-pre">${esc(lesson.miniExercise.starter)}</pre>
+        <p class="mini-ex-expected">الناتج المتوقع: <strong dir="ltr">${esc(lesson.miniExercise.expectedOutput)}</strong></p>
       </section>
 
       <section>
@@ -487,12 +369,6 @@
       </section>`;
 
     document.getElementById("back-path").addEventListener("click", () => { state.view = "path"; render(); });
-    mountIDE(document.getElementById("lesson-ide-mount"), lesson.exampleCode, lesson.exampleInput);
-
-    document.getElementById("load-mini-ex").addEventListener("click", () => {
-      mountIDE(document.getElementById("lesson-ide-mount"), lesson.miniExercise.starter, "");
-      showToast("تم تحميل التمرين في المحرر!");
-    });
 
     const selected = {};
     app.querySelectorAll("[data-lchoice]").forEach(btn => {
@@ -532,20 +408,7 @@
     });
   }
 
-  /* ---------- 5) محرر الأكواد المستقل ---------- */
-  function renderIDE(){
-    const chap = currentChap();
-    app.innerHTML = `
-      <div class="algo-crumb">
-        <button type="button" class="algo-back-btn" id="back-path">← العودة إلى المسار</button>
-        <span class="stat-pill">محرر الخوارزميات — Algorithmique فقط</span>
-      </div>
-      <div id="standalone-ide"></div>`;
-    document.getElementById("back-path").addEventListener("click", () => { state.view = "path"; render(); });
-    mountIDE(document.getElementById("standalone-ide"), state.ideCode || chap.lessons[0].exampleCode, state.ideInput);
-  }
-
-  /* ---------- 6) تمارين TD ---------- */
+  /* ---------- 5) تمارين TD ---------- */
   function renderExercices(){
     const chap = currentChap();
     const listHTML = chap.exercices.map((ex, i) => `
@@ -558,7 +421,6 @@
         ${ex.codeGiven ? `<pre class="pseudo-pre">${esc(ex.codeGiven)}</pre>` : ""}
         <div class="algo-tools-group">
           <button type="button" class="btn btn-soft" data-reveal-ex="${i}">إظهار الحل خطوة بخطوة</button>
-          <button type="button" class="btn btn-primary" data-try-ex="${i}">جرّب في المحرر</button>
         </div>
         <div id="ex-sol-${i}" hidden style="margin-top:12px">
           <pre class="pseudo-pre">${esc(ex.solutionCode)}</pre>
@@ -580,17 +442,9 @@
         el.hidden = !el.hidden;
       });
     });
-    app.querySelectorAll("[data-try-ex]").forEach(b => {
-      b.addEventListener("click", () => {
-        const ex = chap.exercices[Number(b.dataset.tryEx)];
-        state.ideCode = ex.codeGiven || ex.solutionCode;
-        state.view = "ide";
-        render();
-      });
-    });
   }
 
-  /* ---------- 7) QCM الفصل ---------- */
+  /* ---------- 6) QCM الفصل ---------- */
   function renderQCM(){
     const chap = currentChap();
     let questions = chap.qcm.map((q, i) => ({ ...q, origIdx: i }));
@@ -663,7 +517,7 @@
     draw();
   }
 
-  /* ---------- 8) بطاقات المراجعة 3D ---------- */
+  /* ---------- 7) بطاقات المراجعة 3D ---------- */
   function renderFlashcards(){
     const chap = currentChap();
     const queue = chap.flashcards.slice();
@@ -705,7 +559,7 @@
     draw();
   }
 
-  /* ---------- 9) ورقة المراجعة القابلة للطباعة (Fiche de révision) ---------- */
+  /* ---------- 8) ورقة المراجعة القابلة للطباعة (Fiche de révision) ---------- */
   function renderFiche(){
     const chap = currentChap();
     app.innerHTML = `
@@ -733,7 +587,6 @@
     if(state.view === "hub") renderHub();
     else if(state.view === "path") renderPath();
     else if(state.view === "lesson") renderLesson();
-    else if(state.view === "ide") renderIDE();
     else if(state.view === "exercices") renderExercices();
     else if(state.view === "qcm") renderQCM();
     else if(state.view === "flashcards") renderFlashcards();
