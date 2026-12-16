@@ -1,4 +1,8 @@
-/* Uness Tools — all third-party engines are loaded from local vendor files only. */
+/* Uness Tools — all third-party engines are loaded from local vendor files only.
+   Gadgets removed per 2026-12 restructuring: PDF reader (PDF.js), Mermaid
+   diagrams, OCR (Tesseract.js) and the Highlight.js code viewer.
+   Kept and improved: math rendering, charts, local file tools (two-file PDF
+   merge with strict type validation + ZIP), and course search. */
 (function () {
   "use strict";
 
@@ -47,9 +51,9 @@
     setTimeout(() => URL.revokeObjectURL(url), 1500);
   }
 
-  function selectedFiles(inputId) {
+  function selectedFile(inputId) {
     const input = $(inputId);
-    return input && input.files ? Array.from(input.files) : [];
+    return input && input.files && input.files[0] ? input.files[0] : null;
   }
 
   /* -------------------- KaTeX / MathJax -------------------- */
@@ -91,49 +95,6 @@
     }
   });
 
-  /* -------------------- Mermaid diagrams -------------------- */
-  $("ut-diagram-render").addEventListener("click", async () => {
-    const source = $("ut-diagram-source").value.trim();
-    const output = $("ut-diagram-output");
-    if (!source) return status("ut-diagram-status", "اكتب وصف المخطط أولاً.", "error");
-    try {
-      await Promise.all([
-        loadScript("vendor/uness-tools/mermaid/mermaid.min.js"),
-        loadScript("vendor/uness-tools/dompurify/purify.min.js")
-      ]);
-      if (!window.mermaid || !window.DOMPurify) throw new Error("مكتبة المخططات أو التنظيف غير متاحة.");
-      window.mermaid.initialize({ startOnLoad: false, securityLevel: "strict", theme: "neutral" });
-      const rendered = await window.mermaid.render("uness-diagram-" + Date.now(), source);
-      output.innerHTML = window.DOMPurify.sanitize(rendered.svg, { USE_PROFILES: { svg: true, svgFilters: true } });
-      if (typeof rendered.bindFunctions === "function") rendered.bindFunctions(output);
-      status("ut-diagram-status", "تم إنشاء المخطط محلياً.", "good");
-    } catch (error) {
-      output.replaceChildren();
-      status("ut-diagram-status", error.message || "تعذر إنشاء المخطط؛ راجع صياغة Mermaid.", "error");
-    }
-  });
-
-  /* -------------------- Highlight.js -------------------- */
-  $("ut-code-render").addEventListener("click", async () => {
-    const source = $("ut-code-input").value;
-    const language = $("ut-code-language").value;
-    const output = $("ut-code-output");
-    try {
-      await Promise.all([
-        loadScript("vendor/uness-tools/highlight/highlight.min.js"),
-        loadScript("vendor/uness-tools/dompurify/purify.min.js")
-      ]);
-      if (!window.hljs) throw new Error("Highlight.js غير متاحة.");
-      const highlighted = window.hljs.highlight(source, { language, ignoreIllegals: true }).value;
-      output.innerHTML = "<pre><code class=\"hljs\">" +
-        window.DOMPurify.sanitize(highlighted, { USE_PROFILES: { html: true } }) +
-        "</code></pre>";
-      status("ut-code-status", "تم تلوين الكود محلياً.", "good");
-    } catch (error) {
-      status("ut-code-status", error.message || "تعذر تلوين الكود.", "error");
-    }
-  });
-
   /* -------------------- Chart.js -------------------- */
   let activeChart = null;
   $("ut-chart-render").addEventListener("click", async () => {
@@ -144,7 +105,7 @@
     }
     try {
       await loadScript("vendor/uness-tools/chartjs/chart.umd.min.js");
-      if (!window.Chart) throw new Error("Chart.js غير متاح.");
+      if (!window.Chart) throw new Error("Chart.js غير متاحة.");
       const canvas = $("ut-chart-canvas");
       if (activeChart) activeChart.destroy();
       activeChart = new window.Chart(canvas, {
@@ -165,161 +126,73 @@
     }
   });
 
-  /* -------------------- PDF.js local reader -------------------- */
-  let pdfDocument = null;
-  let pdfPageNumber = 1;
-
-  async function renderPdfPage() {
-    if (!pdfDocument) return;
-    const page = await pdfDocument.getPage(pdfPageNumber);
-    const canvas = $("ut-pdf-canvas");
-    const context = canvas.getContext("2d");
-    const base = page.getViewport({ scale: 1 });
-    const availableWidth = Math.max(280, canvas.parentElement.clientWidth - 24);
-    const scale = Math.min(1.8, availableWidth / base.width);
-    const viewport = page.getViewport({ scale });
-    canvas.width = Math.ceil(viewport.width);
-    canvas.height = Math.ceil(viewport.height);
-    await page.render({ canvasContext: context, viewport }).promise;
-    $("ut-pdf-page").textContent = pdfPageNumber + " / " + pdfDocument.numPages;
-    $("ut-pdf-prev").disabled = pdfPageNumber <= 1;
-    $("ut-pdf-next").disabled = pdfPageNumber >= pdfDocument.numPages;
+  /* -------------------- pdf-lib: merge exactly two PDF files -------------------- */
+  function isPdfFile(file) {
+    if (!file) return false;
+    const typeOk = !file.type || file.type === "application/pdf";
+    const nameOk = file.name.toLowerCase().endsWith(".pdf");
+    return typeOk && nameOk;
   }
 
-  $("ut-pdf-file").addEventListener("change", async () => {
-    const file = selectedFiles("ut-pdf-file")[0];
-    if (!file) return;
-    if (file.size > 40 * 1024 * 1024) return status("ut-pdf-status", "الحد الأقصى لحجم PDF هو 40 ميغابايت.", "error");
-    try {
-      status("ut-pdf-status", "جارٍ فتح الملف محلياً...");
-      const pdfjs = await loadModule("../vendor/uness-tools/pdfjs/pdf.min.mjs");
-      pdfjs.GlobalWorkerOptions.workerSrc = "vendor/uness-tools/pdfjs/pdf.worker.min.mjs";
-      if (pdfDocument) {
-        try { await pdfDocument.destroy(); } catch (error) {}
-      }
-      pdfDocument = await pdfjs.getDocument({
-        data: await file.arrayBuffer(),
-        cMapUrl: "vendor/uness-tools/pdfjs/cmaps/",
-        cMapPacked: true,
-        standardFontDataUrl: "vendor/uness-tools/pdfjs/standard_fonts/"
-      }).promise;
-      pdfPageNumber = 1;
-      await renderPdfPage();
-      status("ut-pdf-status", "تم فتح الملف دون رفعه إلى أي خادم.", "good");
-    } catch (error) {
-      pdfDocument = null;
-      status("ut-pdf-status", error.message || "تعذر فتح ملف PDF.", "error");
+  function checkMergePicker(inputId, statusId) {
+    const file = selectedFile(inputId);
+    if (!file) {
+      status(statusId, "لم يتم اختيار ملف.", "error");
+      return null;
     }
-  });
-
-  $("ut-pdf-prev").addEventListener("click", async () => {
-    if (!pdfDocument || pdfPageNumber <= 1) return;
-    pdfPageNumber -= 1;
-    try { await renderPdfPage(); } catch (error) { status("ut-pdf-status", error.message, "error"); }
-  });
-
-  $("ut-pdf-next").addEventListener("click", async () => {
-    if (!pdfDocument || pdfPageNumber >= pdfDocument.numPages) return;
-    pdfPageNumber += 1;
-    try { await renderPdfPage(); } catch (error) { status("ut-pdf-status", error.message, "error"); }
-  });
-
-  /* -------------------- Tesseract.js local OCR -------------------- */
-  $("ut-ocr-run").addEventListener("click", async () => {
-    const file = selectedFiles("ut-ocr-file")[0];
-    if (!file) return status("ut-ocr-status", "اختَر صورة أولاً.", "error");
-    if (file.size > 12 * 1024 * 1024) return status("ut-ocr-status", "الحد الأقصى لحجم الصورة هو 12 ميغابايت.", "error");
-    const button = $("ut-ocr-run");
-    const progress = $("ut-ocr-progress");
-    button.disabled = true;
-    progress.value = 0;
-    $("ut-ocr-output").value = "";
-    let worker = null;
-    try {
-      status("ut-ocr-status", "جارٍ تهيئة محرك OCR واللغات المحلية...");
-      await loadScript("vendor/uness-tools/tesseract/tesseract.min.js");
-      if (!window.Tesseract) throw new Error("Tesseract.js غير متاح.");
-      const language = $("ut-ocr-language").value;
-      worker = await window.Tesseract.createWorker(language, 1, {
-        workerPath: "vendor/uness-tools/tesseract/worker.min.js",
-        corePath: "vendor/uness-tools/tesseract/core/",
-        langPath: "vendor/uness-tools/tesseract/lang",
-        gzip: true,
-        /* Avoid blob-worker CSP inheritance; run the bundled same-origin worker directly. */
-        workerBlobURL: false,
-        errorHandler: (error) => { console.error("[Uness Tools OCR worker]", error); },
-        logger: (message) => {
-          if (message && typeof message.progress === "number") {
-            progress.value = Math.max(0, Math.min(1, message.progress));
-          }
-          if (message && message.status) status("ut-ocr-status", message.status);
-        }
-      });
-      const result = await worker.recognize(file);
-      $("ut-ocr-output").value = result && result.data ? result.data.text : "";
-      $("ut-ocr-copy").disabled = !$("ut-ocr-output").value;
-      progress.value = 1;
-      status("ut-ocr-status", "اكتمل استخراج النص محلياً.", "good");
-    } catch (error) {
-      console.error("[Uness Tools OCR]", error);
-      const detail = error && (error.message || error.reason || error.error);
-      status("ut-ocr-status", detail ? "تعذر استخراج النص: " + String(detail).slice(0, 180) : "تعذر استخراج النص من الصورة. راجع سجل المتصفح للتفاصيل.", "error");
-    } finally {
-      if (worker) {
-        try { await worker.terminate(); } catch (error) {}
-      }
-      button.disabled = false;
+    if (!isPdfFile(file)) {
+      status(statusId, "نوع الملف غير صالح: اختَر ملف PDF فقط.", "error");
+      return null;
     }
-  });
-
-  $("ut-ocr-copy").addEventListener("click", async () => {
-    const value = $("ut-ocr-output").value;
-    if (!value) return;
-    try {
-      await navigator.clipboard.writeText(value);
-      status("ut-ocr-status", "تم نسخ النص.", "good");
-    } catch (error) {
-      $("ut-ocr-output").focus();
-      $("ut-ocr-output").select();
-      status("ut-ocr-status", "حدّد النص ثم انسخه يدوياً.", "error");
+    if (file.size > 40 * 1024 * 1024) {
+      status(statusId, "الحد الأقصى لحجم الملف الواحد هو 40 ميغابايت.", "error");
+      return null;
     }
-  });
+    status(statusId, file.name + " (" + Math.round(file.size / 1024) + " كيلوبايت) — جاهز.", "good");
+    return file;
+  }
 
-  /* -------------------- pdf-lib: merge PDFs -------------------- */
   $("ut-pdf-merge").addEventListener("click", async () => {
-    const files = selectedFiles("ut-pdf-merge-files");
-    if (files.length < 2) return status("ut-pdf-merge-status", "اختَر ملفي PDF على الأقل.", "error");
-    if (files.length > 12 || files.reduce((sum, file) => sum + file.size, 0) > 80 * 1024 * 1024) {
-      return status("ut-pdf-merge-status", "الحد الأقصى 12 ملفاً ومجموع 80 ميغابايت.", "error");
+    const fileA = checkMergePicker("ut-pdf-merge-a", "ut-pdf-merge-a-status");
+    const fileB = checkMergePicker("ut-pdf-merge-b", "ut-pdf-merge-b-status");
+    if (!fileA || !fileB) {
+      return status("ut-pdf-merge-status", "اختَر ملفي PDF (الأول ثم الثاني) قبل الدمج.", "error");
     }
     const button = $("ut-pdf-merge");
     button.disabled = true;
     try {
-      status("ut-pdf-merge-status", "جارٍ دمج الصفحات محلياً...");
+      status("ut-pdf-merge-status", "جارٍ دمج الملفين محلياً في المتصفح...");
       await loadScript("vendor/uness-tools/pdf-lib/pdf-lib.min.js");
       if (!window.PDFLib) throw new Error("pdf-lib غير متاحة.");
       const merged = await window.PDFLib.PDFDocument.create();
-      for (const file of files) {
-        if (file.type && file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
-          throw new Error("الملف " + file.name + " ليس PDF.");
-        }
+      for (const file of [fileA, fileB]) {
         const source = await window.PDFLib.PDFDocument.load(await file.arrayBuffer());
         const pages = await merged.copyPages(source, source.getPageIndices());
         pages.forEach(page => merged.addPage(page));
       }
       const bytes = await merged.save();
+      /* النتيجة قابلة للتنزيل مباشرة — ولا شيء يغادر المتصفح */
       downloadBlob(new Blob([bytes], { type: "application/pdf" }), "uness-merged.pdf");
-      status("ut-pdf-merge-status", "تم الدمج وتنزيل الملف بنجاح.", "good");
+      status("ut-pdf-merge-status", "تم دمج الملفين وتنزيل النتيجة بنجاح (" + bytes.length + " بايت).", "good");
     } catch (error) {
-      status("ut-pdf-merge-status", error.message || "تعذر دمج الملفات.", "error");
+      status("ut-pdf-merge-status", error.message || "تعذر دمج الملفين.", "error");
     } finally {
       button.disabled = false;
     }
   });
 
+  /* تحقق فوري من النوع عند اختيار كل ملف (قبل الضغط على دمج) */
+  $("ut-pdf-merge-a").addEventListener("change", () => {
+    checkMergePicker("ut-pdf-merge-a", "ut-pdf-merge-a-status");
+  });
+  $("ut-pdf-merge-b").addEventListener("change", () => {
+    checkMergePicker("ut-pdf-merge-b", "ut-pdf-merge-b-status");
+  });
+
   /* -------------------- JSZip: create local archive -------------------- */
   $("ut-zip-create").addEventListener("click", async () => {
-    const files = selectedFiles("ut-zip-files");
+    const input = $("ut-zip-files");
+    const files = input && input.files ? Array.from(input.files) : [];
     if (!files.length) return status("ut-zip-status", "اختَر ملفاً واحداً على الأقل.", "error");
     if (files.length > 80 || files.reduce((sum, file) => sum + file.size, 0) > 100 * 1024 * 1024) {
       return status("ut-zip-status", "الحد الأقصى 80 ملفاً ومجموع 100 ميغابايت.", "error");
@@ -332,7 +205,7 @@
       if (!window.JSZip) throw new Error("JSZip غير متاحة.");
       const zip = new window.JSZip();
       files.forEach((file, index) => {
-        const safeName = file.name.replace(/[\\/\\\\]/g, "_") || ("file-" + (index + 1));
+        const safeName = file.name.replace(/[\\\\/]/g, "_") || ("file-" + (index + 1));
         zip.file(safeName, file);
       });
       const blob = await zip.generateAsync({ type: "blob", compression: "DEFLATE", compressionOptions: { level: 6 } });
