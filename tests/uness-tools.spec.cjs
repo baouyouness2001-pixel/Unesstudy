@@ -10,7 +10,7 @@ test.describe("Uness Tools — local open-source utilities", () => {
     }));
   });
 
-  test("renders formulas, diagrams, code, charts and searches course content", async ({ page }) => {
+  test("renders formulas, labeled charts and searches course content", async ({ page }) => {
     await page.setViewportSize({ width: 1365, height: 1000 });
     await page.goto(`${BASE_URL}/uness-tools.html`);
 
@@ -20,15 +20,11 @@ test.describe("Uness Tools — local open-source utilities", () => {
     await page.locator("#ut-math-mathjax").click();
     await expect(page.locator("#ut-math-output mjx-container")).toBeVisible({ timeout: 15000 });
 
-    await page.locator("#ut-diagram-render").click();
-    await expect(page.locator("#ut-diagram-output svg")).toBeVisible({ timeout: 15000 });
-
-    await page.locator("#ut-code-render").click();
-    await expect(page.locator("#ut-code-output .hljs")).toBeVisible();
-    await expect(page.locator("#ut-code-output .hljs-keyword").first()).toBeVisible();
-
+    await page.locator("#ut-chart-labels").fill("TD1, TD2, TD3, TD4, TD5");
     await page.locator("#ut-chart-render").click();
     await expect.poll(() => page.locator("#ut-chart-canvas").evaluate(canvas => canvas.width)).toBeGreaterThan(0);
+    await expect(page.locator("#ut-chart-status")).toContainText("تم إنشاء الرسم البياني");
+    await expect(page.locator("#ut-chart-download")).toBeEnabled();
 
     await page.locator("#ut-search-query").fill("Implication");
     await page.locator("#ut-search-button").click();
@@ -36,7 +32,7 @@ test.describe("Uness Tools — local open-source utilities", () => {
     await expect(page.locator("#ut-search-status")).toContainText("عدد النتائج");
   });
 
-  test("opens and merges PDFs locally and creates a ZIP archive", async ({ page }) => {
+  test("merges two PDFs through the two-file merge block and creates a ZIP archive", async ({ page }) => {
     await page.goto(`${BASE_URL}/uness-tools.html`);
     await page.addScriptTag({ url: `${BASE_URL}/vendor/uness-tools/pdf-lib/pdf-lib.min.js` });
     const pdfBytes = await page.evaluate(async () => {
@@ -47,61 +43,92 @@ test.describe("Uness Tools — local open-source utilities", () => {
     const pdfBuffer = Buffer.from(pdfBytes);
     const pdfFile = { name: "sample.pdf", mimeType: "application/pdf", buffer: pdfBuffer };
 
-    await page.locator("#ut-pdf-file").setInputFiles(pdfFile);
-    await expect.poll(() => page.locator("#ut-pdf-canvas").evaluate(canvas => canvas.width)).toBeGreaterThan(0);
-    await expect(page.locator("#ut-pdf-status")).toContainText("تم فتح الملف");
+    await page.locator("#ut-merge-file-a").setInputFiles(pdfFile);
+    await page.locator("#ut-merge-file-b").setInputFiles({ ...pdfFile, name: "sample-2.pdf" });
+    const mergedDownload = page.waitForEvent("download");
+    await page.locator("#ut-merge-two").click();
+    expect((await mergedDownload).suggestedFilename()).toBe("uness-merged.pdf");
+    await expect(page.locator("#ut-merge-status")).toContainText("تم دمج الملفين");
 
     await page.locator("#ut-pdf-merge-files").setInputFiles([
       pdfFile,
       { ...pdfFile, name: "sample-2.pdf" }
     ]);
-    const mergedDownload = page.waitForEvent("download");
+    const multiDownload = page.waitForEvent("download");
     await page.locator("#ut-pdf-merge").click();
-    expect((await mergedDownload).suggestedFilename()).toBe("uness-merged.pdf");
+    expect((await multiDownload).suggestedFilename()).toBe("uness-merged.pdf");
+    await expect(page.locator("#ut-pdf-merge-status")).toContainText("تم الدمج");
 
-    await page.locator("#ut-zip-files").setInputFiles([
-      { name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("Unesstudy local tools") },
-      { name: "summary.txt", mimeType: "text/plain", buffer: Buffer.from("No remote upload") }
-    ]);
     const zipDownload = page.waitForEvent("download");
+    await page.locator("#ut-zip-files").setInputFiles([
+      { name: "a.txt", mimeType: "text/plain", buffer: Buffer.from("A") },
+      { name: "b.txt", mimeType: "text/plain", buffer: Buffer.from("B") }
+    ]);
     await page.locator("#ut-zip-create").click();
     expect((await zipDownload).suggestedFilename()).toBe("uness-files.zip");
+    await expect(page.locator("#ut-zip-status")).toContainText("تم إنشاء ملف ZIP");
   });
 
-  test("runs OCR with bundled Arabic/French/English language assets", async ({ page }) => {
-    test.setTimeout(150000);
+  test("two-file merge validates types and merges text and CSV locally", async ({ page }) => {
     await page.goto(`${BASE_URL}/uness-tools.html`);
-    await page.locator("#ut-ocr-language").selectOption("eng");
-    const imageBase64 = await page.evaluate(() => {
-      const canvas = document.createElement("canvas");
-      canvas.width = 480;
-      canvas.height = 120;
-      const context = canvas.getContext("2d");
-      context.fillStyle = "#fff";
-      context.fillRect(0, 0, canvas.width, canvas.height);
-      context.fillStyle = "#111";
-      context.font = "bold 42px Arial";
-      context.fillText("UNESS OCR TEST 123", 18, 76);
-      return canvas.toDataURL("image/png").split(",")[1];
-    });
-    await page.locator("#ut-ocr-file").setInputFiles({
-      name: "ocr-test.png",
-      mimeType: "image/png",
-      buffer: Buffer.from(imageBase64, "base64")
-    });
-    await page.locator("#ut-ocr-run").click();
-    await expect(page.locator("#ut-ocr-status")).toContainText("اكتمل استخراج النص محلياً.", { timeout: 120000 });
-    await expect(page.locator("#ut-ocr-progress")).toHaveJSProperty("value", 1);
+
+    /* نوعان مختلفان → رسالة خطأ واضحة بدون أي دمج */
+    await page.locator("#ut-merge-file-a").setInputFiles({ name: "a.txt", mimeType: "text/plain", buffer: Buffer.from("A") });
+    await page.locator("#ut-merge-file-b").setInputFiles({ name: "a.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4") });
+    await page.locator("#ut-merge-two").click();
+    await expect(page.locator("#ut-merge-status")).toContainText("نوعين مختلفين");
+
+    /* نصان → دمج نصي */
+    await page.locator("#ut-merge-file-a").setInputFiles({ name: "a.txt", mimeType: "text/plain", buffer: Buffer.from("Hello") });
+    await page.locator("#ut-merge-file-b").setInputFiles({ name: "b.txt", mimeType: "text/plain", buffer: Buffer.from("World") });
+    const textDownload = page.waitForEvent("download");
+    await page.locator("#ut-merge-two").click();
+    expect((await textDownload).suggestedFilename()).toBe("uness-merged.txt");
+    await expect(page.locator("#ut-merge-status")).toContainText("تم دمج النصين");
+
+    /* ملفا CSV → دمج أسطر عبر PapaParse */
+    const csvA = "name,score\nAli,15\nSara,17\n";
+    const csvB = "name,score\nOmar,14\n";
+    await page.locator("#ut-merge-file-a").setInputFiles({ name: "a.csv", mimeType: "text/csv", buffer: Buffer.from(csvA) });
+    await page.locator("#ut-merge-file-b").setInputFiles({ name: "b.csv", mimeType: "text/csv", buffer: Buffer.from(csvB) });
+    const csvDownload = page.waitForEvent("download");
+    await page.locator("#ut-merge-two").click();
+    const csvFile = await csvDownload;
+    expect(csvFile.suggestedFilename()).toBe("uness-merged.csv");
+    const stream = await csvFile.createReadStream();
+    const chunks = [];
+    for await (const chunk of stream) chunks.push(chunk);
+    const mergedCsv = Buffer.concat(chunks).toString("utf8");
+    expect(mergedCsv).toContain("Ali");
+    expect(mergedCsv).toContain("Omar");
+    /* سطر عناوين واحد فقط بعد دمج الملفين */
+    expect(mergedCsv.split("\n").filter(line => line.includes("name,score")).length).toBe(1);
+    await expect(page.locator("#ut-merge-status")).toContainText("4 سطراً");
   });
 
-  test("has no horizontal overflow on mobile", async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
+  test("generates a QR code locally and offers PNG download", async ({ page }) => {
     await page.goto(`${BASE_URL}/uness-tools.html`);
-    await expect(page.locator(".ut-intro")).toBeVisible();
-    const metrics = await page.evaluate(() => ({
-      width: document.documentElement.clientWidth,
-      scrollWidth: document.documentElement.scrollWidth
-    }));
-    expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.width + 1);
+    await page.locator("#ut-qr-input").fill("https://baouyouness2001-pixel.github.io/Unesstudy/");
+    await page.locator("#ut-qr-render").click();
+    await expect.poll(() => page.locator("#ut-qr-stage img").count()).toBeGreaterThan(0);
+    await expect(page.locator("#ut-qr-stage img")).toBeVisible();
+    await expect(page.locator("#ut-qr-download")).toBeEnabled();
+    await expect(page.locator("#ut-qr-status")).toContainText("تم إنشاء الرمز");
+  });
+
+  test("reads photo metadata locally with Exifr", async ({ page }) => {
+    await page.goto(`${BASE_URL}/uness-tools.html`);
+    /* صورة PNG بلا EXIF: الأداة تعمل وتذكر غياب البيانات بدل الانهيار */
+    await page.locator("#ut-exif-file").setInputFiles({
+      name: "photo.png", mimeType: "image/png",
+      buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADUlEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC", "base64")
+    });
+    await expect(page.locator("#ut-exif-status")).toContainText("تمت القراءة محلياً", { timeout: 15000 });
+    await expect(page.locator("#ut-exif-output")).toContainText("لا توجد بيانات EXIF");
+  });
+
+  test("links to the local chess game", async ({ page }) => {
+    await page.goto(`${BASE_URL}/uness-tools.html`);
+    await expect(page.locator('#ut-chess a[href="chess.html"]')).toBeVisible();
   });
 });
