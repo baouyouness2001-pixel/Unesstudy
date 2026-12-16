@@ -1,0 +1,228 @@
+/* ==========================================================================
+   chess.css — لعبة الشطرنج (Unesstudy)
+   لوح 8×8 متجاوب، وضع فاتح/داكن متوافق مع متغيرات الموقع، RTL للنصوص
+   وLTR للوح والسجل، بدون أي مكتبة خارجية إضافية.
+   ========================================================================== */
+
+.chess-page {
+  padding-bottom: 110px;
+}
+
+.chess-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(220px, .9fr);
+  gap: 18px;
+  align-items: start;
+}
+
+/* ---------- الحالة السفلية ---------- */
+.chess-status {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-soft);
+  color: var(--text);
+  font-size: .92rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.chess-status.is-ok { border-color: var(--ex); color: var(--ex); }
+.chess-status.is-bad { border-color: var(--err); color: var(--err); }
+
+/* ---------- اللوح ---------- */
+.chess-board-frame {
+  max-width: 560px;
+  margin: 0 auto;
+  border: 3px solid var(--navy, #1b376b);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+
+.chess-board {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  direction: ltr;
+  user-select: none;
+}
+
+.chess-square {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  font-size: clamp(22px, 6.2vw, 44px);
+  line-height: 1;
+  cursor: pointer;
+  transition: box-shadow .12s ease;
+}
+
+.chess-square.light { background: #f0d9b5; color: #20242c; }
+.chess-square.dark  { background: #b58863; color: #f6f2ea; }
+
+.chess-piece-w { text-shadow: 0 1px 0 rgba(0,0,0,.35); }
+.chess-piece-b { text-shadow: 0 1px 0 rgba(255,255,255,.25); }
+
+.chess-square.is-selected {
+  box-shadow: inset 0 0 0 4px rgba(14, 110, 190, .85);
+}
+
+.chess-square.is-target::after {
+  content: "";
+  position: absolute;
+  width: 30%;
+  height: 30%;
+  border-radius: 50%;
+  background: rgba(14, 110, 190, .5);
+  pointer-events: none;
+}
+
+.chess-square.is-capture::after {
+  content: "";
+  position: absolute;
+  inset: 6%;
+  border-radius: 50%;
+  border: 4px solid rgba(196, 60, 60, .75);
+  background: transparent;
+  pointer-events: none;
+}
+
+.chess-square.is-lastmove {
+  box-shadow: inset 0 0 0 3px rgba(196, 154, 69, .8);
+}
+
+.chess-square:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: -3px;
+  z-index: 2;
+}
+
+.chess-square.is-ai-thinking {
+  animation: chessPulse 1s ease-in-out infinite;
+}
+
+@keyframes chessPulse {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.12); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chess-square.is-ai-thinking { animation: none; }
+}
+
+/* ---------- السجل الجانبي ---------- */
+.chess-side {
+  padding: 18px;
+}
+
+.chess-side-title {
+  margin: 0 0 10px;
+  color: var(--primary);
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.chess-moves {
+  margin: 0;
+  padding-inline-start: 22px;
+  max-height: 300px;
+  overflow: auto;
+  font-size: .84rem;
+  line-height: 1.9;
+  color: var(--text);
+  font-weight: 700;
+}
+
+.chess-moves li::marker { color: var(--muted); }
+
+.chess-captured {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 34px;
+  font-size: 1.4rem;
+  line-height: 1.2;
+}
+
+.chess-captured .cap-w { color: #20242c; }
+.chess-captured .cap-b { color: #555c66; }
+
+.chess-credit {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: .74rem;
+  line-height: 1.8;
+  text-align: center;
+}
+
+/* ---------- نافذة الترقية ---------- */
+.chess-promo-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(10, 16, 28, .55);
+}
+
+.chess-promo-card {
+  width: min(360px, 100%);
+  padding: 22px;
+  border: 1.5px solid var(--border);
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.chess-promo-card h3 {
+  margin: 0 0 14px;
+  color: var(--primary);
+  font-weight: 900;
+}
+
+.chess-promo-row {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.chess-promo-btn {
+  width: 62px;
+  height: 62px;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  background: var(--bg-soft);
+  color: var(--text);
+  font-size: 2rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform .15s ease, border-color .15s ease;
+}
+
+.chess-promo-btn:hover {
+  transform: translateY(-3px);
+  border-color: var(--primary);
+}
+
+/* ---------- تجاوب ---------- */
+@media (max-width: 760px) {
+  .chess-layout {
+    grid-template-columns: 1fr;
+  }
+  .chess-side {
+    padding: 15px;
+  }
+  .chess-moves {
+    max-height: 180px;
+  }
+}
