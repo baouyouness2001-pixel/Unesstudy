@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://www.gstatic.com https://apis.google.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://googleusercontent.com https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://firebaseinstallations.googleapis.com https://firebaselogging.googleapis.com https://uness-ai-backend.baouyouness2001.workers.dev; frame-src https://unesstudy.firebaseapp.com https://accounts.google.com; form-action 'self'; upgrade-insecure-requests">
-  <meta name="description" content="Unesstudy — موقع تعليمي لمادة الجبر 1 — ملخصات وتمارين وأدوات — FST Errachidia">
-  <title>Unesstudy — Algèbre 1 — ملخصات وتمارين</title>
+  <meta name="description" content="Unesstudy — موقع تعليمي متعدد المواد: الجبر 1 والخوارزميات والبرمجة، ملخصات وتمارين وأدوات — FST Errachidia">
+  <title>Unesstudy — ملخصات وتمارين وأدوات</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
   <link rel="stylesheet" href="vendor/fonts/fonts.css">
@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="css/ad.css">
   <link rel="stylesheet" href="css/style-glass.css">
   <link rel="stylesheet" href="css/algo.css">
+  <link rel="stylesheet" href="css/profile-home.css">
   <script src="js/maintenance.js"></script>
 </head>
 <body class="entry-pending">
@@ -67,8 +68,8 @@
         <div class="hero-actions">
           <button id="continue-btn" class="btn btn-primary btn-big">ابدأ الدراسة</button>
           <a href="contact.html" class="btn btn-ghost btn-big">تواصل معي</a>
-          <a href="about.html" class="btn btn-ghost btn-big">عن الموقع</a>
           <a href="uness-tools.html" class="btn btn-ghost btn-big">Uness Tools</a>
+          <a href="chess.html" class="btn btn-ghost btn-big">♟️ الشطرنج</a>
         </div>
       </div>
 
@@ -88,13 +89,46 @@
         <a href="algo.html" class="space-card space-card-algo" id="space-algo-card">
           <div class="space-card-top">
             <span class="space-badge space-badge-algo">المادة الثانية</span>
-            <span class="space-pill space-pill-new">جديد</span>
+            <span class="space-pill">مفتوح</span>
           </div>
-          <h3 class="space-title-ar">الخوارزميات والبرمجة</h3>
-          <p class="space-title-fr" dir="ltr">Algorithmique &amp; Programmation</p>
-          <p class="space-desc">مسار تفاعلي خطوة بخطوة، محرر خوارزميات بمخطط انسيابي حي، تمارين، QCM وملخصات PDF.</p>
+          <h3 class="space-title-ar">الخوارزميات والبرمجة بلغة C</h3>
+          <p class="space-title-fr" dir="ltr">Algorithmique &amp; Programmation en C</p>
+          <p class="space-desc">فصلان من المقرر خطوة بخطوة، تمارين مصححة، QCM وبطاقات مراجعة وملخصات PDF — وفضاء لغة C قادم.</p>
           <span class="space-cta">افتح مسار الخوارزميات ←</span>
         </a>
+
+        <div class="space-card space-card-locked" id="space-analyse-card" aria-disabled="true">
+          <div class="space-card-top">
+            <span class="space-badge space-badge-locked">المادة الثالثة</span>
+            <span class="space-pill space-pill-locked"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>مقفول</span>
+          </div>
+          <h3 class="space-title-ar">التحليل</h3>
+          <p class="space-title-fr" dir="ltr">Analyse</p>
+          <p class="space-desc">الدوال، النهايات، الاشتقاق والتكامل — يُفتح عند توفر ملخصات المقرر.</p>
+          <span class="space-cta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>يُفتح لاحقاً برمز</span>
+        </div>
+
+        <div class="space-card space-card-locked" id="space-mecanique-card" aria-disabled="true">
+          <div class="space-card-top">
+            <span class="space-badge space-badge-locked">المادة الرابعة</span>
+            <span class="space-pill space-pill-locked"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>مقفول</span>
+          </div>
+          <h3 class="space-title-ar">ميكانيك النقطي</h3>
+          <p class="space-title-fr" dir="ltr">Mécanique du point</p>
+          <p class="space-desc">القوانين الأساسية، الحركة، الطاقة والزخم — يُفتح عند توفر ملخصات المقرر.</p>
+          <span class="space-cta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>يُفتح لاحقاً برمز</span>
+        </div>
+
+        <div class="space-card space-card-locked" id="space-thermo-card" aria-disabled="true">
+          <div class="space-card-top">
+            <span class="space-badge space-badge-locked">المادة الخامسة</span>
+            <span class="space-pill space-pill-locked"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>مقفول</span>
+          </div>
+          <h3 class="space-title-ar">الديناميك الحراري</h3>
+          <p class="space-title-fr" dir="ltr">Thermodynamique</p>
+          <p class="space-desc">المبادئ، الغازات المثالية، التغيرات والإنتروبيا — يُفتح عند توفر ملخصات المقرر.</p>
+          <span class="space-cta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>يُفتح لاحقاً برمز</span>
+        </div>
       </div>
 
       <h2 class="section-title" id="algebre-space">الدروس — الجبر 1</h2>
@@ -102,16 +136,16 @@
 
       <div class="soon card">
         <b>قريباً في Unesstudy:</b>
-        <span>باقي الوحدات والدروس</span>
+        <span>فتح المواد المقفولة: Analyse، Mécanique du point، Thermodynamique</span>
+        <span>فضاء Langage C داخل مسار الخوارزميات</span>
         <span>البحث داخل الموقع</span>
-        <span>خوارزميات وبرمجة بلغة C</span>
         <span>مؤقّت بومودورو لتنظيم وقت الدراسة</span>
-        <span>لعبة الشطرنج</span>
-        <span>قارئ الصور — قريباً</span>
         <span>فهم الصوت — قريباً</span>
         <span>تحويل PDF إلى ملخص أو QCM وتمارين — قريباً</span>
-        <span class="soon-note">أما مساعد Unesstudy AI فهو متاح الآن عبر زر المساعد.</span>
+        <span class="soon-note">لعبة الشطرنج والأدوات متاحة الآن: Uness Tools و♟️ الشطرنج في الأعلى، ومساعد Unesstudy AI عبر زر المساعد.</span>
       </div>
+
+      <div id="profile-slot"></div>
 
     </section>
   </main>
