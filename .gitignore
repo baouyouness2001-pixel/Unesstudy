@@ -1,0 +1,10 @@
+# Playwright artifacts
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# Local tooling
+node_modules/
+package-lock.json
+.DS_Store
