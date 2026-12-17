@@ -149,7 +149,8 @@ const ICON_TOOLS= '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 
 /* ---------- شريط التنقل السفلي للهاتف ----------
    يُبنى تلقائياً في كل الصفحات، ويظهر فقط على الشاشات الصغيرة (CSS).
-   العناصر: الرئيسية — الدروس (يفتح القائمة) — الأدوات (الحاسبة) — عن الموقع */
+   العناصر: الرئيسية — الدروس (يفتح القائمة) — عن الموقع
+   (الحاسبة والأدوات والخوارزميات ليست في شريط التنقل السفلي) */
 function buildBottomNav(){
   const isFrench = document.documentElement.lang === "fr";
   const nav = document.getElementById("bottom-nav");
@@ -163,8 +164,6 @@ function buildBottomNav(){
       href:"index.html" },
     { id:"lessons",label:(document.documentElement.lang === "fr" ? "Cours" : "الدروس"),   icon:ICON_MENU,  active:false,
       href:null },   /* فتح القائمة الجانبية */
-    { id:"tools",  label:(document.documentElement.lang === "fr" ? "Outils" : "الأدوات"),  icon:ICON_TOOLS, active:(page === "tools.html"),
-      href:"tools.html" },   /* صفحة الحاسبة: علمية، عقدية، متعددات حدود، كسور */
     { id:"about",  label:(document.documentElement.lang === "fr" ? "À propos" : "عن الموقع"), icon:ICON_INFO,  active:(page === "about.html"),
       href:"about.html" },
   ];
@@ -195,7 +194,9 @@ function buildBottomNav(){
   }
 }
 
-/* ---------- الهيدر (اسم الموقع Unesstudy فقط — بدون أي أسماء شخصية) ---------- */
+/* ---------- الهيدر (اسم الموقع Unesstudy فقط — بدون أي أسماء شخصية) ----------
+   زر الملف الشخصي في الهيدر مباشرة تحت شريط دعوة مجموعة واتساب،
+   ويفتح لوحة الملف الشخصي المنسدلة (نفس معرّفات العناصر السابقة). */
 function buildHeader(){
   const h = $("#site-header");
   if(!h) return;
@@ -209,12 +210,74 @@ function buildHeader(){
       </a>
       <div class="h-center" id="h-title"></div>
       <div class="h-actions">
+        <button class="icon-btn" id="menu-profile-trigger" type="button" title="الملف الشخصي" aria-label="الملف الشخصي" aria-expanded="false" aria-controls="menu-profile-panel">
+          <span class="menu-profile-trigger-avatar-wrap">
+            <img id="menu-profile-trigger-avatar" alt="الصورة الشخصية" hidden>
+            <svg id="menu-profile-trigger-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+          </span>
+        </button>
         <button class="icon-btn" id="theme-btn" title="الوضع الداكن / الفاتح (D)" aria-label="تبديل الوضع الداكن">${ICON_SUN}${ICON_MOON}</button>
         <button class="icon-btn" id="menu-btn" title="القائمة والإعدادات (M)" aria-label="فتح القائمة والإعدادات">${ICON_MENU}</button>
       </div>
+    </div>
+    <div class="profile-dropdown" id="profile-dropdown" hidden>
+      <section class="menu-profile" id="menu-profile-panel" aria-labelledby="profile-section-title">
+        <h3 id="profile-section-title">الملف الشخصي والحساب</h3>
+        <div class="profile-identity">
+          <img id="profile-avatar" src="assets/logo.svg" alt="الصورة الشخصية">
+          <div class="profile-identity-copy"><b id="profile-display-name">زائر</b><span id="profile-email">الاسم محفوظ في هذا المتصفح</span></div>
+        </div>
+        <label class="profile-field-label" for="profile-name-input">الاسم</label>
+        <input id="profile-name-input" class="profile-input" type="text" maxlength="50" autocomplete="name" placeholder="اكتب اسمك">
+        <div class="profile-actions">
+          <button class="btn btn-soft" id="profile-photo-button" type="button">تغيير الصورة</button>
+          <input id="profile-photo-input" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+          <button class="btn btn-primary" id="profile-save-button" type="button">حفظ التعديلات</button>
+        </div>
+        <p class="profile-hint">الصورة الشخصية تُحفظ في هذا المتصفح فقط، ولا تُرفع إلى خادم الموقع.</p>
+        <p id="profile-status" class="profile-status" role="status" aria-live="polite"></p>
+        <button class="menu-logout" id="menu-logout" type="button" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>
+          تسجيل الخروج من الحساب
+        </button>
+        <button class="menu-delete-account" id="menu-delete-account" type="button" hidden>حذف الحساب</button>
+        <p class="profile-delete-note" id="profile-delete-note">حذف الحساب لا يحذف محادثاتك المحفوظة في Unesstudy AI؛ ستبقى في قاعدة البيانات، لكن قد لا تتمكن من الوصول إليها بعد حذف الحساب. اطلب حذفها بشكل منفصل إذا رغبت.</p>
+      </section>
     </div>`;
   $("#theme-btn").addEventListener("click", toggleTheme);
   $("#menu-btn").addEventListener("click", toggleMenu);
+  initProfileControls();
+  initProfileDropdown();
+}
+
+/* ---------- لوحة الملف الشخصي المنسدلة (تحت شريط واتساب مباشرة) ---------- */
+function initProfileDropdown(){
+  const trigger = $("#menu-profile-trigger");
+  const dropdown = $("#profile-dropdown");
+  if(!trigger || !dropdown) return;
+
+  function closeDropdown(){
+    dropdown.hidden = true;
+    trigger.setAttribute("aria-expanded", "false");
+  }
+
+  trigger.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const willOpen = dropdown.hidden;
+    dropdown.hidden = !willOpen;
+    trigger.setAttribute("aria-expanded", String(willOpen));
+    if(willOpen) syncMenuAuthControl();
+  });
+
+  document.addEventListener("click", (e) => {
+    if(dropdown.hidden) return;
+    if(dropdown.contains(e.target) || trigger.contains(e.target)) return;
+    closeDropdown();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if(e.key === "Escape" && !dropdown.hidden) closeDropdown();
+  });
 }
 
 /* عنوان الفقرة داخل الهيدر (تُستعمل من slides.js) */
@@ -499,9 +562,9 @@ function buildMenu(){
           <svg class="menu-chap-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
         </button>
         <div class="menu-sec-list">
-          <a href="algo.html?view=path&chap=${ac.id}">
-            <span class="fr">Parcours &amp; Outils</span>
-            <span class="ar">مسار الدروس والتمارين</span>
+          <a href="algo.html?view=chapter&chap=${ac.id}">
+            <span class="fr">Le chapitre</span>
+            <span class="ar">قراءة الشابتر</span>
           </a>
           ${ac.pdfReady && ac.pdf ? `<a class="menu-pdf" href="${ac.pdf}" download>${ICON_DOC} ${isFrench ? "Télécharger le résumé du chapitre (PDF)" : "تحميل ملخص الشابتر PDF"}</a>` : ""}
         </div>
@@ -529,9 +592,9 @@ function buildMenu(){
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h14"/></svg>
           ${isFrench ? "Algorithmique" : "الخوارزميات والبرمجة"}
         </a>
-        <a class="menu-link" href="tools.html">
+        <a class="menu-link" href="uness-tools.html">
           ${ICON_TOOLS}
-          ${document.documentElement.lang === "fr" ? "Outils et calculatrice" : "الأدوات والحاسبة"}
+          ${document.documentElement.lang === "fr" ? "Uness Tools" : "Uness Tools — الأدوات المحلية"}
         </a>
         <a class="menu-link" href="about.html">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
@@ -542,36 +605,7 @@ function buildMenu(){
           ${document.documentElement.lang === "fr" ? "Contact" : "تواصل معي"}
         </a>
         ${CONFIG.GROUP_ENABLED ? `<a class="menu-link menu-group-link" href="${CONFIG.GROUP_URL}" target="_blank" rel="noopener noreferrer">${ICON_WA}<span>${CONFIG.GROUP_TEXT || "انضم إلى مجموعة Unesstudy"}</span></a>` : ""}
-        <button class="menu-profile-trigger" id="menu-profile-trigger" type="button" aria-expanded="false" aria-controls="menu-profile-panel">
-          <span class="menu-profile-trigger-avatar-wrap">
-            <img id="menu-profile-trigger-avatar" alt="الصورة الشخصية" hidden>
-            <svg id="menu-profile-trigger-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
-          </span>
-          <span id="menu-profile-trigger-name">الملف الشخصي</span>
-          <svg class="menu-profile-trigger-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
-        </button>
-        <section class="menu-profile" id="menu-profile-panel" aria-labelledby="profile-section-title" hidden>
-          <h3 id="profile-section-title">الملف الشخصي والحساب</h3>
-          <div class="profile-identity">
-            <img id="profile-avatar" src="assets/logo.svg" alt="الصورة الشخصية">
-            <div class="profile-identity-copy"><b id="profile-display-name">زائر</b><span id="profile-email">الاسم محفوظ في هذا المتصفح</span></div>
-          </div>
-          <label class="profile-field-label" for="profile-name-input">الاسم</label>
-          <input id="profile-name-input" class="profile-input" type="text" maxlength="50" autocomplete="name" placeholder="اكتب اسمك">
-          <div class="profile-actions">
-            <button class="btn btn-soft" id="profile-photo-button" type="button">تغيير الصورة</button>
-            <input id="profile-photo-input" type="file" accept="image/jpeg,image/png,image/webp" hidden>
-            <button class="btn btn-primary" id="profile-save-button" type="button">حفظ التعديلات</button>
-          </div>
-          <p class="profile-hint">الصورة الشخصية تُحفظ في هذا المتصفح فقط، ولا تُرفع إلى خادم الموقع.</p>
-          <p id="profile-status" class="profile-status" role="status" aria-live="polite"></p>
-          <button class="menu-logout" id="menu-logout" type="button" hidden>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>
-            تسجيل الخروج من الحساب
-          </button>
-          <button class="menu-delete-account" id="menu-delete-account" type="button" hidden>حذف الحساب</button>
-          <p class="profile-delete-note" id="profile-delete-note">حذف الحساب لا يحذف محادثاتك المحفوظة في Unesstudy AI؛ ستبقى في قاعدة البيانات، لكن قد لا تتمكن من الوصول إليها بعد حذف الحساب. اطلب حذفها بشكل منفصل إذا رغبت.</p>
-        </section>
+        <p class="menu-profile-note">الملف الشخصي متاح من زر الملف في الأعلى (تحت شريط مجموعة واتساب مباشرة).</p>
         <div class="menu-sep"></div>
         ${chaptersHTML}
         <p class="menu-section-label">Algorithmique</p>
@@ -581,17 +615,7 @@ function buildMenu(){
       </div>
     </aside>`;
 
-  initProfileControls();
-
-  const profileTrigger = $("#menu-profile-trigger");
-  const profilePanel = $("#menu-profile-panel");
-  if(profileTrigger && profilePanel){
-    profileTrigger.addEventListener("click",()=>{
-      const opening = profilePanel.hidden;
-      profilePanel.hidden = !opening;
-      profileTrigger.setAttribute("aria-expanded",String(opening));
-    });
-  }
+  /* الملف الشخصي الآن في الهيدر (buildHeader) — لا إعادة ربط هنا */
 
   /* فتح/إغلاق */
   $("#menu-backdrop").addEventListener("click", closeMenu);
@@ -636,7 +660,7 @@ function buildMenu(){
   /* كل رابط داخل القائمة يغلق القائمة */
   $all("#menu-panel a").forEach(a => a.addEventListener("click", closeMenu));
 
-  /* Task 2: إظهار «${isFrench ? "Télécharger le résumé du chapitre (PDF)" : "تحميل ملخص الشابتر PDF"}» في القائمة الجانبية تلقائياً
+  /* Task 2: إظهار «تحميل ملخص الشابتر PDF» في القائمة الجانبية تلقائياً
      بمجرد رفع الملف إلى assets/pdf (فحص pdfOnServer في js/data.js).
      الشابتر المقفول لا يُفحص — لا طلب شبكة ولا تسريب للمسار. */
   CHAPTERS.filter(c => !c.pdfReady && c.pdf).forEach(c => {
