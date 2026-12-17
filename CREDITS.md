@@ -35,21 +35,18 @@
 
 | المكتبة | الاستعمال | النسخة | المصدر | الرخصة المعتمدة |
 |---|---|---:|---|---|
-| **Mermaid** | إنشاء المخططات الانسيابية والتوضيحية | 11.12.3 | [mermaid-js/mermaid](https://github.com/mermaid-js/mermaid) | MIT |
-| **PDF.js** | عرض ملفات PDF داخل المتصفح | 4.10.38 | [mozilla/pdf.js](https://github.com/mozilla/pdf.js) | Apache-2.0 |
-| **pdf-lib** | دمج ملفات PDF ومعالجة صفحاتها | 1.17.1 | [pdf-lib](https://github.com/Hopding/pdf-lib) | MIT |
+| **pdf-lib** | دمج ملفين PDF محلياً (Uness Tools) | 1.17.1 | [pdf-lib](https://github.com/Hopding/pdf-lib) | MIT |
 | **JSZip** | إنشاء ملفات ZIP محلياً | 3.10.1 | [Stuk/jszip](https://github.com/Stuk/jszip) | MIT (اختيرت من الترخيص المزدوج MIT أو GPL-3.0-or-later) |
-| **DOMPurify** | تنظيف SVG وHTML الناتج قبل عرضه | 3.3.1 | [cure53/DOMPurify](https://github.com/cure53/DOMPurify) | Apache-2.0 (من الترخيص المزدوج Apache-2.0 أو MPL-2.0) |
 | **Fuse.js** | البحث التقريبي داخل الدروس | 7.5.0 | [krisk/Fuse](https://github.com/krisk/Fuse) | Apache-2.0 |
-| **Highlight.js** | تلوين الأكواد البرمجية | 11.11.1 | [highlightjs/highlight.js](https://github.com/highlightjs/highlight.js) و[حزمة CDN Assets الرسمية](https://www.npmjs.com/package/@highlightjs/cdn-assets) | BSD-3-Clause |
 | **Chart.js** | الرسوم البيانية | 4.5.1 | [chartjs/Chart.js](https://github.com/chartjs/Chart.js) | MIT |
-| **Tesseract.js + Core** | OCR واستخراج النص من الصور | 6.0.1 | [naptha/tesseract.js](https://github.com/naptha/tesseract.js) | Apache-2.0 |
-| **Tesseract language data** | نماذج OCR للعربية والفرنسية والإنجليزية | 1.0.0 | [naptha/tessdata](https://github.com/naptha/tessdata) — حزم `@tesseract.js-data/ara`, `fra`, `eng` | MIT |
 | **MathJax** | محرك بديل اختياري لعرض TeX بصيغة SVG | 3.2.2 | [mathjax/MathJax](https://github.com/mathjax/MathJax) | Apache-2.0 |
+| **chess.js** | قوانين الشطرنج الكاملة في لعبة الشطرنج (`vendor/chess/`) | 0.13.4 | [jhlywa/chess.js](https://github.com/jhlywa/chess.js) | BSD-2-Clause |
 
-توجد إشعارات التراخيص الأصلية داخل `vendor/uness-tools/licenses/`، وتوجد قائمة الإصدارات داخل `vendor/uness-tools/VERSIONS.txt`. يحتفظ كل مشروع خارجي بحقوقه وإشعاراته؛ ولا تدخل هذه المكتبات ضمن رخصة كود Unesstudy.
+توجد إشعارات التراخيص الأصلية داخل `vendor/uness-tools/licenses/`، وقائمة الإصدارات داخل `vendor/uness-tools/VERSIONS.txt`، ورخصة chess.js داخل `vendor/chess/LICENSE`. يحتفظ كل مشروع خارجي بحقوقه وإشعاراته؛ ولا تدخل هذه المكتبات ضمن رخصة كود Unesstudy.
 
-**ملاحظة الحجم والتحميل:** ملفات المحركات الكبيرة لا تُحمّل كلها عند فتح الصفحة؛ تُحمّل كل مكتبة محلياً عند تشغيل الأداة التي تحتاج إليها. بيانات OCR المضمنة هي العربية والفرنسية والإنجليزية فقط لتقليل الحجم.
+**ملاحظة الحجم والتحميل:** ملفات المحركات لا تُحمّل كلها عند فتح الصفحة؛ تُحمَّل كل مكتبة محلياً عند تشغيل الأداة التي تحتاج إليها.
+
+**بعد إعادة الهيكلة (2026-12):** أزيلت من الموقع أدوات قارئ PDF والمخططات (Mermaid) وOCR (Tesseract) وعارض الأكواد (Highlight.js) وDOMPurify، ولم تعد حِزمها المحلية مستعملة ولا مُشار إليها في أي صفحة (حُذف كودها الفعّال من المستودع، ويبقى تنظيف بقية الملفات غير المستعملة عمليات صيانة لاحقة). محرك الشطرنج الذكي (minimax + تقليم ألفا-بيتا مع جداول تقييم المواقع) مكتوب خصيصاً داخل `js/chess-game.js` وهو كود أصلي خاضع لرخصة Apache-2.0، وتوفر قوانين اللعبة عبر chess.js المضيفة محلياً في `vendor/chess/`.
 
 ## 3) الأيقونات (Icons)
 
