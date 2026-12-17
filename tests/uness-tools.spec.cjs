@@ -10,7 +10,7 @@ test.describe("Uness Tools — local open-source utilities", () => {
     }));
   });
 
-  test("renders formulas, diagrams, code, charts and searches course content", async ({ page }) => {
+  test("renders formulas, charts and searches course content", async ({ page }) => {
     await page.setViewportSize({ width: 1365, height: 1000 });
     await page.goto(`${BASE_URL}/uness-tools.html`);
 
@@ -20,15 +20,9 @@ test.describe("Uness Tools — local open-source utilities", () => {
     await page.locator("#ut-math-mathjax").click();
     await expect(page.locator("#ut-math-output mjx-container")).toBeVisible({ timeout: 15000 });
 
-    await page.locator("#ut-diagram-render").click();
-    await expect(page.locator("#ut-diagram-output svg")).toBeVisible({ timeout: 15000 });
-
-    await page.locator("#ut-code-render").click();
-    await expect(page.locator("#ut-code-output .hljs")).toBeVisible();
-    await expect(page.locator("#ut-code-output .hljs-keyword").first()).toBeVisible();
-
     await page.locator("#ut-chart-render").click();
     await expect.poll(() => page.locator("#ut-chart-canvas").evaluate(canvas => canvas.width)).toBeGreaterThan(0);
+    await expect(page.locator("#ut-chart-status")).toContainText("تم إنشاء الرسم البياني");
 
     await page.locator("#ut-search-query").fill("Implication");
     await page.locator("#ut-search-button").click();
@@ -36,7 +30,15 @@ test.describe("Uness Tools — local open-source utilities", () => {
     await expect(page.locator("#ut-search-status")).toContainText("عدد النتائج");
   });
 
-  test("opens and merges PDFs locally and creates a ZIP archive", async ({ page }) => {
+  test("removed tools stay removed (no PDF reader, diagrams, OCR, code viewer)", async ({ page }) => {
+    await page.goto(`${BASE_URL}/uness-tools.html`);
+    for (const id of ["ut-pdf", "ut-diagram", "ut-ocr", "ut-code"]) {
+      await expect(page.locator(`#${id}`)).toHaveCount(0);
+    }
+    await expect(page.locator('link[href*="highlight"]')).toHaveCount(0);
+  });
+
+  test("merges exactly two PDF files locally with type validation", async ({ page }) => {
     await page.goto(`${BASE_URL}/uness-tools.html`);
     await page.addScriptTag({ url: `${BASE_URL}/vendor/uness-tools/pdf-lib/pdf-lib.min.js` });
     const pdfBytes = await page.evaluate(async () => {
@@ -47,18 +49,33 @@ test.describe("Uness Tools — local open-source utilities", () => {
     const pdfBuffer = Buffer.from(pdfBytes);
     const pdfFile = { name: "sample.pdf", mimeType: "application/pdf", buffer: pdfBuffer };
 
-    await page.locator("#ut-pdf-file").setInputFiles(pdfFile);
-    await expect.poll(() => page.locator("#ut-pdf-canvas").evaluate(canvas => canvas.width)).toBeGreaterThan(0);
-    await expect(page.locator("#ut-pdf-status")).toContainText("تم فتح الملف");
+    /* The merge block exposes exactly two file selectors. */
+    await expect(page.locator(".ut-merge-block input[type='file']")).toHaveCount(2);
 
-    await page.locator("#ut-pdf-merge-files").setInputFiles([
-      pdfFile,
-      { ...pdfFile, name: "sample-2.pdf" }
-    ]);
+    /* Type validation: a non-PDF file is rejected on selection. */
+    await page.locator("#ut-merge-file-a").setInputFiles({
+      name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("not a pdf")
+    });
+    await expect(page.locator("#ut-merge-status")).toContainText("ليس PDF");
+
+    /* Happy path: both selectors filled, merge produces a download. */
+    await page.locator("#ut-merge-file-a").setInputFiles(pdfFile);
+    await page.locator("#ut-merge-file-b").setInputFiles({ ...pdfFile, name: "sample-2.pdf" });
+    await expect(page.locator("#ut-merge-count")).toContainText("2 / 2");
     const mergedDownload = page.waitForEvent("download");
-    await page.locator("#ut-pdf-merge").click();
+    await page.locator("#ut-merge").click();
     expect((await mergedDownload).suggestedFilename()).toBe("uness-merged.pdf");
+    await expect(page.locator("#ut-merge-status")).toContainText("تم الدمج محلياً");
 
+    /* Missing second file is reported, not downloaded. */
+    await page.locator("#ut-merge-file-a").setInputFiles(pdfFile);
+    await page.locator("#ut-merge-file-b").setInputFiles([]);
+    await page.locator("#ut-merge").click();
+    await expect(page.locator("#ut-merge-status")).toContainText("اختَر الملفين");
+  });
+
+  test("creates a ZIP archive locally", async ({ page }) => {
+    await page.goto(`${BASE_URL}/uness-tools.html`);
     await page.locator("#ut-zip-files").setInputFiles([
       { name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("Unesstudy local tools") },
       { name: "summary.txt", mimeType: "text/plain", buffer: Buffer.from("No remote upload") }
@@ -66,32 +83,6 @@ test.describe("Uness Tools — local open-source utilities", () => {
     const zipDownload = page.waitForEvent("download");
     await page.locator("#ut-zip-create").click();
     expect((await zipDownload).suggestedFilename()).toBe("uness-files.zip");
-  });
-
-  test("runs OCR with bundled Arabic/French/English language assets", async ({ page }) => {
-    test.setTimeout(150000);
-    await page.goto(`${BASE_URL}/uness-tools.html`);
-    await page.locator("#ut-ocr-language").selectOption("eng");
-    const imageBase64 = await page.evaluate(() => {
-      const canvas = document.createElement("canvas");
-      canvas.width = 480;
-      canvas.height = 120;
-      const context = canvas.getContext("2d");
-      context.fillStyle = "#fff";
-      context.fillRect(0, 0, canvas.width, canvas.height);
-      context.fillStyle = "#111";
-      context.font = "bold 42px Arial";
-      context.fillText("UNESS OCR TEST 123", 18, 76);
-      return canvas.toDataURL("image/png").split(",")[1];
-    });
-    await page.locator("#ut-ocr-file").setInputFiles({
-      name: "ocr-test.png",
-      mimeType: "image/png",
-      buffer: Buffer.from(imageBase64, "base64")
-    });
-    await page.locator("#ut-ocr-run").click();
-    await expect(page.locator("#ut-ocr-status")).toContainText("اكتمل استخراج النص محلياً.", { timeout: 120000 });
-    await expect(page.locator("#ut-ocr-progress")).toHaveJSProperty("value", 1);
   });
 
   test("has no horizontal overflow on mobile", async ({ page }) => {

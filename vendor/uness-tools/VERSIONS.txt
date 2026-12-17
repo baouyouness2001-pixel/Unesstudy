@@ -1,12 +1,9 @@
-Mermaid 11.12.3 — MIT
-PDF.js (pdfjs-dist) 4.10.38 — Apache-2.0
 pdf-lib 1.17.1 — MIT
 JSZip 3.10.1 — MIT OR GPL-3.0-or-later; distributed under MIT terms
-DOMPurify 3.3.1 — Apache-2.0 OR MPL-2.0; distributed under Apache-2.0 terms
 Fuse.js 7.5.0 — Apache-2.0
-Highlight.js 11.11.1 — BSD-3-Clause
 Chart.js 4.5.1 — MIT
-Tesseract.js 6.0.1 and tesseract.js-core — Apache-2.0
-Tesseract language data eng/fra/ara 1.0.0 — MIT
 MathJax 3.2.2 (TeX-to-SVG component bundle) — Apache-2.0; KaTeX remains the primary renderer.
-KaTeX is already vendored separately at vendor/katex/ (MIT); it is retained as the site's primary math renderer.
+chess.js 0.13.4 — BSD-2-Clause (vendored separately at vendor/chess/ with its LICENSE file)
+Removed in the 2026-12 restructure (tools deleted, bundles no longer used):
+Mermaid, PDF.js (pdfjs-dist), Tesseract.js + core + language data, Highlight.js, DOMPurify.
+KaTeX is vendored separately at vendor/katex/ (MIT); it remains the site's primary math renderer.

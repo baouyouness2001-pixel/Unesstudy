@@ -1,4 +1,7 @@
 /* Uness Tools — all third-party engines are loaded from local vendor files only. */
+/* Removed per 2026-12 restructure: PDF.js reader, Mermaid diagrams, Tesseract OCR,
+   Highlight.js viewer. Kept and improved: Fuse.js search, KaTeX/MathJax, Chart.js,
+   pdf-lib two-file merge, JSZip archive. */
 (function () {
   "use strict";
 
@@ -91,67 +94,48 @@
     }
   });
 
-  /* -------------------- Mermaid diagrams -------------------- */
-  $("ut-diagram-render").addEventListener("click", async () => {
-    const source = $("ut-diagram-source").value.trim();
-    const output = $("ut-diagram-output");
-    if (!source) return status("ut-diagram-status", "اكتب وصف المخطط أولاً.", "error");
-    try {
-      await Promise.all([
-        loadScript("vendor/uness-tools/mermaid/mermaid.min.js"),
-        loadScript("vendor/uness-tools/dompurify/purify.min.js")
-      ]);
-      if (!window.mermaid || !window.DOMPurify) throw new Error("مكتبة المخططات أو التنظيف غير متاحة.");
-      window.mermaid.initialize({ startOnLoad: false, securityLevel: "strict", theme: "neutral" });
-      const rendered = await window.mermaid.render("uness-diagram-" + Date.now(), source);
-      output.innerHTML = window.DOMPurify.sanitize(rendered.svg, { USE_PROFILES: { svg: true, svgFilters: true } });
-      if (typeof rendered.bindFunctions === "function") rendered.bindFunctions(output);
-      status("ut-diagram-status", "تم إنشاء المخطط محلياً.", "good");
-    } catch (error) {
-      output.replaceChildren();
-      status("ut-diagram-status", error.message || "تعذر إنشاء المخطط؛ راجع صياغة Mermaid.", "error");
-    }
-  });
-
-  /* -------------------- Highlight.js -------------------- */
-  $("ut-code-render").addEventListener("click", async () => {
-    const source = $("ut-code-input").value;
-    const language = $("ut-code-language").value;
-    const output = $("ut-code-output");
-    try {
-      await Promise.all([
-        loadScript("vendor/uness-tools/highlight/highlight.min.js"),
-        loadScript("vendor/uness-tools/dompurify/purify.min.js")
-      ]);
-      if (!window.hljs) throw new Error("Highlight.js غير متاحة.");
-      const highlighted = window.hljs.highlight(source, { language, ignoreIllegals: true }).value;
-      output.innerHTML = "<pre><code class=\"hljs\">" +
-        window.DOMPurify.sanitize(highlighted, { USE_PROFILES: { html: true } }) +
-        "</code></pre>";
-      status("ut-code-status", "تم تلوين الكود محلياً.", "good");
-    } catch (error) {
-      status("ut-code-status", error.message || "تعذر تلوين الكود.", "error");
-    }
-  });
-
   /* -------------------- Chart.js -------------------- */
   let activeChart = null;
+
+  function parseChartValues(raw) {
+    return raw.split(/[;,،\s]+/).filter(Boolean).map(Number);
+  }
+
   $("ut-chart-render").addEventListener("click", async () => {
-    const raw = $("ut-chart-values").value;
-    const values = raw.split(/[;,،\\s]+/).filter(Boolean).map(Number);
+    const values = parseChartValues($("ut-chart-values").value);
     if (!values.length || values.some(value => !Number.isFinite(value))) {
       return status("ut-chart-status", "أدخل قيماً رقمية مفصولة بفواصل.", "error");
     }
+    const rawLabels = $("ut-chart-labels").value.trim();
+    let labels = null;
+    if (rawLabels) {
+      labels = rawLabels.split(/[;,]+/).map(s => s.trim()).filter(Boolean);
+      if (labels.length !== values.length) {
+        return status("ut-chart-status", "عدد العناوين يجب أن يساوي عدد القيم (" + values.length + ").", "error");
+      }
+    }
+    const type = $("ut-chart-type").value;
     try {
       await loadScript("vendor/uness-tools/chartjs/chart.umd.min.js");
       if (!window.Chart) throw new Error("Chart.js غير متاح.");
       const canvas = $("ut-chart-canvas");
       if (activeChart) activeChart.destroy();
+      const styles = getComputedStyle(document.documentElement);
+      const primary = styles.getPropertyValue("--primary").trim() || "#2563eb";
+      const isCircular = type === "pie" || type === "doughnut";
+      const palette = ["#2563eb", "#16a34a", "#d97706", "#dc2626", "#7c3aed", "#0891b2", "#be185d", "#65a30d"];
       activeChart = new window.Chart(canvas, {
-        type: $("ut-chart-type").value,
+        type,
         data: {
-          labels: values.map((_, index) => String(index + 1)),
-          datasets: [{ label: "القيم", data: values, borderWidth: 2, tension: 0.25 }]
+          labels: labels || values.map((_, index) => String(index + 1)),
+          datasets: [{
+            label: "القيم",
+            data: values,
+            backgroundColor: isCircular ? palette : (primary + "cc"),
+            borderColor: isCircular ? "#ffffff" : primary,
+            borderWidth: 2,
+            tension: 0.25
+          }]
         },
         options: {
           responsive: true,
@@ -165,153 +149,80 @@
     }
   });
 
-  /* -------------------- PDF.js local reader -------------------- */
-  let pdfDocument = null;
-  let pdfPageNumber = 1;
+  /* -------------------- pdf-lib: strict two-file merge -------------------- */
+  const MERGE_INPUTS = ["ut-merge-file-a", "ut-merge-file-b"];
 
-  async function renderPdfPage() {
-    if (!pdfDocument) return;
-    const page = await pdfDocument.getPage(pdfPageNumber);
-    const canvas = $("ut-pdf-canvas");
-    const context = canvas.getContext("2d");
-    const base = page.getViewport({ scale: 1 });
-    const availableWidth = Math.max(280, canvas.parentElement.clientWidth - 24);
-    const scale = Math.min(1.8, availableWidth / base.width);
-    const viewport = page.getViewport({ scale });
-    canvas.width = Math.ceil(viewport.width);
-    canvas.height = Math.ceil(viewport.height);
-    await page.render({ canvasContext: context, viewport }).promise;
-    $("ut-pdf-page").textContent = pdfPageNumber + " / " + pdfDocument.numPages;
-    $("ut-pdf-prev").disabled = pdfPageNumber <= 1;
-    $("ut-pdf-next").disabled = pdfPageNumber >= pdfDocument.numPages;
+  function updateMergeCount() {
+    const count = MERGE_INPUTS.filter(id => selectedFiles(id).length > 0).length;
+    const node = $("ut-merge-count");
+    if (node) node.textContent = count + " / 2";
   }
 
-  $("ut-pdf-file").addEventListener("change", async () => {
-    const file = selectedFiles("ut-pdf-file")[0];
-    if (!file) return;
-    if (file.size > 40 * 1024 * 1024) return status("ut-pdf-status", "الحد الأقصى لحجم PDF هو 40 ميغابايت.", "error");
-    try {
-      status("ut-pdf-status", "جارٍ فتح الملف محلياً...");
-      const pdfjs = await loadModule("../vendor/uness-tools/pdfjs/pdf.min.mjs");
-      pdfjs.GlobalWorkerOptions.workerSrc = "vendor/uness-tools/pdfjs/pdf.worker.min.mjs";
-      if (pdfDocument) {
-        try { await pdfDocument.destroy(); } catch (error) {}
+  MERGE_INPUTS.forEach(id => {
+    const input = $(id);
+    if (!input) return;
+    input.addEventListener("change", () => {
+      updateMergeCount();
+      const file = selectedFiles(id)[0];
+      if (!file) return;
+      /* Type validation happens on selection too, for early feedback. */
+      if (!isPdfCandidate(file)) {
+        input.value = "";
+        updateMergeCount();
+        status("ut-merge-status", "الملف المختار في «" + (id.endsWith("a") ? "الأول" : "الثاني") + "» ليس PDF — اختَر ملفاً بصيغة PDF فقط.", "error");
+      } else {
+        status("ut-merge-status", "");
       }
-      pdfDocument = await pdfjs.getDocument({
-        data: await file.arrayBuffer(),
-        cMapUrl: "vendor/uness-tools/pdfjs/cmaps/",
-        cMapPacked: true,
-        standardFontDataUrl: "vendor/uness-tools/pdfjs/standard_fonts/"
-      }).promise;
-      pdfPageNumber = 1;
-      await renderPdfPage();
-      status("ut-pdf-status", "تم فتح الملف دون رفعه إلى أي خادم.", "good");
-    } catch (error) {
-      pdfDocument = null;
-      status("ut-pdf-status", error.message || "تعذر فتح ملف PDF.", "error");
-    }
+    });
   });
 
-  $("ut-pdf-prev").addEventListener("click", async () => {
-    if (!pdfDocument || pdfPageNumber <= 1) return;
-    pdfPageNumber -= 1;
-    try { await renderPdfPage(); } catch (error) { status("ut-pdf-status", error.message, "error"); }
-  });
+  function isPdfCandidate(file) {
+    if (!file) return false;
+    const nameOk = file.name.toLowerCase().endsWith(".pdf");
+    const typeOk = !file.type || file.type === "application/pdf";
+    return nameOk && typeOk;
+  }
 
-  $("ut-pdf-next").addEventListener("click", async () => {
-    if (!pdfDocument || pdfPageNumber >= pdfDocument.numPages) return;
-    pdfPageNumber += 1;
-    try { await renderPdfPage(); } catch (error) { status("ut-pdf-status", error.message, "error"); }
-  });
-
-  /* -------------------- Tesseract.js local OCR -------------------- */
-  $("ut-ocr-run").addEventListener("click", async () => {
-    const file = selectedFiles("ut-ocr-file")[0];
-    if (!file) return status("ut-ocr-status", "اختَر صورة أولاً.", "error");
-    if (file.size > 12 * 1024 * 1024) return status("ut-ocr-status", "الحد الأقصى لحجم الصورة هو 12 ميغابايت.", "error");
-    const button = $("ut-ocr-run");
-    const progress = $("ut-ocr-progress");
-    button.disabled = true;
-    progress.value = 0;
-    $("ut-ocr-output").value = "";
-    let worker = null;
+  async function looksLikePdf(file) {
+    /* Magic-bytes check: a real PDF starts with "%PDF-". */
     try {
-      status("ut-ocr-status", "جارٍ تهيئة محرك OCR واللغات المحلية...");
-      await loadScript("vendor/uness-tools/tesseract/tesseract.min.js");
-      if (!window.Tesseract) throw new Error("Tesseract.js غير متاح.");
-      const language = $("ut-ocr-language").value;
-      worker = await window.Tesseract.createWorker(language, 1, {
-        workerPath: "vendor/uness-tools/tesseract/worker.min.js",
-        corePath: "vendor/uness-tools/tesseract/core/",
-        langPath: "vendor/uness-tools/tesseract/lang",
-        gzip: true,
-        /* Avoid blob-worker CSP inheritance; run the bundled same-origin worker directly. */
-        workerBlobURL: false,
-        errorHandler: (error) => { console.error("[Uness Tools OCR worker]", error); },
-        logger: (message) => {
-          if (message && typeof message.progress === "number") {
-            progress.value = Math.max(0, Math.min(1, message.progress));
-          }
-          if (message && message.status) status("ut-ocr-status", message.status);
-        }
-      });
-      const result = await worker.recognize(file);
-      $("ut-ocr-output").value = result && result.data ? result.data.text : "";
-      $("ut-ocr-copy").disabled = !$("ut-ocr-output").value;
-      progress.value = 1;
-      status("ut-ocr-status", "اكتمل استخراج النص محلياً.", "good");
+      const head = new Uint8Array(await file.slice(0, 5).arrayBuffer());
+      return String.fromCharCode.apply(null, head) === "%PDF-";
     } catch (error) {
-      console.error("[Uness Tools OCR]", error);
-      const detail = error && (error.message || error.reason || error.error);
-      status("ut-ocr-status", detail ? "تعذر استخراج النص: " + String(detail).slice(0, 180) : "تعذر استخراج النص من الصورة. راجع سجل المتصفح للتفاصيل.", "error");
-    } finally {
-      if (worker) {
-        try { await worker.terminate(); } catch (error) {}
-      }
-      button.disabled = false;
+      return false;
     }
-  });
+  }
 
-  $("ut-ocr-copy").addEventListener("click", async () => {
-    const value = $("ut-ocr-output").value;
-    if (!value) return;
-    try {
-      await navigator.clipboard.writeText(value);
-      status("ut-ocr-status", "تم نسخ النص.", "good");
-    } catch (error) {
-      $("ut-ocr-output").focus();
-      $("ut-ocr-output").select();
-      status("ut-ocr-status", "حدّد النص ثم انسخه يدوياً.", "error");
+  $("ut-merge").addEventListener("click", async () => {
+    const fileA = selectedFiles("ut-merge-file-a")[0];
+    const fileB = selectedFiles("ut-merge-file-b")[0];
+    if (!fileA || !fileB) {
+      return status("ut-merge-status", "اختَر الملفين: ملف PDF في المربع الأول وملف PDF في المربع الثاني.", "error");
     }
-  });
-
-  /* -------------------- pdf-lib: merge PDFs -------------------- */
-  $("ut-pdf-merge").addEventListener("click", async () => {
-    const files = selectedFiles("ut-pdf-merge-files");
-    if (files.length < 2) return status("ut-pdf-merge-status", "اختَر ملفي PDF على الأقل.", "error");
-    if (files.length > 12 || files.reduce((sum, file) => sum + file.size, 0) > 80 * 1024 * 1024) {
-      return status("ut-pdf-merge-status", "الحد الأقصى 12 ملفاً ومجموع 80 ميغابايت.", "error");
+    if (!isPdfCandidate(fileA)) return status("ut-merge-status", "الملف الأول ليس PDF.", "error");
+    if (!isPdfCandidate(fileB)) return status("ut-merge-status", "الملف الثاني ليس PDF.", "error");
+    if (fileA.size + fileB.size > 80 * 1024 * 1024) {
+      return status("ut-merge-status", "الحد الأقصى لمجموع الملفين هو 80 ميغابايت.", "error");
     }
-    const button = $("ut-pdf-merge");
+    const button = $("ut-merge");
     button.disabled = true;
     try {
-      status("ut-pdf-merge-status", "جارٍ دمج الصفحات محلياً...");
+      status("ut-merge-status", "جارٍ التحقق من الصيغة والدمج محلياً...");
+      if (!await looksLikePdf(fileA)) throw new Error("الملف الأول ليس ملف PDF صالحاً (توقيع PDF مفقود).");
+      if (!await looksLikePdf(fileB)) throw new Error("الملف الثاني ليس ملف PDF صالحاً (توقيع PDF مفقود).");
       await loadScript("vendor/uness-tools/pdf-lib/pdf-lib.min.js");
       if (!window.PDFLib) throw new Error("pdf-lib غير متاحة.");
       const merged = await window.PDFLib.PDFDocument.create();
-      for (const file of files) {
-        if (file.type && file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
-          throw new Error("الملف " + file.name + " ليس PDF.");
-        }
-        const source = await window.PDFLib.PDFDocument.load(await file.arrayBuffer());
+      for (const file of [fileA, fileB]) {
+        const source = await window.PDFLib.PDFDocument.load(await file.arrayBuffer(), { ignoreEncryption: true });
         const pages = await merged.copyPages(source, source.getPageIndices());
         pages.forEach(page => merged.addPage(page));
       }
       const bytes = await merged.save();
       downloadBlob(new Blob([bytes], { type: "application/pdf" }), "uness-merged.pdf");
-      status("ut-pdf-merge-status", "تم الدمج وتنزيل الملف بنجاح.", "good");
+      status("ut-merge-status", "تم الدمج محلياً وتنزيل الملف بنجاح.", "good");
     } catch (error) {
-      status("ut-pdf-merge-status", error.message || "تعذر دمج الملفات.", "error");
+      status("ut-merge-status", error.message || "تعذر دمج الملفين.", "error");
     } finally {
       button.disabled = false;
     }
@@ -332,7 +243,7 @@
       if (!window.JSZip) throw new Error("JSZip غير متاحة.");
       const zip = new window.JSZip();
       files.forEach((file, index) => {
-        const safeName = file.name.replace(/[\\/\\\\]/g, "_") || ("file-" + (index + 1));
+        const safeName = file.name.replace(/[\/\\]/g, "_") || ("file-" + (index + 1));
         zip.file(safeName, file);
       });
       const blob = await zip.generateAsync({ type: "blob", compression: "DEFLATE", compressionOptions: { level: 6 } });
@@ -466,7 +377,7 @@
         const title = document.createElement("strong");
         title.textContent = item.title;
         const snippet = document.createElement("span");
-        const text = String(item.content || "").replace(/\\s+/g, " ").trim();
+        const text = String(item.content || "").replace(/\s+/g, " ").trim();
         snippet.textContent = (item.source ? item.source + " — " : "") + text.slice(0, 190) + (text.length > 190 ? "…" : "");
         link.append(title, snippet);
         $("ut-search-results").appendChild(link);
@@ -482,4 +393,6 @@
   $("ut-search-query").addEventListener("keydown", event => {
     if (event.key === "Enter") runSearch();
   });
+
+  updateMergeCount();
 })();

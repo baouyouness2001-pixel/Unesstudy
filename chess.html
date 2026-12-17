@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://www.gstatic.com https://apis.google.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://googleusercontent.com https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://firebaseinstallations.googleapis.com https://firebaselogging.googleapis.com https://uness-ai-backend.baouyouness2001.workers.dev; frame-src https://unesstudy.firebaseapp.com https://accounts.google.com; form-action 'self'; upgrade-insecure-requests">
+  <meta name="description" content="Unesstudy Chess — لعبة شطرنج ضد ذكاء اصطناعي محلي بقواعد كاملة: التبييت، الترقية، الأخذ بالمرور، وتاريخ النقلات.">
+  <title>Unesstudy — لعبة الشطرنج</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="vendor/fonts/fonts.css">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style-step1.css">
+  <link rel="stylesheet" href="css/ai-assistant.css">
+  <link rel="stylesheet" href="css/style-paper.css">
+  <link rel="stylesheet" href="css/style-mobile.css">
+  <link rel="stylesheet" href="css/ad.css">
+  <link rel="stylesheet" href="css/chess.css">
+</head>
+<body>
+
+  <header id="site-header" data-header="section"></header>
+
+  <main class="page chess-shell">
+    <div class="chess-crumb">
+      <a class="algo-back-btn" href="index.html">← العودة إلى الرئيسية</a>
+      <span class="stat-pill">شطرنج — ذكاء محلي 100% بدون إنترنت</span>
+    </div>
+
+    <section class="chess-layout">
+
+      <div class="chess-board-col">
+        <div class="chess-status card" id="chess-status" role="status" aria-live="polite">
+          <span id="chess-status-text">دورك — اللعب بالأبيض</span>
+        </div>
+        <div class="chess-board-frame">
+          <div class="chess-board" id="chess-board" aria-label="رقعة الشطرنج"></div>
+        </div>
+        <div class="chess-toolbar">
+          <button type="button" class="btn btn-soft" id="chess-new">لعبة جديدة</button>
+          <button type="button" class="btn btn-soft" id="chess-undo">تراجع (نقلة)</button>
+          <button type="button" class="btn btn-ghost" id="chess-flip">قلب الرقعة</button>
+        </div>
+      </div>
+
+      <aside class="chess-side-col">
+        <div class="chess-settings card">
+          <h2 class="chess-side-title">إعدادات المباراة</h2>
+          <label class="ut-field-label" for="chess-difficulty">مستوى الذكاء الاصطناعي</label>
+          <select id="chess-difficulty" aria-label="مستوى الذكاء الاصطناعي">
+            <option value="easy">سهل</option>
+            <option value="medium" selected>متوسط</option>
+            <option value="hard">صعب</option>
+            <option value="expert">خبير</option>
+          </select>
+          <label class="ut-field-label" for="chess-side">اللعب بـ</label>
+          <select id="chess-side" aria-label="اختيار اللون">
+            <option value="w" selected>الأبيض (تبدأ أنت)</option>
+            <option value="b">الأسود (الذكاء يبدأ)</option>
+          </select>
+          <p class="chess-note">القواعد كاملة: التبييت، ترقية البيدق، الأخذ بالمرور، التعادل بالتكرار والمادة غير الكافية وقاعدة الخمسين نقلة.</p>
+        </div>
+
+        <div class="chess-history card">
+          <h2 class="chess-side-title">تاريخ النقلات</h2>
+          <ol id="chess-moves" class="chess-moves-list" aria-label="تاريخ النقلات بصيغة SAN"></ol>
+          <p class="chess-note" id="chess-fen-line" dir="ltr"></p>
+        </div>
+      </aside>
+
+    </section>
+
+    <!-- نافذة اختيار قطعة الترقية -->
+    <div class="chess-modal-backdrop" id="chess-promo-backdrop" hidden>
+      <div class="chess-modal" role="dialog" aria-modal="true" aria-label="اختر قطعة الترقية">
+        <h3>ترقية البيدق — اختر القطعة</h3>
+        <div class="chess-promo-choices" id="chess-promo-choices">
+          <button type="button" class="chess-promo-btn" data-promo="q" aria-label="ملكة">♛</button>
+          <button type="button" class="chess-promo-btn" data-promo="r" aria-label="رخ">♜</button>
+          <button type="button" class="chess-promo-btn" data-promo="b" aria-label="فيل">♝</button>
+          <button type="button" class="chess-promo-btn" data-promo="n" aria-label="حصان">♞</button>
+        </div>
+        <button type="button" class="btn btn-ghost" id="chess-promo-cancel">إلغاء</button>
+      </div>
+    </div>
+  </main>
+
+  <div id="menu-root"></div>
+  <div id="fab-root"></div>
+  <nav id="bottom-nav" aria-label="التنقل السريع"></nav>
+  <div id="toast" class="toast" hidden></div>
+  <footer id="site-footer"></footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/contents.js"></script>
+  <script src="js/sha256.js"></script>
+  <script src="js/lock.js"></script>
+  <script src="vendor/katex/katex.min.js" defer></script>
+  <script src="vendor/katex/contrib/auto-render.min.js" defer></script>
+  <script src="js/ai-assistant.js" defer></script>
+  <script src="js/main.js" defer></script>
+  <script src="js/ad.js" defer></script>
+  <script src="js/auth.js" defer></script>
+  <script src="js/chess-game.js" defer></script>
+</body>
+</html>
