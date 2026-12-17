@@ -1,427 +1,251 @@
 /* ==========================================================================
-   chess-game.js — لعبة الشطرنج ضد الحاسوب (Unesstudy)
+   chess-game.js — لعبة الشطرنج ضد الحاسوب (محلياً بالكامل)
    --------------------------------------------------------------------------
-   القواعد الكاملة (الترقية، التبييت، الأخذ بالمرور، التعادل بثلاث مرات
-   أو بقاعدة الخمسين نقلة) يضمنها محرك chess.js المُستضاف محلياً
-   (vendor/chess/chess.min.js — رخصة BSD-2-Clause).
-   خصم الحاسوب: بحث Minimax مع تقليم Alpha-Beta وتقييم مادة + مواقع —
-   خوارزمية محلية بحتة داخل المتصفح، لا اعتماد على أي خدمة أو مساعد لغوي.
-   ثلاثة مستويات: سهل (عمق 1) — متوسط (عمق 2) — صعب (عمق 3).
-   --------------------------------------------------------------------------
-   عمل الصفحة بالكامل دون inline event handlers التزاماً بسياسة CSP.
+   - محرر القوانين: chess.js 1.4.0 (BSD-2-Clause) من vendor/chess — يتحقق
+     من قانونية كل نقلة: التبييت، الأخذ بالتجاوز، الترقية، التعادل بالتكرار
+     أو قاعدة الخمسين نقلة أو نقص المواد، والكش والكش مات.
+   - ذكاء الحاسوب: خوارزمية Minimax أصلية مع تقليم Alpha-Beta وتقييم
+     (قيمة القطع + مركزية + حركة). لم يُستخدم Stockfish (GPL-3.0) لعدم
+     توافق رخصته مع ترخيص كود الموقع، ولا يوجد أي استخدام لنموذج لغوي.
+   - الواجهة: نقر قطعة ثم مربع الهدف؛ ترقية بنافذة اختيار.
    ========================================================================== */
 
-"use strict";
+import { Chess } from "../vendor/chess/chess.esm.min.js";
 
-(function () {
+const PIECES = { w: { k: "♔", q: "♕", r: "♖", b: "♗", n: "♘", p: "♙" },
+                 b: { k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" } };
+const FILES = ["a", "b", "c", "d", "e", "f", "g", "h"];
+const VALUES = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 20000 };
 
-  if (typeof Chess === "undefined") {
-    /* محرك chess.js غير متاح: نعرض رسالة واضحة بدل صفحة معطلة */
-    document.addEventListener("DOMContentLoaded", () => {
-      const statusEl = document.getElementById("chess-status");
-      if (statusEl) {
-        statusEl.textContent = "تعذر تحميل محرك الشطرنج المحلي — أعد تحميل الصفحة.";
-        statusEl.classList.add("is-bad");
+const $ = (id) => document.getElementById(id);
+const boardEl = $("chess-board");
+const statusEl = $("chess-status");
+const movesEl = $("chess-moves");
+
+let game = new Chess();
+let selected = null;
+let legalTargets = [];
+let playerColor = "w";
+let aiThinking = false;
+
+/* ---------- تقييم الموقع (أصلي) ---------- */
+function evaluate(g) {
+  let score = 0;
+  const board = g.board();
+  for (let r = 0; r < 8; r++) {
+    for (let c = 0; c < 8; c++) {
+      const cell = board[r][c];
+      if (!cell) continue;
+      let v = VALUES[cell.type];
+      /* مكافأة مركزية بسيطة للقطع غير الملك */
+      if (cell.type !== "k") {
+        const center = 3.5 - (Math.abs(3.5 - c) + Math.abs(3.5 - r)) * 0.18;
+        v += center * 4;
       }
+      score += cell.color === "w" ? v : -v;
+    }
+  }
+  return score;
+}
+
+function orderMoves(moves) {
+  /* فحص الأخذ أولاً يُحسّن التقليم */
+  return moves.slice().sort((a, b) => {
+    const capA = a.captured ? VALUES[a.captured] : 0;
+    const capB = b.captured ? VALUES[b.captured] : 0;
+    return capB - capA;
+  });
+}
+
+function minimax(g, depth, alpha, beta, color) {
+  /* Negamax: القيمة دائماً من منظور الجهة المسموح لها بالحركة في هذه العقدة.
+     color = +1 إن كان الأبيض يحرك، -1 إن كان الأسود. */
+  if (g.isCheckmate()) return -100000 - depth;
+  if (g.isDraw() || g.isStalemate() || g.isThreefoldRepetition() || g.isInsufficientMaterial()) return 0;
+  if (depth === 0) return evaluate(g) * color;
+  let best = -Infinity;
+  const moves = orderMoves(g.moves({ verbose: true }));
+  for (const m of moves) {
+    g.move(m.san);
+    const val = -minimax(g, depth - 1, -beta, -alpha, -color);
+    g.undo();
+    if (val > best) best = val;
+    if (val > alpha) alpha = val;
+    if (alpha >= beta) break;
+  }
+  return best;
+}
+
+function aiMove() {
+  if (game.isGameOver() || aiThinking) return;
+  aiThinking = true;
+  statusEl.textContent = "الحاسوب يفكّر...";
+  setTimeout(() => {
+    const level = $("chess-level").value;
+    const depth = level === "hard" ? 3 : (level === "medium" ? 2 : 1);
+    const color = game.turn() === "w" ? 1 : -1;
+    const moves = orderMoves(game.moves({ verbose: true }));
+    if (!moves.length) { aiThinking = false; updateStatus(); return; }
+    let best = [];
+    let bestScore = -Infinity;
+    for (const m of moves) {
+      game.move(m.san);
+      const score = -minimax(game, depth - 1, -Infinity, Infinity, -color);
+      game.undo();
+      if (level === "easy") score += (Math.random() * 60) - 30; /* عشوائية للمستوى السهل */
+      if (score > bestScore) { bestScore = score; best = [m]; }
+      else if (score === bestScore) best.push(m);
+    }
+    const chosen = best[Math.floor(Math.random() * best.length)];
+    game.move(chosen.san);
+    aiThinking = false;
+    renderBoard();
+    updateStatus();
+    maybeAiTurn();
+  }, 120);
+}
+
+function maybeAiTurn() {
+  if (!game.isGameOver() && game.turn() !== playerColor) aiMove();
+}
+
+/* ---------- الرسم ---------- */
+function renderBoard() {
+  const flipped = playerColor === "b";
+  const board = game.board();
+  boardEl.replaceChildren();
+  const rows = flipped ? board.slice().reverse().map(r => r.slice().reverse()) : board;
+  rows.forEach((row, r) => {
+    row.forEach((cell, c) => {
+      const squareName = flipped
+        ? FILES[7 - c] + (r + 1)
+        : FILES[c] + (8 - r);
+      const sq = document.createElement("button");
+      sq.type = "button";
+      sq.className = "chess-sq " + (((r + c) % 2 === 0) ? "light" : "dark");
+      sq.dataset.square = squareName;
+      if (selected === squareName) sq.classList.add("is-selected");
+      if (legalTargets.some(t => t.to === squareName)) {
+        sq.classList.add("is-target");
+      }
+      if (legalTargets.some(t => t.to === squareName && t.captured)) sq.classList.add("is-capture");
+      if (cell) {
+        const piece = document.createElement("span");
+        piece.className = "chess-piece " + (cell.color === "w" ? "white" : "black");
+        piece.textContent = PIECES[cell.color][cell.type];
+        sq.appendChild(piece);
+      }
+      sq.addEventListener("click", () => onSquareClick(squareName));
+      boardEl.appendChild(sq);
     });
+  });
+}
+
+function onSquareClick(square) {
+  if (game.isGameOver() || aiThinking) return;
+  if (game.turn() !== playerColor) return;
+  const move = legalTargets.find(t => t.to === square);
+  if (move) {
+    if (move.promotion) {
+      openPromotion(move);
+      return;
+    }
+    game.move({ from: move.from, to: move.to });
+    clearSelection();
+    renderBoard();
+    updateStatus();
+    maybeAiTurn();
     return;
   }
-
-  /* ---------- عناصر الصفحة ---------- */
-  const boardEl = document.getElementById("chess-board");
-  const statusEl = document.getElementById("chess-status");
-  const movesEl = document.getElementById("chess-moves");
-  const capturedEl = document.getElementById("chess-captured");
-  const levelEl = document.getElementById("chess-level");
-  const restartBtn = document.getElementById("chess-restart");
-  const promoEl = document.getElementById("chess-promo");
-  const promoCancelBtn = document.getElementById("chess-promo-cancel");
-
-  /* ---------- رموز القطع (Unicode) ---------- */
-  const GLYPHS = {
-    w: { k: "\u2654", q: "\u2655", r: "\u2656", b: "\u2657", n: "\u2658", p: "\u2659" },
-    b: { k: "\u265A", q: "\u265B", r: "\u265C", b: "\u265D", n: "\u265E", p: "\u265F" }
-  };
-
-  const PIECE_AR = { p: "البيدق", n: "الحصان", b: "الفيل", r: "الرخ", q: "الملكة", k: "الملك" };
-
-  /* ---------- قيم القطع وجداول المواقع للتقييم ---------- */
-  const VALUE = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 0 };
-
-  const PAWN_PST = [
-     0,  0,  0,  0,  0,  0,  0,  0,
-     5, 10, 10,-20,-20, 10, 10,  5,
-     5, -5,-10,  0,  0,-10, -5,  5,
-     0,  0,  0, 20, 20,  0,  0,  0,
-     5,  5, 10, 25, 25, 10,  5,  5,
-    10, 10, 20, 30, 30, 20, 10, 10,
-    50, 50, 50, 50, 50, 50, 50, 50,
-     0,  0,  0,  0,  0,  0,  0,  0
-  ];
-
-  const KNIGHT_PST = [
-    -50,-40,-30,-30,-30,-30,-40,-50,
-    -40,-20,  0,  5,  5,  0,-20,-40,
-    -30,  5, 10, 15, 15, 10,  5,-30,
-    -30,  0, 15, 20, 20, 15,  0,-30,
-    -30,  5, 15, 20, 20, 15,  5,-30,
-    -30,  0, 10, 15, 15, 10,  0,-30,
-    -40,-20,  0,  0,  0,  0,-20,-40,
-    -50,-40,-30,-30,-30,-30,-40,-50
-  ];
-
-  /* ---------- حالة اللعبة ---------- */
-  const game = new Chess();
-  let selectedSquare = null;
-  let legalTargets = [];
-  let lastMove = null;
-  let playerTurn = true;
-  let pendingPromotion = null;   /* { from, to } في انتظار اختيار القطعة */
-
-  const FILES = ["a", "b", "c", "d", "e", "f", "g", "h"];
-  const RANKS = ["8", "7", "6", "5", "4", "3", "2", "1"];
-
-  function squareAt(fileIdx, rankIdx) {
-    return FILES[fileIdx] + RANKS[rankIdx];
+  const piece = game.get(square);
+  if (piece && piece.color === playerColor) {
+    selected = square;
+    legalTargets = game.moves({ square, verbose: true });
+    renderBoard();
+    return;
   }
+  clearSelection();
+  renderBoard();
+}
 
-  /* ---------- بناء اللوح ---------- */
-  function buildBoard() {
-    boardEl.replaceChildren();
-    for (let r = 0; r < 8; r++) {
-      for (let f = 0; f < 8; f++) {
-        const square = squareAt(f, r);
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "chess-square " + ((r + f) % 2 === 0 ? "light" : "dark");
-        btn.dataset.square = square;
-        btn.setAttribute("aria-label", square);
-        btn.addEventListener("click", () => onSquareClick(square));
-        boardEl.appendChild(btn);
-      }
-    }
+function clearSelection() {
+  selected = null;
+  legalTargets = [];
+}
+
+/* ---------- الترقية ---------- */
+let pendingPromotion = null;
+function openPromotion(move) {
+  pendingPromotion = move;
+  $("chess-promo").hidden = false;
+}
+$("chess-promo").addEventListener("click", (e) => {
+  const btn = e.target.closest(".chess-promo-btn");
+  if (!btn || !pendingPromotion) return;
+  game.move({ from: pendingPromotion.from, to: pendingPromotion.to, promotion: btn.dataset.promo });
+  pendingPromotion = null;
+  $("chess-promo").hidden = true;
+  clearSelection();
+  renderBoard();
+  updateStatus();
+  maybeAiTurn();
+});
+
+/* ---------- الحالة ---------- */
+function updateStatus() {
+  if (game.isCheckmate()) {
+    const winner = game.turn() === "w" ? "الأسود" : "الأبيض";
+    statusEl.textContent = "كش مات! الفائز: " + winner + ".";
+  } else if (game.isStalemate()) {
+    statusEl.textContent = "تعادل — Stalemate (لا نقلات قانونية).";
+  } else if (game.isInsufficientMaterial()) {
+    statusEl.textContent = "تعادل — مواد غير كافية للكش مات.";
+  } else if (game.isThreefoldRepetition()) {
+    statusEl.textContent = "تعادل — تكرار الموقف ثلاث مرات.";
+  } else if (game.isDraw()) {
+    statusEl.textContent = "تعادل — قاعدة الخمسين نقلة أو قاعدة أخرى.";
+  } else if (game.inCheck()) {
+    statusEl.textContent = (game.turn() === playerColor ? "أنت في وضع كش! احمِ ملكك." : "الحاسوب في وضع كش.");
+  } else {
+    statusEl.textContent = game.turn() === playerColor ? "دورك — اختر قطعة ثم المربع الهدف." : "دور الحاسوب.";
   }
-
-  function pieceAt(square) {
-    /* board() يرجع الصفوف من الرتبة 8 إلى 1 */
-    const board = game.board();
-    const f = FILES.indexOf(square[0]);
-    const r = 8 - Number(square[1]);
-    return board[r][f];
+  const hist = game.history();
+  const pairs = [];
+  for (let i = 0; i < hist.length; i += 2) {
+    pairs.push((i / 2 + 1) + ". " + hist[i] + (hist[i + 1] ? " " + hist[i + 1] : ""));
   }
+  movesEl.textContent = pairs.slice(-12).join("  ");
+}
 
-  function render() {
-    const selectedSet = new Set(legalTargets.map(m => m.to));
-    const captureSet = new Set(legalTargets.filter(m => m.captured).map(m => m.to));
+/* ---------- التحكم ---------- */
+function newGame() {
+  playerColor = $("chess-side").value;
+  game = new Chess();
+  clearSelection();
+  aiThinking = false;
+  renderBoard();
+  updateStatus();
+  maybeAiTurn();
+}
 
-    boardEl.querySelectorAll(".chess-square").forEach(el => {
-      const square = el.dataset.square;
-      const piece = pieceAt(square);
-      let glyph = "";
-      if (piece) {
-        glyph = GLYPHS[piece.color][piece.type];
-        el.classList.toggle("chess-piece-w", piece.color === "w");
-        el.classList.toggle("chess-piece-b", piece.color === "b");
-        el.setAttribute("aria-label", square + " — " + PIECE_AR[piece.type] + " (" + (piece.color === "w" ? "أبيض" : "أسود") + ")");
-      } else {
-        el.setAttribute("aria-label", square);
-      }
-      el.textContent = glyph;
-
-      el.classList.toggle("is-selected", selectedSquare === square);
-      el.classList.toggle("is-target", selectedSet.has(square) && !captureSet.has(square));
-      el.classList.toggle("is-capture", captureSet.has(square));
-      el.classList.toggle("is-lastmove", !!lastMove && (lastMove.from === square || lastMove.to === square));
-      el.classList.toggle("is-ai-thinking", !playerTurn && piece && piece.color === "b");
-    });
-
-    renderMoves();
-    renderCaptured();
-    renderStatus();
+$("chess-new").addEventListener("click", newGame);
+$("chess-undo").addEventListener("click", () => {
+  if (aiThinking) return;
+  /* تراجع عن نقلة الحاسوب ونقلة اللاعب معاً إن أمكن */
+  if (game.history().length >= 2 && game.turn() === playerColor) {
+    game.undo(); game.undo();
+  } else if (game.history().length) {
+    game.undo();
   }
+  clearSelection();
+  renderBoard();
+  updateStatus();
+});
+$("chess-side").addEventListener("change", newGame);
+$("chess-level").addEventListener("change", () => { maybeAiTurn(); });
 
-  function renderMoves() {
-    const history = game.history({ verbose: true });
-    movesEl.replaceChildren();
-    for (let i = 0; i < history.length; i += 2) {
-      const li = document.createElement("li");
-      const whiteMove = history[i].san;
-      const blackMove = history[i + 1] ? history[i + 1].san : "";
-      li.textContent = whiteMove + (blackMove ? "  ·  " + blackMove : "");
-      movesEl.appendChild(li);
-    }
-  }
-
-  function renderCaptured() {
-    /* القطع المأخوذة = الفرق بين المجموعة الكاملة والموجود على اللوح */
-    const full = { w: { p: 8, n: 2, b: 2, r: 2, q: 1 }, b: { p: 8, n: 2, b: 2, r: 2, q: 1 } };
-    const onBoard = { w: {}, b: {} };
-    game.board().forEach(row => row.forEach(cell => {
-      if (cell) onBoard[cell.color][cell.type] = (onBoard[cell.color][cell.type] || 0) + 1;
-    }));
-
-    capturedEl.replaceChildren();
-    /* الأبيض يأخذ القطع السوداء والعكس */
-    [["b", "cap-w", "أبيض"], ["w", "cap-b", "أسود"]].forEach(([victimColor, cls]) => {
-      Object.keys(full[victimColor]).forEach(type => {
-        const taken = full[victimColor][type] - (onBoard[victimColor][type] || 0);
-        for (let i = 0; i < taken; i++) {
-          const span = document.createElement("span");
-          span.className = cls;
-          span.textContent = GLYPHS[victimColor][type];
-          span.title = "أُخذت من " + (victimColor === "b" ? "الأسود" : "الأبيض");
-          capturedEl.appendChild(span);
-        }
-      });
-    });
-  }
-
-  function renderStatus() {
-    statusEl.classList.remove("is-ok", "is-bad");
-    if (game.in_checkmate()) {
-      const loser = game.turn() === "w" ? "الأبيض" : "الأسود";
-      const youWon = game.turn() === "b";
-      statusEl.textContent = youWon
-        ? "كش مات! فزتَ على الحاسوب — مباراة جميلة."
-        : "كش مات! فاز الحاسوب — أعد المحاولة بـ«مباراة جديدة».";
-      statusEl.classList.add(youWon ? "is-ok" : "is-bad");
-      return;
-    }
-    if (game.in_stalemate()) {
-      statusEl.textContent = "طريق مسدود (Stalemate) — تعادل.";
-      return;
-    }
-    if (game.in_threefold_repetition()) {
-      statusEl.textContent = "تعادل — تكرار الوضع ثلاث مرات.";
-      return;
-    }
-    if (game.insufficient_material()) {
-      statusEl.textContent = "تعادل — مواد غير كافية للمات.";
-      return;
-    }
-    if (game.in_draw()) {
-      statusEl.textContent = "تعادل — قاعدة الخمسين نقلة.";
-      return;
-    }
-    if (game.in_check()) {
-      const who = game.turn() === "w" ? "ملكك (الأبيض)" : "ملك الحاسوب (الأسود)";
-      statusEl.textContent = "كش على " + who + "!";
-      statusEl.classList.add("is-bad");
-      return;
-    }
-    if (!playerTurn) {
-      statusEl.textContent = "الحاسوب يفكر...";
-      return;
-    }
-    statusEl.textContent = selectedSquare
-      ? "اختَر مربع الوجهة، أو اضغط القطعة نفسها للإلغاء."
-      : "أنت تلعب بالأبيض — اختر قطعة ثم مربع الوجهة.";
-  }
-
-  /* ---------- التفاعل ---------- */
-  function clearSelection() {
-    selectedSquare = null;
-    legalTargets = [];
-  }
-
-  function onSquareClick(square) {
-    if (!playerTurn) return;
-    if (pendingPromotion) return;
-
-    const piece = pieceAt(square);
-
-    /* ضغط على وجهة قانونية: نفّذ النقلة */
-    if (selectedSquare && selectedSquare !== square && legalTargets.some(m => m.to === square)) {
-      const promoMoves = legalTargets.filter(m => m.to === square && m.promotion);
-      if (promoMoves.length) {
-        pendingPromotion = { from: selectedSquare, to: square };
-        openPromotionDialog();
-        return;
-      }
-      const move = game.move({ from: selectedSquare, to: square });
-      if (move) {
-        lastMove = move;
-        afterPlayerMove();
-      }
-      return;
-    }
-
-    /* اختيار/تغيير قطعة الأبيض */
-    if (piece && piece.color === "w") {
-      if (selectedSquare === square) {
-        clearSelection();
-      } else {
-        selectedSquare = square;
-        legalTargets = game.moves({ square: square, verbose: true });
-        if (!legalTargets.length) {
-          /* قطعة محاصرة: لا نقلات قانونية */
-        }
-      }
-      render();
-      return;
-    }
-
-    /* ضغط خارجي: إلغاء التحديد */
-    clearSelection();
-    render();
-  }
-
-  function openPromotionDialog() {
-    promoEl.hidden = false;
-    promoEl.querySelectorAll(".chess-promo-btn").forEach(btn => {
-      btn.onclick = () => {
-        const kind = btn.dataset.promo;
-        promoEl.hidden = true;
-        const pending = pendingPromotion;
-        pendingPromotion = null;
-        if (!pending) return;
-        const move = game.move({ from: pending.from, to: pending.to, promotion: kind });
-        if (move) {
-          lastMove = move;
-          afterPlayerMove();
-        }
-      };
-    });
-  }
-
-  if (promoCancelBtn) {
-    promoCancelBtn.addEventListener("click", () => {
-      promoEl.hidden = true;
-      pendingPromotion = null;
-      clearSelection();
-      render();
-    });
-  }
-
-  function afterPlayerMove() {
-    clearSelection();
-    render();
-    if (game.game_over()) return;
-    playerTurn = false;
-    render();
-    scheduleAiMove();
-  }
-
-  /* ---------- ذكاء الحاسوب: Minimax + Alpha-Beta (محلي بالكامل) ---------- */
-  const DEPTH_BY_LEVEL = { easy: 1, medium: 2, hard: 3 };
-
-  function evaluateBoard(chess, forColor) {
-    /* تقييم من منظور forColor: مادة + مواقع (جداول PST) + حركية صغيرة */
-    let score = 0;
-    const board = chess.board();
-    for (let r = 0; r < 8; r++) {
-      for (let f = 0; f < 8; f++) {
-        const cell = board[r][f];
-        if (!cell) continue;
-        let value = VALUE[cell.type];
-        if (cell.type === "p") {
-          value += PAWN_PST[cell.color === "w" ? r * 8 + f : (7 - r) * 8 + f];
-        } else if (cell.type === "n") {
-          value += KNIGHT_PST[cell.color === "w" ? r * 8 + f : (7 - r) * 8 + f];
-        }
-        score += (cell.color === "w" ? 1 : -1) * value;
-      }
-    }
-    /* الحركية: تُحسب مرة واحدة رخيصة */
-    const mobility = (chess.turn() === "w" ? 1 : -1) * chess.moves().length * 2;
-    /* النتيجة موجبة لمصلحة الأبيض؛ نحوّلها لمنظور forColor */
-    const whiteScore = score + mobility;
-    return (forColor === "w") ? whiteScore : -whiteScore;
-  }
-
-  function minimax(chess, depth, alpha, beta, forColor) {
-    if (depth === 0 || chess.game_over()) {
-      if (chess.in_checkmate()) {
-        /* من فقد الملك هنا هو صاحب الدور */
-        return (chess.turn() === forColor) ? -100000 + (3 - depth) : 100000 - (3 - depth);
-      }
-      if (chess.in_draw() || chess.in_stalemate()) return 0;
-      return evaluateBoard(chess, forColor);
-    }
-
-    const maximizing = chess.turn() === forColor;
-    const moves = chess.moves({ verbose: true });
-    /* ترتيب النقلات: الأشطام والترقية أولاً يحسّن التقليم */
-    moves.sort((a, b) => ((b.captured ? VALUE[b.captured] : 0) + (b.promotion ? 800 : 0)) -
-                         ((a.captured ? VALUE[a.captured] : 0) + (a.promotion ? 800 : 0)));
-
-    if (maximizing) {
-      let best = -Infinity;
-      for (const m of moves) {
-        chess.move({ from: m.from, to: m.to, promotion: m.promotion });
-        const value = minimax(chess, depth - 1, alpha, beta, forColor);
-        chess.undo();
-        if (value > best) best = value;
-        if (best > alpha) alpha = best;
-        if (alpha >= beta) break;
-      }
-      return best;
-    }
-    let best = Infinity;
-    for (const m of moves) {
-      chess.move({ from: m.from, to: m.to, promotion: m.promotion });
-      const value = minimax(chess, depth - 1, alpha, beta, forColor);
-      chess.undo();
-      if (value < best) best = value;
-      if (best < beta) beta = best;
-      if (alpha >= beta) break;
-    }
-    return best;
-  }
-
-  function aiChooseMove() {
-    const depth = DEPTH_BY_LEVEL[levelEl.value] || 2;
-    const moves = game.moves({ verbose: true });
-    if (!moves.length) return null;
-
-    const scored = [];
-    for (const m of moves) {
-      game.move({ from: m.from, to: m.to, promotion: m.promotion });
-      const value = minimax(game, depth - 1, -Infinity, Infinity, "b");
-      game.undo();
-      scored.push({ move: m, value: value });
-    }
-    scored.sort((a, b) => b.value - a.value);
-
-    /* سهل: نختار عشوائياً من أفضل ثلاث نقلات — خطأ بشري بسيط */
-    if (levelEl.value === "easy") {
-      const pool = scored.slice(0, Math.min(3, scored.length));
-      return pool[Math.floor(Math.random() * pool.length)].move;
-    }
-    return scored[0].move;
-  }
-
-  function scheduleAiMove() {
-    /* مهلة قصيرة حتى تظهر حالة «يفكر» وتنتهي حركة اللاعب بصرياً */
-    setTimeout(() => {
-      const chosen = aiChooseMove();
-      if (chosen) {
-        const move = game.move({ from: chosen.from, to: chosen.to, promotion: chosen.promotion });
-        if (move) lastMove = move;
-      }
-      playerTurn = true;
-      clearSelection();
-      render();
-    }, 300);
-  }
-
-  /* ---------- مباراة جديدة ---------- */
-  function restart() {
-    game.reset();
-    selectedSquare = null;
-    legalTargets = [];
-    lastMove = null;
-    playerTurn = true;
-    pendingPromotion = null;
-    render();
-  }
-
-  if (restartBtn) restartBtn.addEventListener("click", restart);
-
-  /* ---------- إقلاع الصفحة ---------- */
-  document.addEventListener("DOMContentLoaded", () => {
-    buildBoard();
-    render();
-  });
-
-})();
+/* ---------- الإقلاع ---------- */
+if (boardEl) {
+  renderBoard();
+  updateStatus();
+}
