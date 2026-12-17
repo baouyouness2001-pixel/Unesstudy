@@ -166,8 +166,8 @@ function pdfOnServer(chap){
   }
 }
 
-/* إعدادات فصول Algorithmique وملخصات PDF (مصدر واحد للمسارات) — فصلان فقط:
-   الفصل الثالث (Les boucles) غير مدرج عمداً؛ ولا يُضاف أي فصل إلا من ملف PDF موجود. */
+/* إعدادات فصول Algorithmique وملخصات PDF (مصدر واحد للمسارات — شابتران فقط:
+   الفقرات المتوفرة في ملخصات الموقع الرسمية Resume_Algo_Chap1 وChap2) */
 const ALGO_CHAPTERS_CFG = [
   {
     id: "algo-chap1",
