@@ -45,7 +45,13 @@ test.describe("Unesstudy UI smoke checks", () => {
     await page.locator("#uness-ai-close").click();
     await expect(page.locator("#uness-ai-panel")).toBeHidden();
     await expect(page.locator(".soon")).toContainText("البحث داخل الموقع");
-    await expect(page.locator(".soon")).toContainText("خوارزميات وبرمجة بلغة C");
+    /* خمس بطاقات مسارات: مفتوحتان + ثلاث مقفولة */
+    await expect(page.locator("#spaces-grid .space-card")).toHaveCount(5);
+    await expect(page.locator("#space-algebre-card")).toContainText("مفتوح");
+    await expect(page.locator("#space-algo-card")).toContainText("Algorithmique & Programmation en C");
+    await expect(page.locator("#spaces-grid .space-card-locked")).toHaveCount(3);
+    await expect(page.locator(".quick-links")).toContainText("الشطرنج");
+    await expect(page.locator(".soon")).not.toContainText("خوارزميات وبرمجة بلغة C");
     await expect(page.locator(".soon")).toContainText("قارئ الصور");
     await expect(page.locator(".soon")).toContainText("فهم الصوت");
     await expect(page.locator(".soon")).toContainText("تحويل PDF إلى ملخص أو QCM وتمارين");
@@ -197,7 +203,7 @@ test.describe("Unesstudy UI smoke checks", () => {
     await page.locator("#name-input").fill("Signout Tester");
     await page.locator("#start-btn").click();
     await expect(page.locator("#home")).toBeVisible({ timeout: 10000 });
-    await page.locator("#menu-btn").click();
+    /* الملف الشخصي الآن في الهيدر مباشرة (تحت شريط واتساب) */
     await page.locator("#menu-profile-trigger").click();
     await expect(page.locator("#menu-logout")).toBeVisible();
     await page.evaluate(() => { window.confirm = () => true; });
@@ -221,7 +227,6 @@ test.describe("Unesstudy UI smoke checks", () => {
     await page.locator("#name-input").fill("Profile Tester");
     await page.locator("#start-btn").click();
     await expect(page.locator("#home")).toBeVisible({ timeout: 10000 });
-    await page.locator("#menu-btn").click();
     await page.locator("#menu-profile-trigger").click();
     await expect(page.locator("#profile-name-input")).toBeVisible();
     await expect(page.locator("#menu-delete-account")).toBeVisible();
@@ -251,7 +256,6 @@ test.describe("Unesstudy UI smoke checks", () => {
     await page.locator("#name-input").fill("Delete Tester");
     await page.locator("#start-btn").click();
     await expect(page.locator("#home")).toBeVisible({ timeout: 10000 });
-    await page.locator("#menu-btn").click();
     await page.locator("#menu-profile-trigger").click();
     await expect(page.locator("#profile-delete-note")).toContainText("محادثاتك المحفوظة");
     await expect(page.locator("#profile-delete-note")).toContainText("قد لا تتمكن من الوصول إليها");
@@ -565,7 +569,7 @@ test.describe("Unesstudy AI chat world (redesign)", () => {
 
 });
 
-test.describe("Algorithmique & Programmation space", () => {
+test.describe("Algorithmique & Programmation en C space", () => {
   test.beforeEach(async ({ page }) => {
     // This suite tests the app itself, not the visitor maintenance overlay.
     await page.route("**/js/maintenance.js", route => route.fulfill({
@@ -573,51 +577,137 @@ test.describe("Algorithmique & Programmation space", () => {
     }));
   });
 
-  test("home shows both space cards and algo hub has open Algo + locked C", async ({ page }) => {
+  test("home algo card opens the hub with two chapters and a locked Langage C space", async ({ page }) => {
     test.setTimeout(60000);
     await page.setViewportSize({ width: 1365, height: 900 });
     await page.goto(`${BASE_URL}/`);
     await page.locator("#name-input").fill("Algo Tester");
     await page.locator("#start-btn").click();
     await expect(page.locator("#home")).toBeVisible({ timeout: 10000 });
-    await expect(page.locator("#space-algebre-card")).toBeVisible();
-    await expect(page.locator("#space-algo-card")).toBeVisible();
 
     await page.locator("#space-algo-card").click();
     await expect(page).toHaveURL(/algo\.html/);
-    await expect(page.locator("#hub-algo-btn")).toBeVisible();
-    await expect(page.locator("#hub-c-btn")).toBeVisible();
+    await expect(page.locator(".al-hub-chap[data-chap]")).toHaveCount(2);
+    await expect(page.locator("#algo-langage-c-btn")).toBeVisible();
 
-    await page.locator("#hub-c-btn").click();
+    await page.locator("#algo-langage-c-btn").click();
     await expect(page.locator("#algo-c-modal")).toBeVisible();
     await expect(page.locator("#algo-c-modal")).toContainText("اطلب فتحه");
     await page.locator("#algo-c-close").click();
+    await expect(page.locator("#algo-c-modal")).toHaveCount(0);
+  });
 
-    await page.locator("#hub-algo-btn").click();
-    await expect(page.locator(".algo-header-card")).toContainText("Prof Y. FARHAOUI");
-    await expect(page.locator('a[download][href*="Resume_Algo_Chap1_Youness_Baou.pdf"]')).toBeVisible();
+  test("chapter 1 renders PDF content, exercises and QCM — and has no code editor", async ({ page }) => {
+    await page.goto(`${BASE_URL}/algo.html?view=chapter&chap=algo-chap1`);
+    await expect(page.locator(".algo-header-card")).toContainText("Les éléments de base d'un algorithme");
+    await expect(page.locator("a#algo-pdf-dl")).toHaveAttribute("href", /Resume_Algo_Chap1_Youness_Baou\.pdf/);
+    await expect(page.locator(".al-lesson")).toHaveCount(3);
+    await expect(page.locator(".al-code").first()).toContainText("Algorithme Titre_du_probleme");
+    await expect(page.locator(".al-note").first()).toContainText("شرح بالعربية");
 
-    const circles = page.locator(".path-circle");
-    await expect(circles.nth(0)).not.toBeDisabled();
-    await expect(circles.nth(1)).toBeDisabled();
+    const ex = page.locator(".al-ex").first();
+    await expect(ex).toContainText("TD1 Ex1");
+    await ex.locator(".al-show-sol").click();
+    await expect(ex.locator(".al-explain")).toBeVisible();
+    await expect(ex.locator(".al-explain")).toContainText("A=6");
 
-    await circles.nth(0).click();
-    await expect(page.locator("#ide-run")).toBeVisible();
-    await page.locator("#ide-run").click();
-    await expect(page.locator("#ide-console")).toContainText("Bienvenue en Algorithmique");
-    await expect(page.locator("#ide-flow svg")).toBeVisible();
+    await page.locator(".al-qcm-choice").first().click();
+    await expect(page.locator(".al-qcm-choice.is-correct").first()).toBeVisible();
+    await expect(page.locator(".al-qcm-explain").first()).toBeVisible();
+
+    /* لا يوجد أي محرر أكواد تفاعلي */
+    await expect(page.locator("#ide-run")).toHaveCount(0);
+    await expect(page.locator("#ide-console")).toHaveCount(0);
+    await expect(page.locator(".ide-textarea")).toHaveCount(0);
+  });
+
+  test("chapter 2 renders structures alternatives content and QCM", async ({ page }) => {
+    await page.goto(`${BASE_URL}/algo.html?view=chapter&chap=algo-chap2`);
+    await expect(page.locator(".algo-header-card")).toContainText("Les Structures Alternatives");
+    await expect(page.locator("a#algo-pdf-dl")).toHaveAttribute("href", /Resume_Algo_Chap2_Youness_Baou\.pdf/);
+    await expect(page.locator(".al-lesson")).toHaveCount(3);
+    await expect(page.locator(".al-code").nth(1)).toContainText("Selon age Faire");
+    await expect(page.locator(".al-ex")).toHaveCount(3);
+    await expect(page.locator(".al-ex").first()).toContainText("TD2 Ex4");
+  });
+
+  test("only two algo chapters are registered site-wide", async ({ page }) => {
+    await page.goto(`${BASE_URL}/algo.html`);
+    await expect(page.locator(".al-hub-chap[data-chap=\"algo-chap1\"]")).toBeVisible();
+    await expect(page.locator(".al-hub-chap[data-chap=\"algo-chap2\"]")).toBeVisible();
+    await expect(page.locator(".al-hub-chap[data-chap=\"algo-chap3\"]")).toHaveCount(0);
   });
 
   test("algo space has no horizontal overflow on mobile and desktop", async ({ page }) => {
     for (const width of [390, 1365]) {
       await page.setViewportSize({ width, height: 844 });
-      await page.goto(`${BASE_URL}/algo.html?view=path`);
-      await expect(page.locator(".algo-header-card")).toBeVisible();
+      await page.goto(`${BASE_URL}/algo.html`);
+      await expect(page.locator(".hub-title")).toBeVisible();
       const m = await page.evaluate(() => ({
         w: document.documentElement.clientWidth,
         sw: document.documentElement.scrollWidth
       }));
       expect(m.sw).toBeLessThanOrEqual(m.w + 1);
     }
+  });
+});
+
+test.describe("Chess game", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.route("**/js/maintenance.js", route => route.fulfill({
+      status: 200, contentType: "application/javascript", body: ""
+    }));
+  });
+
+  test("board renders 64 squares and a legal move lets the AI reply", async ({ page }) => {
+    test.setTimeout(60000);
+    await page.setViewportSize({ width: 1365, height: 900 });
+    await page.goto(`${BASE_URL}/chess.html`);
+    await expect(page.locator(".chess-sq")).toHaveCount(64);
+    await expect(page.locator("#chess-level")).toBeVisible();
+    await expect(page.locator("#chess-level")).toHaveValue("medium");
+
+    /* نقر البيدق e2 ثم e4 */
+    await page.locator(".chess-sq[data-square='e2']").click();
+    await expect(page.locator(".chess-sq[data-square='e2']")).toHaveClass(/is-selected/);
+    await expect(page.locator(".chess-sq.is-target")).not.toHaveCount(0);
+    await page.locator(".chess-sq[data-square='e4']").click();
+
+    /* رد الحاسوب خلال مهلة معقولة */
+    await expect(page.locator("#chess-moves")).toContainText("e4", { timeout: 30000 });
+    await expect.poll(async () =>
+      page.locator("#chess-moves").textContent().then(t => (t || "").trim().split(/\s{2,}/).pop().includes("."))
+    ).toBe(true);
+    await expect(page.locator("#chess-status")).toContainText("دورك");
+  });
+
+  test("undo, new game with black side and difficulty options work", async ({ page }) => {
+    test.setTimeout(60000);
+    await page.goto(`${BASE_URL}/chess.html`);
+    for (const value of ["easy", "medium", "hard"]) {
+      await page.locator("#chess-level").selectOption(value);
+      await expect(page.locator("#chess-level")).toHaveValue(value);
+    }
+    await page.locator("#chess-new").click();
+    await expect(page.locator(".chess-sq")).toHaveCount(64);
+
+    await page.locator("#chess-side").selectOption("b");
+    /* اللاعب بالأسود: الحاسوب (الأبيض) يبدأ */
+    await expect.poll(async () =>
+      page.locator("#chess-moves").textContent().then(t => (t || "").length > 0)
+    ).toBe(true);
+    await page.locator("#chess-undo").click();
+    await expect(page.locator("#chess-status")).toBeVisible();
+  });
+
+  test("chess page has no horizontal overflow on mobile", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`${BASE_URL}/chess.html`);
+    await expect(page.locator(".chess-board")).toBeVisible();
+    const m = await page.evaluate(() => ({
+      w: document.documentElement.clientWidth,
+      sw: document.documentElement.scrollWidth
+    }));
+    expect(m.sw).toBeLessThanOrEqual(m.w + 1);
   });
 });
