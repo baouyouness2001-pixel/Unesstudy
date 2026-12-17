@@ -1,16 +1,23 @@
+Mermaid 11.12.3 — RETIRED (flowchart tool removed from Uness Tools; vendor files deleted)
+PDF.js (pdfjs-dist) 4.10.38 — RETIRED (local PDF reader removed; engine files deleted; cmaps/standard_fonts data folders are inert leftovers pending bulk git cleanup)
 pdf-lib 1.17.1 — MIT
 JSZip 3.10.1 — MIT OR GPL-3.0-or-later; distributed under MIT terms
+DOMPurify 3.3.1 — Apache-2.0 OR MPL-2.0; distributed under Apache-2.0 terms (retained for future sanitizing needs; not currently lazy-loaded)
 Fuse.js 7.5.0 — Apache-2.0
 Chart.js 4.5.1 — MIT
-PapaParse 5.4.1 — MIT
-QRCode.js 1.0.0 (davidshimjs) — MIT
-Exifr 7.1.1 (full UMD build) — MIT
 MathJax 3.2.2 (TeX-to-SVG component bundle) — Apache-2.0; KaTeX remains the primary renderer.
-KaTeX is already vendored separately at vendor/katex/ (MIT); it is retained as the site's primary math renderer.
+Tesseract.js 6.0.1 — RETIRED (OCR tool removed; vendor files deleted)
+Highlight.js 11.11.1 — RETIRED (code viewer removed; vendor files deleted)
 
-Removed from this bundle (no longer referenced by any page):
-- Mermaid 11.12.3 (flowchart generator tool removed)
-- PDF.js 4.10.38 (local PDF reader tool removed)
-- Tesseract.js 6.0.1 + language data (OCR tool removed)
-- Highlight.js 11.11.1 (code viewer tool removed)
-- DOMPurify 3.3.1 (only used by Mermaid/Highlight.js loaders)
+New locally hosted libraries (top level):
+chess.js 1.4.0 — BSD-2-Clause — vendor/chess/chess.esm.min.js (chess rules engine for chess.html)
+Papa Parse 5.5.3 — MIT — vendor/papaparse/papaparse.min.js (CSV parsing/merging in Uness Tools)
+QRCode.js 1.0.0 — MIT — vendor/qrcodejs/qrcode.min.js (QR code generator in Uness Tools)
+
+Stockfish decision: Stockfish (and its WASM builds) is GPL-3.0. The site's original code is
+Apache-2.0; bundling Stockfish would impose GPL terms on the combined distribution. The chess
+opponent is therefore an original Minimax (Alpha-Beta) implementation in js/chess-game.js, and
+move legality is validated by chess.js. No Stockfish file is bundled, and no LLM/remote service
+is used to validate moves.
+
+KaTeX is already vendored separately at vendor/katex/ (MIT); it is retained as the site's primary math renderer.
