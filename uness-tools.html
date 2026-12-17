@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://www.gstatic.com https://apis.google.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://firebaseinstallations.googleapis.com https://firebaselogging.googleapis.com https://uness-ai-backend.baouyouness2001.workers.dev; frame-src https://unesstudy.firebaseapp.com https://accounts.google.com; form-action 'self'; upgrade-insecure-requests">
-  <meta name="description" content="Uness Tools — أدوات تعليمية مجانية ومحلية للرياضيات والملفات والرسوم البيانية.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'wasm-unsafe-eval' https://www.gstatic.com https://apis.google.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://firebaseinstallations.googleapis.com https://firebaselogging.googleapis.com https://uness-ai-backend.baouyouness2001.workers.dev; worker-src 'self' blob:; frame-src https://unesstudy.firebaseapp.com https://accounts.google.com; form-action 'self'; upgrade-insecure-requests">
+  <meta name="description" content="Uness Tools — أدوات تعليمية مجانية ومحلية للرياضيات والملفات والرسوم البيانية ورموز QR.">
   <title>Uness Tools — مختبر الأدوات | Unesstudy</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="stylesheet" href="vendor/fonts/fonts.css">
@@ -39,17 +39,19 @@
     <nav class="ut-jump" aria-label="أقسام الأدوات">
       <a href="#ut-search">البحث</a>
       <a href="#ut-math">الرياضيات</a>
+      <a href="#ut-merge">دمج الملفات</a>
+      <a href="#ut-csv">CSV</a>
+      <a href="#ut-qr">رمز QR</a>
+      <a href="#ut-image">الصور</a>
+      <a href="#ut-plot">رسم الدوال</a>
       <a href="#ut-chart">الرسوم البيانية</a>
       <a href="#ut-files">الملفات</a>
-      <a href="#ut-qr">رمز QR</a>
-      <a href="#ut-exif">معلومات الصورة</a>
-      <a href="#ut-chess">الشطرنج</a>
     </nav>
 
     <div class="ut-grid">
       <section class="ut-card card" id="ut-search">
         <div class="ut-card-head"><span class="ut-icon">⌕</span><div><h2>البحث الذكي داخل الدروس</h2><p>Fuse.js — يبحث في الدروس المتاحة ومسار الخوارزميات.</p></div></div>
-        <div class="ut-controls"><input id="ut-search-query" type="search" placeholder="مثال: applications, polynômes, alternatives..." autocomplete="off"><button class="btn btn-primary" id="ut-search-button">ابحث</button></div>
+        <div class="ut-controls"><input id="ut-search-query" type="search" placeholder="مثال: applications, polynômes, Selon..." autocomplete="off"><button class="btn btn-primary" id="ut-search-button">ابحث</button></div>
         <p class="ut-status" id="ut-search-status" role="status">سيتم تجهيز فهرس الدروس عند أول عملية بحث.</p>
         <div id="ut-search-results" class="ut-results" aria-live="polite"></div>
       </section>
@@ -62,65 +64,91 @@
         <p class="ut-status" id="ut-math-status" role="status"></p>
       </section>
 
+      <section class="ut-card card" id="ut-merge">
+        <div class="ut-card-head"><span class="ut-icon">⊕</span><div><h2>دمج الملفين في ملف واحد</h2><p>اختَر الملف الأول والملف الثاني ثم اضغط دمج — يعمل محلياً بالكامل ولا يُرفع أي ملف.</p></div></div>
+        <div class="ut-merge-grid">
+          <div class="ut-merge-slot">
+            <label class="ut-field-label" for="ut-merge-file-a">الملف الأول</label>
+            <input id="ut-merge-file-a" type="file">
+            <span class="ut-merge-name" id="ut-merge-name-a">لم يتم الاختيار</span>
+          </div>
+          <div class="ut-merge-slot">
+            <label class="ut-field-label" for="ut-merge-file-b">الملف الثاني</label>
+            <input id="ut-merge-file-b" type="file">
+            <span class="ut-merge-name" id="ut-merge-name-b">لم يتم الاختيار</span>
+          </div>
+        </div>
+        <div class="ut-controls">
+          <select id="ut-merge-mode" aria-label="نوع الدمج">
+            <option value="auto">تلقائي (حسب نوع الملفين)</option>
+            <option value="pdf">دمج PDF + PDF</option>
+            <option value="csv">دمج CSV + CSV (صفوف)</option>
+            <option value="text">دمج نصي TXT/MD</option>
+          </select>
+          <button class="btn btn-primary" id="ut-merge-run">دمج وتنزيل</button>
+        </div>
+        <p class="ut-status" id="ut-merge-status" role="status">الأنواع المدعومة: PDF مع PDF، CSV مع CSV، نص TXT/MD مع نص. يجب أن يكون الملفان من نفس النوع.</p>
+      </section>
+
+      <section class="ut-card card" id="ut-csv">
+        <div class="ut-card-head"><span class="ut-icon">▦</span><div><h2>قارئ وتحويل CSV</h2><p>Papa Parse — قراءة جدول CSV وتحويله إلى JSON محلياً.</p></div></div>
+        <label class="ut-file-label" for="ut-csv-file">اختَر ملف CSV</label>
+        <input id="ut-csv-file" type="file" accept=".csv,text/csv">
+        <div class="ut-controls"><button class="btn btn-soft" id="ut-csv-download" disabled>تنزيل JSON</button></div>
+        <div class="ut-output ut-csv-output" id="ut-csv-output" aria-live="polite"></div>
+        <p class="ut-status" id="ut-csv-status" role="status">اختَر ملفاً لعرض أول الصفوف.</p>
+      </section>
+
+      <section class="ut-card card" id="ut-qr">
+        <div class="ut-card-head"><span class="ut-icon">▩</span><div><h2>مولّد رمز QR</h2><p>QRCode.js — حوّل رابطاً أو نصاً إلى رمز QR محلياً ونزّله PNG.</p></div></div>
+        <textarea id="ut-qr-input" rows="2" dir="ltr" spellcheck="false">https://baouyouness2001-pixel.github.io/Unesstudy/</textarea>
+        <div class="ut-controls"><button class="btn btn-primary" id="ut-qr-render">إنشاء الرمز</button><button class="btn btn-soft" id="ut-qr-download" disabled>تنزيل PNG</button></div>
+        <div class="ut-output ut-qr-stage" id="ut-qr-output" aria-live="polite"></div>
+        <p class="ut-status" id="ut-qr-status" role="status"></p>
+      </section>
+
+      <section class="ut-card card" id="ut-image">
+        <div class="ut-card-head"><span class="ut-icon">▣</span><div><h2>مختبر الصور</h2><p>تدوير، قلب، تدرّج رمادي، وتصغير — كلها داخل متصفحك بلا أي رفع.</p></div></div>
+        <label class="ut-file-label" for="ut-image-file">اختَر صورة</label>
+        <input id="ut-image-file" type="file" accept="image/png,image/jpeg,image/webp">
+        <div class="ut-controls">
+          <select id="ut-image-op" aria-label="العملية">
+            <option value="rotate">تدوير 90°</option>
+            <option value="flip">قلب أفقي</option>
+            <option value="gray">تدرّج رمادي</option>
+            <option value="half">تصغير إلى النصف</option>
+          </select>
+          <button class="btn btn-primary" id="ut-image-apply">تطبيق</button>
+          <button class="btn btn-soft" id="ut-image-download" disabled>تنزيل PNG</button>
+        </div>
+        <div class="ut-output ut-image-stage"><canvas id="ut-image-canvas" width="10" height="10"></canvas></div>
+        <p class="ut-status" id="ut-image-status" role="status"></p>
+      </section>
+
+      <section class="ut-card card" id="ut-plot">
+        <div class="ut-card-head"><span class="ut-icon">∿</span><div><h2>رسم الدوال الرياضية</h2><p>مثل: x^2, 2*x+1, sin(x) — رسم محلي على Canvas.</p></div></div>
+        <div class="ut-controls"><input id="ut-plot-input" type="text" dir="ltr" value="x^2" placeholder="f(x) = ..." autocomplete="off"><button class="btn btn-primary" id="ut-plot-render">ارسم</button></div>
+        <div class="ut-chart-stage"><canvas id="ut-plot-canvas"></canvas></div>
+        <p class="ut-status" id="ut-plot-status" role="status"></p>
+      </section>
+
       <section class="ut-card card" id="ut-chart">
-        <div class="ut-card-head"><span class="ut-icon">▥</span><div><h2>الرسوم البيانية</h2><p>Chart.js — تمثيل القيم بيانياً مع عناوين وتنزيل الصورة.</p></div></div>
+        <div class="ut-card-head"><span class="ut-icon">▥</span><div><h2>الرسوم البيانية</h2><p>Chart.js — تمثيل القيم بيانياً.</p></div></div>
         <label class="ut-field-label" for="ut-chart-values">القيم، مفصولة بفواصل</label>
         <input id="ut-chart-values" type="text" dir="ltr" value="3, 5, 8, 6, 10" inputmode="decimal">
-        <label class="ut-field-label" for="ut-chart-labels">عناوين القيم (اختياري، بنفس العدد)</label>
-        <input id="ut-chart-labels" type="text" dir="ltr" placeholder="Ex. : TD1, TD2, TD3" autocomplete="off">
-        <div class="ut-controls"><select id="ut-chart-type" aria-label="نوع الرسم"><option value="bar">أعمدة</option><option value="line">منحنى</option></select><button class="btn btn-primary" id="ut-chart-render">رسم</button><button class="btn btn-soft" id="ut-chart-download" disabled>تنزيل PNG</button></div>
+        <div class="ut-controls"><select id="ut-chart-type" aria-label="نوع الرسم"><option value="bar">أعمدة</option><option value="line">منحنى</option></select><button class="btn btn-primary" id="ut-chart-render">رسم</button></div>
         <div class="ut-chart-stage"><canvas id="ut-chart-canvas"></canvas></div>
         <p class="ut-status" id="ut-chart-status" role="status"></p>
       </section>
 
       <section class="ut-card card" id="ut-files">
-        <div class="ut-card-head"><span class="ut-icon">▣</span><div><h2>أدوات الملفات</h2><p>pdf-lib لدمج ملفات PDF، وJSZip للضغط — كل شيء محلي في متصفحك.</p></div></div>
-
-        <div class="ut-file-tool">
-          <h3>دمج ملفين — PDF أو نص أو CSV</h3>
-          <p class="ut-tool-desc">اختَر ملفين من نفس النوع، وسيُدمجهما المتصفح محلياً دون أي رفع.</p>
-          <label class="ut-file-label" for="ut-merge-file-a">الملف الأول</label>
-          <input id="ut-merge-file-a" type="file">
-          <label class="ut-file-label" for="ut-merge-file-b">الملف الثاني</label>
-          <input id="ut-merge-file-b" type="file">
-          <div class="ut-controls"><button class="btn btn-primary" id="ut-merge-two">Merge وتنزيل</button></div>
-          <p class="ut-status" id="ut-merge-status" role="status"></p>
-        </div>
-
-        <div class="ut-file-tool">
-          <h3>دمج عدة ملفات PDF</h3>
-          <input id="ut-pdf-merge-files" type="file" accept="application/pdf,.pdf" multiple>
-          <button class="btn btn-primary" id="ut-pdf-merge">دمج وتنزيل PDF</button>
-          <p class="ut-status" id="ut-pdf-merge-status" role="status"></p>
-        </div>
-
+        <div class="ut-card-head"><span class="ut-icon">▤</span><div><h2>أدوات الملفات</h2><p>JSZip لضغط عدة ملفات في أرشيف واحد.</p></div></div>
         <div class="ut-file-tool">
           <h3>ضغط ملفات في ZIP</h3>
           <input id="ut-zip-files" type="file" multiple>
           <button class="btn btn-soft" id="ut-zip-create">إنشاء ZIP وتنزيله</button>
           <p class="ut-status" id="ut-zip-status" role="status"></p>
         </div>
-      </section>
-
-      <section class="ut-card card" id="ut-qr">
-        <div class="ut-card-head"><span class="ut-icon">▤</span><div><h2>مولّد رمز QR</h2><p>QRCode.js — حوّل رابطاً أو نصاً إلى رمز QR وأنزّله صورة.</p></div></div>
-        <textarea id="ut-qr-input" rows="2" dir="ltr" spellcheck="false" placeholder="https://unesstudy... أو أي نص">https://baouyouness2001-pixel.github.io/Unesstudy/</textarea>
-        <div class="ut-controls"><button class="btn btn-primary" id="ut-qr-render">إنشاء الرمز</button><button class="btn btn-soft" id="ut-qr-download" disabled>تنزيل PNG</button></div>
-        <div class="ut-qr-stage" id="ut-qr-stage" aria-live="polite"></div>
-        <p class="ut-status" id="ut-qr-status" role="status"></p>
-      </section>
-
-      <section class="ut-card card" id="ut-exif">
-        <div class="ut-card-head"><span class="ut-icon">▧</span><div><h2>معلومات الصورة EXIF</h2><p>Exifr — اقرأ بيانات الصورة (الآلة، التعريض، التاريخ) محلياً.</p></div></div>
-        <label class="ut-file-label" for="ut-exif-file">اختَر صورة JPG أو JPEG أو HEIC</label>
-        <input id="ut-exif-file" type="file" accept="image/jpeg,image/tiff,image/webp,.heic,.heif">
-        <div class="ut-output ut-exif-output" id="ut-exif-output"><p class="ut-status">لم تُختَر صورة بعد.</p></div>
-        <p class="ut-status" id="ut-exif-status" role="status"></p>
-      </section>
-
-      <section class="ut-card card" id="ut-chess">
-        <div class="ut-card-head"><span class="ut-icon">♞</span><div><h2>لعبة الشطرنج</h2><p>chess.js — العب ضد الحاسوب بثلاث مستويات، بالقوانين الكاملة، محلياً.</p></div></div>
-        <div class="ut-controls"><a class="btn btn-primary" href="chess.html">افتح الشطرنج ♟</a></div>
       </section>
     </div>
 
