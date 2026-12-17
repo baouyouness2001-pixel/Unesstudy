@@ -45,7 +45,7 @@ test.describe("Unesstudy UI smoke checks", () => {
     await page.locator("#uness-ai-close").click();
     await expect(page.locator("#uness-ai-panel")).toBeHidden();
     await expect(page.locator(".soon")).toContainText("البحث داخل الموقع");
-    await expect(page.locator(".soon")).toContainText("خوارزميات وبرمجة بلغة C");
+    await expect(page.locator(".soon")).toContainText("فصل Langage C في مسار الخوارزميات");
     await expect(page.locator(".soon")).toContainText("قارئ الصور");
     await expect(page.locator(".soon")).toContainText("فهم الصوت");
     await expect(page.locator(".soon")).toContainText("تحويل PDF إلى ملخص أو QCM وتمارين");
@@ -506,12 +506,37 @@ test.describe("Unesstudy AI chat world (redesign)", () => {
     await expect(page.locator(".ai-history-empty")).toContainText("مازال ما عندك حتى محادثة محفوظة.");
   });
 
-  test("clicking the revealing bubble skips the typing animation instantly", async ({ page }) => {
+  test("clicking the revealing bubble skips the typing animation instantly", async ({ browser }) => {
+    /* The progressive reveal only runs when motion is allowed. The global
+       playwright.config emulates reducedMotion to keep other suites
+       deterministic, so this test opts out with its own context and
+       replicates the describe-level mocked endpoints. */
+    const ctx = await browser.newContext({ reducedMotion: "no-preference", viewport: { width: 1365, height: 900 } });
+    const page = await ctx.newPage();
+    await page.route("**/js/maintenance.js", route => route.fulfill({ status: 200, contentType: "application/javascript", body: "" }));
+    await page.addInitScript(AI_AUTH_STUB);
+    await page.route("**/conversations", route => {
+      if (route.request().method() === "POST") {
+        const body = route.request().postDataJSON();
+        return route.fulfill({ status: 201, contentType: "application/json",
+          body: JSON.stringify({ conversation: { id: 201, title: body.title, created_at: "2026-12-18", updated_at: "2026-12-18" } }) });
+      }
+      return route.fulfill({ status: 200, contentType: "application/json",
+        body: JSON.stringify({ conversations: [] }) });
+    });
+    await page.route("**/conversations/*/messages", route => route.fulfill({
+      status: 200, contentType: "application/json",
+      body: JSON.stringify({ conversation: { id: 201, title: "محادثة تجريبية" }, messages: [] })
+    }));
     const longAnswer = Array(160).fill("جملة تجريبية للكشف التدريجي الطويل في مساعد Unesstudy للجبر الأول.").join(" ");
     await page.route("**/chat", route => route.fulfill({
       status: 200, contentType: "application/json",
       body: JSON.stringify({ answer: longAnswer })
     }));
+    await page.goto(`${BASE_URL}/`);
+    await page.locator("#name-input").fill("AI Tester");
+    await page.locator("#start-btn").click();
+    await expect(page.locator("#home")).toBeVisible({ timeout: 10000 });
     await page.locator("#uness-ai-open").click();
     await expect(page.locator("#uness-ai-panel")).toBeVisible();
     await page.locator("#uness-ai-input").fill("أعطني شرحاً طويلاً");
@@ -521,6 +546,7 @@ test.describe("Unesstudy AI chat world (redesign)", () => {
     await page.locator(".ai-bubble.is-revealing").click();
     await expect(page.locator(".ai-bubble.is-revealing")).toHaveCount(0, { timeout: 3000 });
     await expect(page.locator(".ai-bubble-assistant").last()).toContainText("للجبر الأول.");
+    await ctx.close();
   });
 
   test("closing via the X button or Escape hides the world", async ({ page }) => {
@@ -573,15 +599,23 @@ test.describe("Algorithmique & Programmation space", () => {
     }));
   });
 
-  test("home shows both space cards and algo hub has open Algo + locked C", async ({ page }) => {
+  test("home shows five study-space cards (2 open, 3 locked) and algo course works", async ({ page }) => {
     test.setTimeout(60000);
     await page.setViewportSize({ width: 1365, height: 900 });
     await page.goto(`${BASE_URL}/`);
     await page.locator("#name-input").fill("Algo Tester");
     await page.locator("#start-btn").click();
     await expect(page.locator("#home")).toBeVisible({ timeout: 10000 });
+
+    /* Five study-space cards: Algèbre 1 + Algorithmique open, three locked spaces. */
+    await expect(page.locator("#spaces-grid .space-card")).toHaveCount(5);
     await expect(page.locator("#space-algebre-card")).toBeVisible();
     await expect(page.locator("#space-algo-card")).toBeVisible();
+    for (const id of ["space-analyse-card", "space-mecanique-card", "space-thermo-card"]) {
+      const card = page.locator(`#${id}`);
+      await expect(card).toBeVisible();
+      await expect(card).toHaveClass(/space-card-locked/);
+    }
 
     await page.locator("#space-algo-card").click();
     await expect(page).toHaveURL(/algo\.html/);
@@ -595,17 +629,20 @@ test.describe("Algorithmique & Programmation space", () => {
 
     await page.locator("#hub-algo-btn").click();
     await expect(page.locator(".algo-header-card")).toContainText("Prof Y. FARHAOUI");
-    await expect(page.locator('a[download][href*="Resume_Algo_Chap1_Youness_Baou.pdf"]')).toBeVisible();
+    await expect(page.locator('.algo-chap-tools a[download][href*="Resume_Algo_Chap1_Youness_Baou.pdf"]')).toBeVisible();
 
+    /* Lesson path: chapter 1 lesson 1 is open, lesson 2 stays locked until 70%. */
     const circles = page.locator(".path-circle");
     await expect(circles.nth(0)).not.toBeDisabled();
     await expect(circles.nth(1)).toBeDisabled();
 
+    /* Lessons are static course pages now — the interactive IDE was removed. */
     await circles.nth(0).click();
-    await expect(page.locator("#ide-run")).toBeVisible();
-    await page.locator("#ide-run").click();
-    await expect(page.locator("#ide-console")).toContainText("Bienvenue en Algorithmique");
-    await expect(page.locator("#ide-flow svg")).toBeVisible();
+    const lessonArticle = page.locator("article.lesson-card");
+    await expect(lessonArticle).toBeVisible();
+    await expect(lessonArticle).toContainText("Définition");
+    await expect(page.locator("#ide-run")).toHaveCount(0);
+    await expect(page.locator("#ide-console")).toHaveCount(0);
   });
 
   test("algo space has no horizontal overflow on mobile and desktop", async ({ page }) => {
@@ -619,5 +656,61 @@ test.describe("Algorithmique & Programmation space", () => {
       }));
       expect(m.sw).toBeLessThanOrEqual(m.w + 1);
     }
+  });
+});
+
+test.describe("Chess game (local AI)", () => {
+  test.beforeEach(async ({ page }) => {
+    // This suite tests the app itself, not the visitor maintenance overlay.
+    await page.route("**/js/maintenance.js", route => route.fulfill({
+      status: 200, contentType: "application/javascript", body: ""
+    }));
+  });
+
+  test("board renders 64 squares with four difficulty levels and a visible status", async ({ page }) => {
+    await page.setViewportSize({ width: 1365, height: 900 });
+    await page.goto(`${BASE_URL}/chess.html`);
+    await expect(page.locator("#chess-board .chess-square")).toHaveCount(64);
+    await expect(page.locator("#chess-difficulty option")).toHaveCount(4);
+    await expect(page.locator("#chess-difficulty")).toHaveValue("medium");
+    await expect(page.locator("#chess-status-text")).toContainText("دورك");
+  });
+
+  test("player move is applied and the local AI replies on easy", async ({ page }) => {
+    test.setTimeout(60000);
+    await page.setViewportSize({ width: 1365, height: 900 });
+    await page.goto(`${BASE_URL}/chess.html`);
+    await expect(page.locator("#chess-board .chess-square")).toHaveCount(64);
+
+    /* Play the classic e2–e4 opening against the easiest local AI. */
+    await page.locator("#chess-difficulty").selectOption("easy");
+    await page.locator('.chess-square[data-square="e2"]').click();
+    await page.locator('.chess-square[data-square="e4"]').click();
+
+    /* The AI thinks, then the turn returns to the player and history holds both moves. */
+    await expect(page.locator("#chess-status-text")).toContainText("دورك", { timeout: 20000 });
+    await expect(page.locator("#chess-moves li")).toHaveCount(1);
+    await expect(page.locator("#chess-moves li").first()).toContainText("e4");
+  });
+
+  test("new game and undo restore the starting position", async ({ page }) => {
+    test.setTimeout(60000);
+    await page.setViewportSize({ width: 1365, height: 900 });
+    await page.goto(`${BASE_URL}/chess.html`);
+    await expect(page.locator("#chess-board .chess-square")).toHaveCount(64);
+
+    await page.locator("#chess-difficulty").selectOption("easy");
+    await page.locator('.chess-square[data-square="e2"]').click();
+    await page.locator('.chess-square[data-square="e4"]').click();
+    await expect(page.locator("#chess-status-text")).toContainText("دورك", { timeout: 20000 });
+    await expect(page.locator("#chess-moves li")).toHaveCount(1);
+
+    await page.locator("#chess-undo").click();
+    await expect(page.locator("#chess-status-text")).toContainText("دورك");
+    await expect(page.locator("#chess-moves li")).toHaveCount(0);
+
+    await page.locator("#chess-new").click();
+    await expect(page.locator("#chess-status-text")).toContainText("دورك");
+    await expect(page.locator("#chess-moves li")).toHaveCount(0);
   });
 });
