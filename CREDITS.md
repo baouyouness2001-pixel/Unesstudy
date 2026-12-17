@@ -37,7 +37,7 @@
 |---|---|---:|---|---|
 | **pdf-lib** | دمج ملفين PDF محلياً (Uness Tools) | 1.17.1 | [pdf-lib](https://github.com/Hopding/pdf-lib) | MIT |
 | **JSZip** | إنشاء ملفات ZIP محلياً | 3.10.1 | [Stuk/jszip](https://github.com/Stuk/jszip) | MIT (اختيرت من الترخيص المزدوج MIT أو GPL-3.0-or-later) |
-| **Fuse.js** | البحث التقريقي داخل الدروس | 7.5.0 | [krisk/Fuse](https://github.com/krisk/Fuse) | Apache-2.0 |
+| **Fuse.js** | البحث التقريبي داخل الدروس | 7.5.0 | [krisk/Fuse](https://github.com/krisk/Fuse) | Apache-2.0 |
 | **Chart.js** | الرسوم البيانية | 4.5.1 | [chartjs/Chart.js](https://github.com/chartjs/Chart.js) | MIT |
 | **MathJax** | محرك بديل اختياري لعرض TeX بصيغة SVG | 3.2.2 | [mathjax/MathJax](https://github.com/mathjax/MathJax) | Apache-2.0 |
 

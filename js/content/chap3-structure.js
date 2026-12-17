@@ -2,11 +2,9 @@
    content/chap3-structure.js — Chapitre 3 : Espaces vectoriels
    Section : Structure d'espace vectoriel / بنية الفضاء الاتجاهي
    --------------------------------------------------------------------------
-   المحتوى النظري منقول حرفياً من ملف الدرس:
-   MSD-14 GP-14 GI-14 GC-14 chap3 (FST Errachidia)
-   الشرح بالعربية المبسطة منفصل عن النص الفرنسي (بدون خلط في نفس الجملة).
-   الشابتر يبقى مقفولاً برمز (config.js) — slides.js يحجب المحتوى كلياً
-   حتى إدخال الرمز الصحيح، من الرابط المباشر أيضاً.
+   Contenu pédagogique intégré dans le site (dans l'espace Algèbre, pas à
+   l'extérieur) à la demande du propriétaire. Le chapitre reste verrouillé :
+   slides.js bloque l'accès tant que LockSys.isLocked("chap3") est vrai.
    ========================================================================== */
 
 window.SECTION_CONTENT = {
