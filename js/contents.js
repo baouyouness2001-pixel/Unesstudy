@@ -32,7 +32,17 @@ const SECTION_FILES = {
   "chap2/flashcards": "js/content/chap2-flashcards.js", // بطاقات مراجعة (29 بطاقة)
   "chap2/fiche":      "js/content/chap2-fiche.js",      // فشيت مراجعة (من درس الشابتر 2)
 
-  /* ---------- الشابتر 3 : Espaces vectoriels ---------- */
+  /* ---------- الشابتر 3 : Espaces vectoriels ----------
+     المحتوى الدروسي للفقرات الخمس مضمّن في الموقع (داخل فضاء الجبر).
+     الشابتر يبقى مقفولاً برمز: slides.js يحجب كل الوصول حتى إدخال الرمز. */
+  "chap3/structure":    "js/content/chap3-structure.js",    // بنية الفضاء الاتجاهي
+  "chap3/sous-espaces": "js/content/chap3-sous-espaces.js", // الفضاءات الاتجاهية الجزئية
+  "chap3/familles":     "js/content/chap3-familles.js",     // العائلات الحرة والمولّدة
+  "chap3/bases":        "js/content/chap3-bases.js",        // الأسس والبعد
+  "chap3/sommes":       "js/content/chap3-sommes.js",       // المجاميع المباشرة والمكملات
 
-  /* ---------- الشابتر 4 : Matrices et systèmes linéaires ---------- */
+  /* ---------- الشابتر 4 : Matrices et systèmes linéaires ----------
+     فقرتان بدروس مضمّنة — الشابتر مقفول برمز أيضاً. */
+  "chap4/systemes": "js/content/chap4-systemes.js",         // الأنظمة الخطية
+  "chap4/matrices": "js/content/chap4-matrices.js",         // المصفوفات
 };
