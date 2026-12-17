@@ -29,27 +29,25 @@
 |---|---|---|---|
 | **MathKit** (`vendor/mathkit/mathkit.js`) | حاسبة «الأدوات»: كسور دقيقة، أعداد عقدية، متعددات حدود، وضع علمي | مكتوبة خصيصاً لموقع Unesstudy — لا تعتمد على أي مصدر خارجي ولا CDN | كود أصلي مشمول في نطاق LICENSE ويخضع لرخصة Apache-2.0 |
 
-## 2-ج) مكتبات Uness Tools — ملفات محلية داخل `vendor/uness-tools/`
+## 2-ج) مكتبات Uness Tools — ملفات محلية داخل `vendor/`
 
 جميع المكتبات التالية مثبتة بإصدارات محددة ومخزنة محلياً؛ لا تعتمد واجهة Uness Tools على CDN وقت الاستخدام.
 
 | المكتبة | الاستعمال | النسخة | المصدر | الرخصة المعتمدة |
 |---|---|---:|---|---|
-| **Mermaid** | إنشاء المخططات الانسيابية والتوضيحية | 11.12.3 | [mermaid-js/mermaid](https://github.com/mermaid-js/mermaid) | MIT |
-| **PDF.js** | عرض ملفات PDF داخل المتصفح | 4.10.38 | [mozilla/pdf.js](https://github.com/mozilla/pdf.js) | Apache-2.0 |
-| **pdf-lib** | دمج ملفات PDF ومعالجة صفحاتها | 1.17.1 | [pdf-lib](https://github.com/Hopding/pdf-lib) | MIT |
+| **pdf-lib** | دمج ملفي PDF في أداة الدمج | 1.17.1 | [pdf-lib](https://github.com/Hopding/pdf-lib) | MIT |
 | **JSZip** | إنشاء ملفات ZIP محلياً | 3.10.1 | [Stuk/jszip](https://github.com/Stuk/jszip) | MIT (اختيرت من الترخيص المزدوج MIT أو GPL-3.0-or-later) |
-| **DOMPurify** | تنظيف SVG وHTML الناتج قبل عرضه | 3.3.1 | [cure53/DOMPurify](https://github.com/cure53/DOMPurify) | Apache-2.0 (من الترخيص المزدوج Apache-2.0 أو MPL-2.0) |
+| **DOMPurify** | تنظيف HTML/SVG (محفوظة محلياً للاستعمال القادم) | 3.3.1 | [cure53/DOMPurify](https://github.com/cure53/DOMPurify) | Apache-2.0 (من الترخيص المزدوج Apache-2.0 أو MPL-2.0) |
 | **Fuse.js** | البحث التقريبي داخل الدروس | 7.5.0 | [krisk/Fuse](https://github.com/krisk/Fuse) | Apache-2.0 |
-| **Highlight.js** | تلوين الأكواد البرمجية | 11.11.1 | [highlightjs/highlight.js](https://github.com/highlightjs/highlight.js) و[حزمة CDN Assets الرسمية](https://www.npmjs.com/package/@highlightjs/cdn-assets) | BSD-3-Clause |
 | **Chart.js** | الرسوم البيانية | 4.5.1 | [chartjs/Chart.js](https://github.com/chartjs/Chart.js) | MIT |
-| **Tesseract.js + Core** | OCR واستخراج النص من الصور | 6.0.1 | [naptha/tesseract.js](https://github.com/naptha/tesseract.js) | Apache-2.0 |
-| **Tesseract language data** | نماذج OCR للعربية والفرنسية والإنجليزية | 1.0.0 | [naptha/tessdata](https://github.com/naptha/tessdata) — حزم `@tesseract.js-data/ara`, `fra`, `eng` | MIT |
 | **MathJax** | محرك بديل اختياري لعرض TeX بصيغة SVG | 3.2.2 | [mathjax/MathJax](https://github.com/mathjax/MathJax) | Apache-2.0 |
+| **Papa Parse** (`vendor/papaparse/`) | قراءة ودمج ملفات CSV محلياً | 5.5.3 | [mholt/PapaParse](https://github.com/mholt/PapaParse) | MIT |
+| **QRCode.js** (`vendor/qrcodejs/`) | مولّد رمز QR محلي | 1.0.0 | [davidshimjs/qrcodejs](https://github.com/davidshimjs/qrcodejs) | MIT |
+| **chess.js** (`vendor/chess/`) | محرك قوانين الشطرنج الكامل في لعبة الشطرنج | 1.4.0 | [lichess-org/chess.js](https://github.com/lichess-org/chess.js) | BSD-2-Clause |
 
-توجد إشعارات التراخيص الأصلية داخل `vendor/uness-tools/licenses/`، وتوجد قائمة الإصدارات داخل `vendor/uness-tools/VERSIONS.txt`. يحتفظ كل مشروع خارجي بحقوقه وإشعاراته؛ ولا تدخل هذه المكتبات ضمن رخصة كود Unesstudy.
+**مكتبات متقاعدة (أُزيلت من الموقع في إعادة الهيكلة 2026-12) مع كل مراجعها في الملفات والصفحات:** Mermaid (المخططات)، PDF.js (قارئ PDF)، Tesseract.js (OCR)، Highlight.js (عارض الأكواد). لا يوجد أي مرجع لها في أي صفحة أو سكربت بعد الإزالة.
 
-**ملاحظة الحجم والتحميل:** ملفات المحركات الكبيرة لا تُحمّل كلها عند فتح الصفحة؛ تُحمّل كل مكتبة محلياً عند تشغيل الأداة التي تحتاج إليها. بيانات OCR المضمنة هي العربية والفرنسية والإنجليزية فقط لتقليل الحجم.
+**قرار Stockfish:** لم يُضمّن محرك Stockfish أو نسخه WASM لأن رخصته GPL-3.0 لا تتوافق مع الدمج في كود الموقع المرخّص Apache-2.0. خصم الحاسوب في لعبة الشطرنج هو تنفيذ أصلي (Minimax مع تقليم Alpha-Beta) في `js/chess-game.js`، وقانونية النقلات يتحقق منها chess.js محلياً — ولا يُستعمل أي نموذج لغوي أو خدمة خارجية في التحقق.
 
 ## 3) الأيقونات (Icons)
 
