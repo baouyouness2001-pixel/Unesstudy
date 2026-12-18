@@ -1,0 +1,526 @@
+/* ==========================================================================
+   redesign.css — « L'Épreuve » — إعادة تصميم واجهة الصفحة الرئيسية فقط
+   --------------------------------------------------------------------------
+   طبقة بصرية تُحمَّل أخيراً على index.html فقط. لا تعدّل أي HTML أو JS،
+   ولا تضيف أي خط أو مكتبة خارجية، ولا تمس KaTeX (خطوطه وقياساته كما هي).
+
+   الفكرة: ورقة امتحان مطبوعة بإتقان — ورق أبيض هادئ، حبر كحلي منسق،
+   أحمر قلم التصحيح لللمسات الدقيقة، وذهبي الشعار محفوظ للحظة واحدة
+   (إطار الغلاف + زر البدء). العنوان الفرنسي بخط Georgia المائل ليجاور
+   رياضيات KaTeX المتسلسلة. كل ما هو زجاج/أورورا/رموز عائمة يسكت.
+
+   المتغيرات: بادئة --ux- ولا تمس متغيرات النظام الأصلية (--primary…)
+   حتى تبقى بقية صفحات الموقع كما هي.
+   ========================================================================== */
+
+/* ---------- 1) التوكنز — الوضع الفاتح ---------- */
+:root{
+  --ux-plate:#0e1a3d;            /* لوح الغلاف الكحلي العميق */
+  --ux-plate-2:#16265b;          /* كحلي الشعار */
+  --ux-paper:#f6f7fa;            /* ورق الخلفية */
+  --ux-sheet:#ffffff;            /* ورقة البطاقة */
+  --ux-line:#dfe3ef;             /* خط شعري عادي */
+  --ux-line-strong:#c9d0e4;      /* خط شعري أقوى */
+  --ux-ink:#16265b;              /* حبر العناوين والإطارات */
+  --ux-ink-soft:#3d4a76;         /* حبر ثانوي (العناوين الفرنسية) */
+  --ux-body:#1b2340;             /* لون النص */
+  --ux-muted:#5a6480;
+  --ux-red:#e02027;              /* قلم التصحيح */
+  --ux-red-soft:rgba(224,32,39,.09);
+  --ux-gold:#f5b301;             /* ختم الغلاف */
+  --ux-gold-soft:rgba(245,179,1,.16);
+  --ux-btn-bg:#16265b;           /* زر أساسي */
+  --ux-btn-hover:#0e1837;
+  --ux-btn-fg:#ffffff;
+  --ux-grid:rgba(22,38,91,.05);       /* ورق مربعات دقيق */
+  --ux-grid-bold:rgba(22,38,91,.085); /* خط كل 5 مربعات */
+  --ux-shadow:0 1px 2px rgba(22,38,91,.06), 0 14px 36px rgba(22,38,91,.10);
+  --ux-shadow-sm:0 1px 2px rgba(22,38,91,.05), 0 6px 18px rgba(22,38,91,.07);
+  --ux-serif:Georgia,"Times New Roman",Times,serif;
+  --ux-radius:16px;
+  --ux-radius-sm:12px;
+}
+
+/* ---------- 1-ب) التوكنز — الوضع الداكن ---------- */
+[data-theme="dark"]{
+  --ux-plate:#0a1024;
+  --ux-plate-2:#101b3f;
+  --ux-paper:#0d1220;
+  --ux-sheet:#161f38;
+  --ux-line:#28324f;
+  --ux-line-strong:#3b4770;
+  --ux-ink:#a9baf0;
+  --ux-ink-soft:#8ea2d8;
+  --ux-body:#e9edf8;
+  --ux-muted:#9aa5c4;
+  --ux-red-soft:rgba(224,32,39,.18);
+  --ux-gold-soft:rgba(245,179,1,.14);
+  --ux-btn-bg:#3a56cf;
+  --ux-btn-hover:#4c67e0;
+  --ux-btn-fg:#ffffff;
+  --ux-grid:rgba(148,170,255,.05);
+  --ux-grid-bold:rgba(148,170,255,.09);
+  --ux-shadow:0 1px 2px rgba(0,0,0,.4), 0 14px 36px rgba(0,0,0,.38);
+  --ux-shadow-sm:0 1px 2px rgba(0,0,0,.35), 0 6px 18px rgba(0,0,0,.32);
+}
+
+/* ---------- 2) القماشة: ورق مربعات مِلِّمتري هادئ ---------- */
+body{
+  background-color:var(--ux-paper);
+  background-image:
+    linear-gradient(var(--ux-grid-bold) 1px, transparent 1px),
+    linear-gradient(90deg, var(--ux-grid-bold) 1px, transparent 1px),
+    linear-gradient(var(--ux-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--ux-grid) 1px, transparent 1px);
+  background-size:140px 140px, 140px 140px, 28px 28px, 28px 28px;
+  background-attachment:fixed;
+}
+
+/* إسكات كل ما يزاحم الورقة: أورورا، رموز عائمة، إمالة ثلاثية، بريق */
+.glass-aurora{ display:none !important; }
+.glass-symbols, .gsym{ display:none !important; }
+.tilt-host.tilt-on{ transform:none !important; }
+.tilt-glare{ display:none !important; }
+
+/* الزجاج يتحول إلى ورق صلب: بطاقات، هيدر، قائمة، فوتر، شريط التنقل */
+body.lamp-page .card:not(.hero),
+body.lamp-page .chap-card,
+body.lamp-page .menu-panel,
+body.lamp-page #site-footer,
+body.lamp-page #bottom-nav{
+  background:var(--ux-sheet);
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+  border:1px solid var(--ux-line);
+  box-shadow:var(--ux-shadow-sm);
+}
+body.lamp-page #site-header{
+  background:color-mix(in srgb, var(--ux-sheet) 94%, transparent);
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--ux-line);
+  box-shadow:none;
+}
+[data-theme="dark"] body.lamp-page .card:not(.hero),
+[data-theme="dark"] body.lamp-page .chap-card,
+[data-theme="dark"] body.lamp-page .menu-panel,
+[data-theme="dark"] body.lamp-page #site-footer,
+[data-theme="dark"] body.lamp-page #bottom-nav{
+  background:var(--ux-sheet);
+  border-color:var(--ux-line);
+  box-shadow:var(--ux-shadow-sm);
+}
+[data-theme="dark"] body.lamp-page #site-header{
+  background:color-mix(in srgb, var(--ux-sheet) 94%, transparent);
+  border-bottom-color:var(--ux-line);
+  box-shadow:none;
+}
+/* بطاقة الدخول تبقى ورقاً صلباً حتى بعد إشعال المصباح */
+body.lamp-lit .gate-card{
+  background:var(--ux-sheet);
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+  border:1px solid var(--ux-line);
+  box-shadow:var(--ux-shadow);
+}
+
+/* ---------- 3) الهيدر: سطر ترويسة الامتحان ---------- */
+.h-logo{ border-radius:12px; box-shadow:none; border:1px solid var(--ux-line); }
+.h-name b{ color:var(--ux-ink); font-size:1.02rem; letter-spacing:.01em; }
+.icon-btn{
+  background:transparent;
+  border:1px solid var(--ux-line);
+  border-radius:10px;
+  color:var(--ux-body);
+}
+.icon-btn:hover{
+  background:var(--ux-gold-soft);
+  border-color:color-mix(in srgb, var(--ux-gold) 45%, transparent);
+  transform:none;
+}
+
+/* ---------- 4) البطل: غلاف «الإمتحان» — العنصر البطولي الوحيد ---------- */
+.hero{
+  padding:46px 42px;
+  background:linear-gradient(150deg, var(--ux-plate) 0%, var(--ux-plate-2) 58%, #1d3474 100%);
+  color:#eef2fc;
+  border:none;
+  box-shadow:var(--ux-shadow);
+}
+/* إطار ختم ذهبي رفيع — مثل أغلفة الإمتحانات والمذكرات */
+.hero::before{
+  content:"";
+  position:absolute;
+  inset:11px;
+  border:1px solid rgba(245,179,1,.38);
+  border-radius:calc(var(--radius) - 7px);
+  pointer-events:none;
+}
+/* علامة ∫ شبحية هادئة بدل سطر الرموز الصاخب */
+.hero::after{
+  content:"∫";
+  position:absolute;
+  inset-inline-start:auto;
+  inset-inline-end:-2rem;
+  bottom:-6rem;
+  font-size:13rem;
+  line-height:1;
+  font-family:var(--ux-serif);
+  font-style:italic;
+  opacity:1;
+  color:rgba(255,255,255,.07);
+  text-shadow:none;
+  white-space:nowrap;
+  pointer-events:none;
+}
+.hero-badge{
+  background:rgba(245,179,1,.08);
+  border:1px solid rgba(245,179,1,.42);
+  color:#f7c937;
+  border-radius:6px;
+  padding:5px 14px;
+  font-size:.82rem;
+  font-family:var(--ux-serif);
+  font-style:italic;
+  letter-spacing:.03em;
+  margin-bottom:18px;
+}
+.hero-title{ font-size:2.3rem; font-weight:800; line-height:1.3; letter-spacing:-.01em; }
+.hero-sub{ margin-top:10px; max-width:62ch; color:#c3cdea; font-size:.98rem; line-height:2; }
+.hero-actions{ margin-top:24px; gap:10px; }
+/* زر البدء: اللحظة الذهبية الوحيدة على الصفحة */
+.hero .btn-primary{
+  background:var(--ux-gold);
+  color:#111b3c;
+  box-shadow:0 10px 24px rgba(245,179,1,.25);
+}
+.hero .btn-primary:hover{ background:#ffc42e; }
+.hero .btn-ghost{
+  background:rgba(255,255,255,.06);
+  border-color:rgba(255,255,255,.32);
+  color:#fff;
+}
+.hero .btn-ghost:hover{ background:rgba(255,255,255,.14); border-color:rgba(255,255,255,.5); }
+
+/* ---------- 5) الأزرار: حبر منسق + قلم أحمر للتركيز ---------- */
+.btn{ border-radius:12px; font-weight:800; }
+.btn-primary{
+  background:var(--ux-btn-bg);
+  color:var(--ux-btn-fg);
+  box-shadow:var(--ux-shadow-sm);
+}
+.btn-primary:hover{ background:var(--ux-btn-hover); transform:translateY(-1px); }
+.btn-ghost{
+  background:var(--ux-sheet);
+  border-color:var(--ux-line);
+  color:var(--ux-body);
+}
+.btn-ghost:hover{ background:color-mix(in srgb, var(--ux-ink) 7%, transparent); border-color:var(--ux-line-strong); }
+.btn-soft{
+  background:transparent;
+  border-color:var(--ux-line-strong);
+  color:var(--ux-body);
+}
+.btn-soft:hover{ background:color-mix(in srgb, var(--ux-ink) 7%, transparent); border-color:var(--ux-ink); }
+.btn-big{ border-radius:14px; }
+:where(a, button, [tabindex]):focus-visible{
+  outline:2px solid var(--ux-red);
+  outline-offset:2px;
+}
+
+/* ---------- 6) عناوين الأقسام: علامة قلم التصحيح + خط شعري ---------- */
+.section-title{
+  position:relative;
+  padding-inline-start:16px;
+  font-size:1.38rem;
+  color:var(--ux-body);
+}
+.section-title::before{
+  content:"";
+  position:absolute;
+  inset-inline-start:0;
+  top:50%;
+  bottom:auto;
+  width:4px;
+  height:1.15em;
+  border-radius:2px;
+  background:var(--ux-red);
+  transform:translateY(-50%);
+  z-index:0;
+}
+.section-title::after{
+  height:1px;
+  border-radius:0;
+  background:linear-gradient(to left, var(--ux-line-strong), transparent);
+}
+
+/* ---------- 7) بطاقات المسارات: أوراق منظمة ---------- */
+.space-card{
+  padding:22px 24px;
+  gap:10px;
+  background:var(--ux-sheet);
+  border:1px solid var(--ux-line);
+  border-radius:var(--ux-radius);
+  box-shadow:var(--ux-shadow-sm);
+}
+.space-card::before{ height:3px; background:var(--ux-ink); }
+.space-card-algo::before{
+  background:linear-gradient(90deg, var(--ux-red), var(--ux-gold), var(--ux-ink));
+}
+.space-card:hover{
+  transform:translateY(-3px);
+  border-color:var(--ux-line-strong);
+  box-shadow:var(--ux-shadow);
+}
+.space-card-locked{
+  background:transparent;
+  border-style:dashed;
+  box-shadow:none;
+}
+.space-card-locked::before{ background:var(--ux-line-strong); }
+.space-card-locked .space-title-ar{ color:var(--ux-muted); }
+.space-badge{
+  background:transparent;
+  border:1px solid var(--ux-line);
+  border-radius:6px;
+  color:var(--ux-muted);
+  font-weight:700;
+  padding:3px 11px;
+}
+.space-badge-algo{
+  background:var(--ux-red-soft);
+  border-color:color-mix(in srgb, var(--ux-red) 35%, transparent);
+  color:var(--ux-red);
+}
+.space-pill{
+  background:color-mix(in srgb, var(--ex) 12%, transparent);
+  border:1px solid color-mix(in srgb, var(--ex) 35%, transparent);
+  color:var(--ex);
+  padding:3px 10px;
+}
+.space-pill-locked{
+  background:color-mix(in srgb, var(--ux-muted) 8%, transparent);
+  border:1px solid var(--ux-line);
+  color:var(--ux-muted);
+}
+.space-title-ar{ font-size:1.3rem; font-weight:800; color:var(--ux-body); }
+/* العنوان الفرنسي بحرف مطبعي مائل — يجاور رياضيات KaTeX */
+.space-title-fr{
+  font-family:var(--ux-serif);
+  font-style:italic;
+  font-size:.96rem;
+  color:var(--ux-ink-soft);
+}
+.space-desc{ font-size:.9rem; line-height:1.75; color:var(--ux-muted); }
+.space-cta{
+  font-weight:800;
+  text-decoration:underline;
+  text-decoration-color:color-mix(in srgb, var(--ux-ink) 35%, transparent);
+  text-underline-offset:5px;
+}
+.space-card-algo .space-cta{
+  text-decoration-color:color-mix(in srgb, var(--ux-red) 40%, transparent);
+}
+.space-cta-locked{
+  text-decoration:none;
+  color:var(--ux-muted);
+}
+
+/* ---------- 8) بطاقات الشابتر: ورقة عمل نظيفة ---------- */
+.chap-card{
+  padding:22px;
+  gap:12px;
+  background:var(--ux-sheet);
+  border:1px solid var(--ux-line);
+  border-radius:var(--ux-radius);
+  box-shadow:var(--ux-shadow-sm);
+}
+/* حذف طية الزاوية الذهبية — البطاقة ورقة مستقيمة */
+.chap-card::before, .chap-card::after{ content:none; }
+.chap-card:hover{
+  transform:translateY(-3px) rotate(0deg);
+  border-color:var(--ux-line-strong);
+  box-shadow:var(--ux-shadow);
+}
+.chap-card.is-locked{
+  background:transparent;
+  border-style:dashed;
+}
+.chap-card.is-locked:hover{ transform:translateY(-3px) rotate(0deg); }
+/* رقم الشابتر: مربع الإيمتحان المطبوع */
+.chap-num{
+  background:transparent;
+  border:1.5px solid var(--ux-ink);
+  color:var(--ux-ink);
+  font-family:var(--ux-serif);
+  border-radius:12px;
+  box-shadow:none;
+}
+.chap-titles .fr{
+  font-family:var(--ux-serif);
+  font-size:1.02rem;
+  color:var(--ux-body);
+}
+.chip{
+  background:transparent;
+  border:1px solid var(--ux-line);
+  color:var(--ux-body);
+}
+.chip:hover{
+  background:var(--ux-btn-bg);
+  border-color:var(--ux-btn-bg);
+  color:#fff;
+  transform:none;
+}
+.chip:hover .chip-ar{ color:rgba(255,255,255,.8); }
+.chip-locked{ border-style:dashed; }
+.tool-row{ gap:8px; }
+.tool-btn{
+  background:transparent;
+  border:1px solid var(--ux-line);
+  border-radius:var(--ux-radius-sm);
+}
+.tool-btn:not(.tool-soon):hover{
+  background:var(--ux-btn-bg);
+  border-color:var(--ux-btn-bg);
+  transform:translateY(-1px);
+}
+.tool-soon{ border-style:dashed; opacity:.55; }
+.chap-count{
+  background:transparent;
+  border:1px solid var(--ux-line);
+  color:var(--ux-muted);
+}
+.pdf-soon{
+  background:transparent;
+  border:1px dashed var(--ux-line-strong);
+  color:var(--ux-muted);
+  border-radius:var(--ux-radius-sm);
+}
+.chap-lock{
+  background:var(--ux-sheet);
+  border:1px solid var(--ux-line);
+  color:var(--ux-muted);
+  animation:none;
+}
+.chap-locked-badge{
+  background:color-mix(in srgb, var(--err) 8%, transparent);
+  border-color:color-mix(in srgb, var(--err) 40%, transparent);
+}
+
+/* ---------- 9) شريط «قريباً»: هامش ملاحظات هادئ ---------- */
+.soon{
+  padding:16px 18px;
+  background:var(--ux-sheet);
+  border:1px solid var(--ux-line);
+  border-radius:var(--ux-radius);
+  box-shadow:var(--ux-shadow-sm);
+  font-size:.88rem;
+}
+.soon b{ color:var(--ux-body); font-weight:800; }
+.soon span{
+  background:transparent;
+  border:1px solid var(--ux-line);
+  border-radius:99px;
+}
+.soon .soon-note{ border:none; background:none; color:var(--ux-muted); }
+
+/* ---------- 10) شاشة الدخول: ورقة الغلاف ---------- */
+.gate-card{
+  position:relative;
+  overflow:hidden;
+  background:var(--ux-sheet);
+  border:1px solid var(--ux-line);
+  border-radius:20px;
+  box-shadow:var(--ux-shadow);
+  padding:46px 36px;
+}
+.gate-card::before{
+  content:"";
+  position:absolute;
+  top:0; left:0; right:0;
+  height:3px;
+  background:var(--ux-gold);
+}
+.gate-logo{ border-radius:26px; box-shadow:var(--ux-shadow-sm); }
+.gate-title{ color:var(--ux-ink); font-size:2.1rem; }
+.gate-label{ color:var(--ux-body); }
+.gate-consent{
+  background:var(--ux-paper);
+  border:1px solid var(--ux-line);
+  border-radius:10px;
+}
+.gate-consent a{ color:var(--ux-btn-bg); }
+.gate-consent a:hover{ color:var(--ux-red); }
+.gate-input{
+  background:var(--ux-paper);
+  border:1.5px solid var(--ux-line);
+  border-radius:12px;
+}
+.gate-input:focus{
+  border-color:var(--ux-btn-bg);
+  box-shadow:0 0 0 3px var(--ux-gold-soft);
+}
+/* زر «ابدأ» يشارك اللحظة الذهبية مع البطل */
+.gate-card .btn-primary{
+  background:var(--ux-gold);
+  color:#111b3c;
+  box-shadow:0 10px 24px rgba(245,179,1,.25);
+}
+.gate-card .btn-primary:hover{ background:#ffc42e; }
+
+/* ---------- 11) الفوتر: عمود توقيع الصفحة ---------- */
+#site-footer{ position:relative; margin-top:56px; background:var(--ux-sheet); border-top:1px solid var(--ux-line); }
+/* حذف حافة الورق الممزقة */
+#site-footer::before{ content:none; }
+.f-brand img{ border-radius:14px; border:1px solid var(--ux-line); box-shadow:none; }
+.f-brand-t b{ color:var(--ux-ink); }
+.f-contact a{
+  background:transparent;
+  border:1px solid var(--ux-line);
+  border-radius:99px;
+}
+.f-contact a:hover{
+  background:var(--ux-btn-bg);
+  border-color:var(--ux-btn-bg);
+  color:#fff;
+}
+.f-credit{
+  background:transparent;
+  border:1px dashed var(--ux-line);
+  color:var(--ux-muted);
+}
+
+/* ---------- 12) شريط التنقل السفلي (الهاتف) ---------- */
+#bottom-nav{
+  background:color-mix(in srgb, var(--ux-sheet) 96%, transparent);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  border-top:1px solid var(--ux-line);
+  box-shadow:0 -6px 24px rgba(22,38,91,.08);
+}
+[data-theme="dark"] #bottom-nav{
+  background:color-mix(in srgb, var(--ux-sheet) 96%, transparent);
+  border-top-color:var(--ux-line);
+  box-shadow:0 -6px 24px rgba(0,0,0,.4);
+}
+.bn-item.active{ color:var(--ux-btn-bg); }
+.bn-item.active::before{ background:var(--ux-red); border-radius:0 0 6px 6px; }
+
+/* ---------- 13) حركة الترحيب والتنبيهات — تتبع لوح الغلاف ---------- */
+.welcome{ background:linear-gradient(160deg, var(--ux-plate) 0%, var(--ux-plate-2) 62%, #1d3474 100%); }
+.toast{
+  background:var(--ux-plate-2);
+  border-radius:12px;
+  box-shadow:var(--ux-shadow);
+}
+[data-theme="dark"] .toast{ background:#1c2950; }
+
+/* ---------- 14) احترام تفضيل تقليل الحركة والطباعة ---------- */
+@media (prefers-reduced-motion: reduce){
+  .chap-card, .chap-card:hover, .space-card:hover{ transform:none !important; }
+}
+@media print{
+  body{ background-image:none !important; }
+  .hero::before, .hero::after, .gate-card::before, #site-footer::before{ display:none !important; }
+}
