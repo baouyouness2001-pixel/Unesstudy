@@ -2,7 +2,7 @@
 
 **Plateforme pédagogique pour l’apprentissage des mathématiques.**
 
-Unesstudy accompagne les étudiants dans la révision du module **Algèbre 1 (M112)** de la FST Errachidia — Université Moulay Ismaïl, année universitaire **2026–2027**.
+Unesstudy est une plateforme pédagogique indépendante proposant des cours, des exercices, des fiches de révision et des outils interactifs.
 
 <p align="center">
   <a href="https://baouyouness2001-pixel.github.io/Unesstudy/"><strong>Ouvrir le site Unesstudy</strong></a>
