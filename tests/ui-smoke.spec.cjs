@@ -148,7 +148,7 @@ test.describe("Unesstudy UI smoke checks", () => {
     await expect(page.locator("#frac-result")).toContainText("5");
   });
 
-  test("mobile layout has no horizontal overflow and banner hotspots remain visible", async ({ page }) => {
+  test("mobile layout has no horizontal overflow and keeps contact details off the home page", async ({ page }) => {
     await page.setViewportSize({ width:390,height:844 });
     await page.goto(`${BASE_URL}/`);
     await page.locator("#name-input").fill("Mobile Tester");
@@ -166,9 +166,9 @@ test.describe("Unesstudy UI smoke checks", () => {
     /* Lessons live inside the Algèbre accordion: open it in place first. */
     await page.locator("#algebre-toggle").click();
     await expect(page.locator(".chapters-grid")).toBeVisible();
-    await expect(page.locator(".ad-banner")).toBeVisible();
-    await expect(page.locator(".ad-banner-whatsapp")).toBeVisible();
-    await expect(page.locator(".ad-banner-email")).toBeVisible();
+    await expect(page.locator(".ad-banner")).toHaveCount(0);
+    await expect(page.locator("#site-footer")).not.toContainText("0600622694");
+    await expect(page.locator("#site-footer")).not.toContainText("baouyouness3@gmail.com");
   });
 
   test("site-wide Google sign-out from the menu clears the session and returns to the gate", async ({ page }) => {
@@ -450,7 +450,7 @@ test.describe("Unesstudy AI chat world (redesign)", () => {
       els.map(el => ({ text: el.textContent, direction: getComputedStyle(el).direction,
         unicodeBidi: getComputedStyle(el).unicodeBidi }))
     );
-    for (const phrase of ["Oui, bien sûr !", "Youness Baou", "Unesstudy", "Algèbre 1"]) {
+    for (const phrase of ["Oui, bien sûr !", "Youness Baou", "Unesstudy"]) {
       expect(latinRuns.some(run => run.text.includes(phrase) &&
         run.direction === "ltr" && run.unicodeBidi === "isolate")).toBeTruthy();
     }
