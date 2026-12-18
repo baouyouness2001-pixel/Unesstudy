@@ -175,6 +175,8 @@ test.describe("Unesstudy UI smoke checks", () => {
       scrollWidth:document.documentElement.scrollWidth
     }));
     expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.width+1);
+    /* Lessons live inside the Algèbre accordion: open it in place first. */
+    await page.locator("#algebre-toggle").click();
     await expect(page.locator(".chapters-grid")).toBeVisible();
     await expect(page.locator(".ad-banner")).toBeVisible();
     await expect(page.locator(".ad-banner-whatsapp")).toBeVisible();
@@ -656,6 +658,68 @@ test.describe("Algorithmique & Programmation space", () => {
       }));
       expect(m.sw).toBeLessThanOrEqual(m.w + 1);
     }
+  });
+});
+
+/* ==========================================================================
+   Algèbre accordion — خانة الجبر 1 القابلة للفتح في مكانها
+   الضغط على بطاقة «الجبر 1» يفتح دروس الجبر داخلها في مكانها،
+   بدون أي تنقل في الرابط وبدون نزول إلى أسفل الصفحة.
+   ========================================================================== */
+test.describe("Algèbre accordion", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.route("**/js/maintenance.js", route => route.fulfill({
+      status: 200, contentType: "application/javascript", body: ""
+    }));
+  });
+
+  test("clicking Algèbre opens the lessons in place without navigating or dropping below", async ({ page }) => {
+    test.setTimeout(60000);
+    await page.setViewportSize({ width: 1365, height: 900 });
+    await page.goto(`${BASE_URL}/`);
+    await page.locator("#name-input").fill("Accordion Tester");
+    await page.locator("#start-btn").click();
+    await expect(page.locator("#home")).toBeVisible({ timeout: 10000 });
+
+    /* Closed by default: no chapter cards visible, no navigation. */
+    const urlBefore = page.url();
+    await expect(page.locator(".chapters-grid")).toBeHidden();
+    await expect(page.locator("#algebre-toggle")).toHaveAttribute("aria-expanded", "false");
+
+    /* One click opens the panel in place. */
+    await page.locator("#algebre-toggle").click();
+    await expect(page.locator("#space-algebre-card")).toHaveClass(/is-open/);
+    await expect(page.locator("#algebre-toggle")).toHaveAttribute("aria-expanded", "true");
+    await expect(page.locator(".chapters-grid")).toBeVisible();
+    await expect(page.locator('.chap-card[data-chap="chap1"]')).toBeVisible();
+    await expect(page.locator('.chap-card[data-chap="chap2"]')).toBeVisible();
+    await expect(page.locator('.chap-card[data-chap="chap3"]')).toBeVisible();
+
+    /* The URL must not change and the page must not jump to the bottom. */
+    expect(page.url()).toBe(urlBefore);
+    const scrollAfter = await page.evaluate(() => window.scrollY);
+    expect(scrollAfter).toBeLessThan(300);
+
+    /* A second click closes the panel again. */
+    await page.locator("#algebre-toggle").click();
+    await expect(page.locator("#algebre-toggle")).toHaveAttribute("aria-expanded", "false");
+    await expect(page.locator(".chapters-grid")).toBeHidden();
+  });
+
+  test("links inside the opened Algèbre accordion keep working", async ({ page }) => {
+    test.setTimeout(60000);
+    await page.setViewportSize({ width: 1365, height: 900 });
+    await page.goto(`${BASE_URL}/`);
+    await page.locator("#name-input").fill("Accordion Tester 2");
+    await page.locator("#start-btn").click();
+    await expect(page.locator("#home")).toBeVisible({ timeout: 10000 });
+
+    await page.locator("#algebre-toggle").click();
+    await expect(page.locator(".chapters-grid")).toBeVisible();
+
+    /* A chapter chip inside the accordion navigates normally (no swallowed click). */
+    await page.locator('.chap-card[data-chap="chap1"] a.chip').first().click();
+    await expect(page).toHaveURL(/section\.html\?chap=chap1/);
   });
 });
 

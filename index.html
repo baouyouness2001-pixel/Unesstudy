@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="css/style-glass.css">
   <link rel="stylesheet" href="css/algo.css">
   <link rel="stylesheet" href="css/redesign.css">
+  <link rel="stylesheet" href="css/space-accordion.css">
   <script src="js/maintenance.js"></script>
 </head>
 <body class="entry-pending">
@@ -76,16 +77,30 @@
 
       <h2 class="section-title">المسارات الدراسية</h2>
       <div class="spaces-grid" id="spaces-grid">
-        <a href="#algebre-space" class="space-card space-card-algebre is-active" id="space-algebre-card">
-          <div class="space-card-top">
-            <span class="space-badge">المادة الأولى</span>
-            <span class="space-pill">مفتوح</span>
+        <!-- الجبر 1: خانة قابلة للفتح في مكانها — دروس الجبر تظهر داخلها (بدون نزول للأسفل) -->
+        <div class="space-card space-card-algebre is-active space-accordion" id="space-algebre-card">
+          <button type="button" class="space-card-head" id="algebre-toggle"
+                  aria-expanded="false" aria-controls="algebre-lessons"
+                  title="اضغط لفتح دروس الجبر 1 هنا">
+            <span class="space-card-top">
+              <span class="space-badge">المادة الأولى</span>
+              <span class="space-pill">مفتوح</span>
+            </span>
+            <span class="space-title-ar">الجبر 1</span>
+            <span class="space-title-fr" dir="ltr">Algèbre 1 (M112)</span>
+            <span class="space-desc">المنطق، المجموعات، التطبيقات، المتعددات الحدودية، التمارين، QCM وملخصات PDF.</span>
+            <span class="space-cta">تصفح دروس الجبر ↓</span>
+          </button>
+
+          <div class="space-lessons" id="algebre-lessons" aria-hidden="true">
+            <div class="space-lessons-clip">
+              <div class="space-lessons-inner">
+                <h2 class="section-title" id="algebre-space">الدروس — الجبر 1</h2>
+                <div id="chapters-grid" class="chapters-grid"></div>
+              </div>
+            </div>
           </div>
-          <h3 class="space-title-ar">الجبر 1</h3>
-          <p class="space-title-fr" dir="ltr">Algèbre 1 (M112)</p>
-          <p class="space-desc">المنطق، المجموعات، التطبيقات، المتعددات الحدودية، التمارين، QCM وملخصات PDF.</p>
-          <span class="space-cta">تصفح دروس الجبر ↓</span>
-        </a>
+        </div>
 
         <a href="algo.html" class="space-card space-card-algo" id="space-algo-card">
           <div class="space-card-top">
@@ -141,9 +156,6 @@
         </a>
       </div>
 
-      <h2 class="section-title" id="algebre-space">الدروس — الجبر 1</h2>
-      <div id="chapters-grid" class="chapters-grid"></div>
-
       <div class="soon card">
         <b>قريباً في Unesstudy:</b>
         <span>باقي الوحدات والدروس</span>
@@ -176,6 +188,7 @@
   <script src="js/main.js" defer></script>
   <script src="js/ad.js" defer></script>
   <script src="js/home.js" defer></script>
+  <script src="js/space-accordion.js" defer></script>
   <script src="js/lamp.js" defer></script>
   <script src="js/auth.js" defer></script>
 </body>
