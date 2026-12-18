@@ -3,7 +3,13 @@ JSZip 3.10.1 — MIT OR GPL-3.0-or-later; distributed under MIT terms
 Fuse.js 7.5.0 — Apache-2.0
 Chart.js 4.5.1 — MIT
 MathJax 3.2.2 (TeX-to-SVG component bundle) — Apache-2.0; KaTeX remains the primary renderer.
-chess.js 0.13.4 — BSD-2-Clause (vendored separately at vendor/chess/ with its LICENSE file)
-Removed in the 2026-12 restructure (tools deleted, bundles no longer used):
-Mermaid, PDF.js (pdfjs-dist), Tesseract.js + core + language data, Highlight.js, DOMPurify.
+Papa Parse 5.4.1 — MIT (provisioned by scripts/vendor-sync.sh → vendor/papaparse/)
+QRCode.js (davidshimjs/qrcodejs) — MIT (provisioned by scripts/vendor-sync.sh → vendor/qrcodejs/)
+Exifr 7.1.1 (full UMD build) — MIT (provisioned by scripts/vendor-sync.sh → vendor/exifr/)
+Fabric.js 5.3.0 — MIT (provisioned by scripts/vendor-sync.sh → vendor/fabric/)
+JSXGraph 1.10.1 — dual licensed GNU LGPL or MIT (provisioned by scripts/vendor-sync.sh → vendor/jsxgraph/)
+OpenCV.js 4.10.0 (single-file WASM build from @techstark/opencv-js) — Apache-2.0 (provisioned by scripts/vendor-sync.sh → vendor/opencv/; requires 'wasm-unsafe-eval' in the page CSP)
+Removed in the 2026-12 restructure (tools deleted, bundles deleted or no longer used):
+Mermaid, Tesseract.js + core + language data (bundle deleted), Highlight.js, DOMPurify, chess.js (chess game removed entirely).
+Still pending cleanup: vendor/uness-tools/pdfjs/cmaps/ (PDF.js CMaps left from the removed PDF reader).
 KaTeX is vendored separately at vendor/katex/ (MIT); it remains the site's primary math renderer.

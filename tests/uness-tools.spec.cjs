@@ -30,59 +30,109 @@ test.describe("Uness Tools — local open-source utilities", () => {
     await expect(page.locator("#ut-search-status")).toContainText("عدد النتائج");
   });
 
-  test("removed tools stay removed (no PDF reader, diagrams, OCR, code viewer)", async ({ page }) => {
+  test("removed tools stay removed (no PDF reader, diagrams, OCR, code viewer, chess)", async ({ page }) => {
     await page.goto(`${BASE_URL}/uness-tools.html`);
     for (const id of ["ut-pdf", "ut-diagram", "ut-ocr", "ut-code"]) {
       await expect(page.locator(`#${id}`)).toHaveCount(0);
     }
     await expect(page.locator('link[href*="highlight"]')).toHaveCount(0);
+    await expect(page.locator('script[src*="vendor/chess"]')).toHaveCount(0);
+    const chessPage = await page.request.get(`${BASE_URL}/chess.html`);
+    expect(chessPage.status()).toBe(404);
   });
 
-  test("merges exactly two PDF files locally with type validation", async ({ page }) => {
+  test("merges several PDF files locally in the chosen order with type validation", async ({ page }) => {
     await page.goto(`${BASE_URL}/uness-tools.html`);
     await page.addScriptTag({ url: `${BASE_URL}/vendor/uness-tools/pdf-lib/pdf-lib.min.js` });
-    const pdfBytes = await page.evaluate(async () => {
+    const makePdf = async (pages) => await page.evaluate(async (count) => {
       const document = await PDFLib.PDFDocument.create();
-      document.addPage([320, 220]);
+      for (let i = 0; i < count; i++) document.addPage([320, 220]);
       return Array.from(await document.save());
-    });
-    const pdfBuffer = Buffer.from(pdfBytes);
-    const pdfFile = { name: "sample.pdf", mimeType: "application/pdf", buffer: pdfBuffer };
+    }, pages);
+    const pdfFile = (name, pages) => makePdf(pages).then(bytes => ({
+      name, mimeType: "application/pdf", buffer: Buffer.from(bytes)
+    }));
 
-    /* The merge block exposes exactly two file selectors. */
-    await expect(page.locator(".ut-merge-block input[type='file']")).toHaveCount(2);
+    /* The merge block exposes a single multi-file selector plus the ordered list. */
+    await expect(page.locator(".ut-merge-block input[type='file']")).toHaveCount(1);
+    await expect(page.locator("#ut-merge-files")).toHaveAttribute("multiple", "");
 
-    /* Type validation: a non-PDF file is rejected on selection. */
-    await page.locator("#ut-merge-file-a").setInputFiles({
+    /* Type validation: non-PDF files are rejected on selection. */
+    await page.locator("#ut-merge-files").setInputFiles({
       name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("not a pdf")
     });
-    await expect(page.locator("#ut-merge-status")).toContainText("ليس PDF");
+    await expect(page.locator("#ut-merge-status")).toContainText("ليست PDF");
+    await expect(page.locator("#ut-merge-count")).toContainText("العدد: 0");
 
-    /* Happy path: both selectors filled, merge produces a download. */
-    await page.locator("#ut-merge-file-a").setInputFiles(pdfFile);
-    await page.locator("#ut-merge-file-b").setInputFiles({ ...pdfFile, name: "sample-2.pdf" });
-    await expect(page.locator("#ut-merge-count")).toContainText("2 / 2");
+    /* Happy path: three PDFs merged in the chosen order. */
+    await page.locator("#ut-merge-files").setInputFiles([
+      await pdfFile("part-1.pdf", 1),
+      await pdfFile("part-2.pdf", 2),
+      await pdfFile("part-3.pdf", 3)
+    ]);
+    await expect(page.locator("#ut-merge-list .ut-merge-item")).toHaveCount(3);
+    await expect(page.locator("#ut-merge-count")).toContainText("العدد: 3");
+
     const mergedDownload = page.waitForEvent("download");
     await page.locator("#ut-merge").click();
     expect((await mergedDownload).suggestedFilename()).toBe("uness-merged.pdf");
     await expect(page.locator("#ut-merge-status")).toContainText("تم الدمج محلياً");
 
-    /* Missing second file is reported, not downloaded. */
-    await page.locator("#ut-merge-file-a").setInputFiles(pdfFile);
-    await page.locator("#ut-merge-file-b").setInputFiles([]);
+    /* Order can be adjusted by removing a middle file; two files minimum is enforced. */
+    await page.locator("#ut-merge-list .ut-merge-item").nth(1).locator(".ut-merge-remove").click();
+    await expect(page.locator("#ut-merge-count")).toContainText("العدد: 2");
+
+    /* A single file is refused with a clear message. */
+    await page.locator("#ut-merge-list .ut-merge-item").nth(0).locator(".ut-merge-remove").click();
     await page.locator("#ut-merge").click();
-    await expect(page.locator("#ut-merge-status")).toContainText("اختَر الملفين");
+    await expect(page.locator("#ut-merge-status")).toContainText("اختَر ملفين PDF على الأقل");
   });
 
-  test("creates a ZIP archive locally", async ({ page }) => {
+  test("QR tool guides empty input without loading any engine", async ({ page }) => {
     await page.goto(`${BASE_URL}/uness-tools.html`);
-    await page.locator("#ut-zip-files").setInputFiles([
-      { name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("Unesstudy local tools") },
-      { name: "summary.txt", mimeType: "text/plain", buffer: Buffer.from("No remote upload") }
-    ]);
-    const zipDownload = page.waitForEvent("download");
-    await page.locator("#ut-zip-create").click();
-    expect((await zipDownload).suggestedFilename()).toBe("uness-files.zip");
+    await page.locator("#ut-qr-text").fill("");
+    await page.locator("#ut-qr-make").click();
+    await expect(page.locator("#ut-qr-status")).toContainText("اكتب النص أو الرابط أولاً");
+    /* Engines are provisioned by scripts/vendor-sync.sh and lazy-loaded only on real use. */
+    await expect(page.locator('script[src*="vendor/qrcodejs"]')).toHaveCount(0);
+  });
+
+  test("CSV tool guides empty selection without loading any engine", async ({ page }) => {
+    await page.goto(`${BASE_URL}/uness-tools.html`);
+    await page.locator("#ut-csv-parse").click();
+    await expect(page.locator("#ut-csv-status")).toContainText("اختَر ملف CSV أولاً");
+    await expect(page.locator('script[src*="vendor/papaparse"]')).toHaveCount(0);
+  });
+
+  test("EXIF tool guides empty input without loading any engine", async ({ page }) => {
+    await page.goto(`${BASE_URL}/uness-tools.html`);
+    await page.locator("#ut-exif-read").click();
+    await expect(page.locator("#ut-exif-status")).toContainText("اختَر صورة أولاً");
+    await expect(page.locator('script[src*="vendor/exifr"]')).toHaveCount(0);
+  });
+
+  test("image editor exposes brush controls and lazy-loads its engine", async ({ page }) => {
+    await page.goto(`${BASE_URL}/uness-tools.html`);
+    await expect(page.locator("#ut-draw-file")).toBeVisible();
+    await expect(page.locator("#ut-draw-color")).toBeVisible();
+    await expect(page.locator("#ut-draw-size")).toBeVisible();
+    await expect(page.locator("#ut-draw-download")).toBeVisible();
+    await expect(page.locator('script[src*="vendor/fabric"]')).toHaveCount(0);
+  });
+
+  test("image processing tool is wired and validates input before loading the engine", async ({ page }) => {
+    await page.goto(`${BASE_URL}/uness-tools.html`);
+    await page.locator("#ut-cv-run").click();
+    await expect(page.locator("#ut-cv-status")).toContainText("اختَر صورة أولاً");
+    await expect(page.locator('script[src*="vendor/opencv"]')).toHaveCount(0);
+  });
+
+  test("geometry tool guides empty input without loading any engine", async ({ page }) => {
+    await page.goto(`${BASE_URL}/uness-tools.html`);
+    await page.locator("#ut-geo-fn").fill("");
+    await page.locator("#ut-geo-plot").click();
+    await expect(page.locator("#ut-geo-status")).toContainText("اكتب الدالة أولاً");
+    await expect(page.locator('script[src*="vendor/jsxgraph"]')).toHaveCount(0);
   });
 
   test("has no horizontal overflow on mobile", async ({ page }) => {

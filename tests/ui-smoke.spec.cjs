@@ -659,58 +659,38 @@ test.describe("Algorithmique & Programmation space", () => {
   });
 });
 
-test.describe("Chess game (local AI)", () => {
-  test.beforeEach(async ({ page }) => {
+/* ==========================================================================
+   Chess removal guard (2026-12) — the chess game was fully removed from the
+   site. This suite keeps that guarantee under test: no chess page, no chess
+   link and no chess script may remain anywhere on the site.
+   ========================================================================== */
+
+test.describe("Chess removal guard", () => {
+  test("no chess page, link or script remains anywhere on the site", async ({ page }) => {
     // This suite tests the app itself, not the visitor maintenance overlay.
     await page.route("**/js/maintenance.js", route => route.fulfill({
       status: 200, contentType: "application/javascript", body: ""
     }));
-  });
 
-  test("board renders 64 squares with four difficulty levels and a visible status", async ({ page }) => {
     await page.setViewportSize({ width: 1365, height: 900 });
-    await page.goto(`${BASE_URL}/chess.html`);
-    await expect(page.locator("#chess-board .chess-square")).toHaveCount(64);
-    await expect(page.locator("#chess-difficulty option")).toHaveCount(4);
-    await expect(page.locator("#chess-difficulty")).toHaveValue("medium");
-    await expect(page.locator("#chess-status-text")).toContainText("دورك");
-  });
+    await page.goto(`${BASE_URL}/`);
+    await page.locator("#name-input").fill("Guard Tester");
+    await page.locator("#start-btn").click();
+    await expect(page.locator("#home")).toBeVisible({ timeout: 10000 });
 
-  test("player move is applied and the local AI replies on easy", async ({ page }) => {
-    test.setTimeout(60000);
-    await page.setViewportSize({ width: 1365, height: 900 });
-    await page.goto(`${BASE_URL}/chess.html`);
-    await expect(page.locator("#chess-board .chess-square")).toHaveCount(64);
+    await expect(page.locator('a[href="chess.html"]')).toHaveCount(0);
+    await expect(page.locator('script[src*="chess"]')).toHaveCount(0);
 
-    /* Play the classic e2–e4 opening against the easiest local AI. */
-    await page.locator("#chess-difficulty").selectOption("easy");
-    await page.locator('.chess-square[data-square="e2"]').click();
-    await page.locator('.chess-square[data-square="e4"]').click();
+    const home = await page.content();
+    expect(home).not.toMatch(/chess/i);
 
-    /* The AI thinks, then the turn returns to the player and history holds both moves. */
-    await expect(page.locator("#chess-status-text")).toContainText("دورك", { timeout: 20000 });
-    await expect(page.locator("#chess-moves li")).toHaveCount(1);
-    await expect(page.locator("#chess-moves li").first()).toContainText("e4");
-  });
+    expect((await page.request.get(`${BASE_URL}/chess.html`)).status()).toBe(404);
+    expect((await page.request.get(`${BASE_URL}/js/chess-game.js`)).status()).toBe(404);
 
-  test("new game and undo restore the starting position", async ({ page }) => {
-    test.setTimeout(60000);
-    await page.setViewportSize({ width: 1365, height: 900 });
-    await page.goto(`${BASE_URL}/chess.html`);
-    await expect(page.locator("#chess-board .chess-square")).toHaveCount(64);
-
-    await page.locator("#chess-difficulty").selectOption("easy");
-    await page.locator('.chess-square[data-square="e2"]').click();
-    await page.locator('.chess-square[data-square="e4"]').click();
-    await expect(page.locator("#chess-status-text")).toContainText("دورك", { timeout: 20000 });
-    await expect(page.locator("#chess-moves li")).toHaveCount(1);
-
-    await page.locator("#chess-undo").click();
-    await expect(page.locator("#chess-status-text")).toContainText("دورك");
-    await expect(page.locator("#chess-moves li")).toHaveCount(0);
-
-    await page.locator("#chess-new").click();
-    await expect(page.locator("#chess-status-text")).toContainText("دورك");
-    await expect(page.locator("#chess-moves li")).toHaveCount(0);
+    for (const pagePath of ["/tools.html", "/uness-tools.html", "/algo.html"]) {
+      await page.goto(`${BASE_URL}${pagePath}`);
+      const body = await page.content();
+      expect(body).not.toMatch(/chess/i);
+    }
   });
 });
