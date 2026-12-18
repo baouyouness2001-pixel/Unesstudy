@@ -68,9 +68,6 @@
 
   function adHTML(){return bannerHTML()+videoHTML();}
   function mount(){
-    var home=document.getElementById("home");
-    var soon=home&&home.querySelector(".soon");
-    if(home&&soon&&!home.querySelector(".ad-banner")) soon.insertAdjacentHTML("afterend",adHTML());
     var note=document.querySelector("main .contact-note");
     if(note&&!document.querySelector("main .ad-banner")) note.insertAdjacentHTML("beforebegin",adHTML());
     document.querySelectorAll(".ad-banner-whatsapp").forEach(function(link){
