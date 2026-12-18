@@ -567,7 +567,7 @@ body::-webkit-scrollbar-track{ background:transparent; }
 .f-brand img{ width:52px; height:52px; border-radius:14px; object-fit:cover; box-shadow:var(--shadow-sm); }
 .f-brand-t b{ display:block; color:var(--primary); font-size:1rem; }
 .f-brand-t span{ font-size:.75rem; color:var(--muted); }
-.f-contact{ display:flex; flex-wrap:wrap; gap:10px; }
+.f-contact{ display:flex; flex-wrap:wrap; justify-content:center; gap:10px; }
 .f-contact a{
   display:inline-flex; align-items:center; gap:7px;
   background:var(--bg-soft); border:1px solid var(--border);
