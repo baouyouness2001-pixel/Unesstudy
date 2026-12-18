@@ -358,7 +358,7 @@ const AI_AUTH_STUB = `
 const AI_MOCK_ANSWER =
   "هذا **شرح مبسط** لنظرية فيثاغورس.\n\n" +
   "وسنطبق القانون على مثلث قائم بسيط داخل الامتحان دون تعقيد.\n\n" +
-  "Oui, bien sûr ! Youness Baou هو المؤسس ديال Unesstudy، ودرس Algèbre 1 فـ FST Errachidia.\n\n" +
+  "Oui, bien sûr ! Youness Baou هو مؤسس Unesstudy، وكيهتم بتطوير موارد تعليمية للطلبة.\n\n" +
   "$$a^2 + b^2 = c^2$$\n\n" +
   "Et maintenant en français : la fonction $f(x)=2x+1$ est affine.";
 
@@ -462,7 +462,7 @@ test.describe("Unesstudy AI chat world (redesign)", () => {
       els.map(el => ({ text: el.textContent, direction: getComputedStyle(el).direction,
         unicodeBidi: getComputedStyle(el).unicodeBidi }))
     );
-    for (const phrase of ["Oui, bien sûr !", "Youness Baou", "Unesstudy", "Algèbre 1", "FST Errachidia"]) {
+    for (const phrase of ["Oui, bien sûr !", "Youness Baou", "Unesstudy", "Algèbre 1", "موارد تعليمية"]) {
       expect(latinRuns.some(run => run.text.includes(phrase) &&
         run.direction === "ltr" && run.unicodeBidi === "isolate")).toBeTruthy();
     }
@@ -630,7 +630,7 @@ test.describe("Algorithmique & Programmation space", () => {
     await page.locator("#algo-c-close").click();
 
     await page.locator("#hub-algo-btn").click();
-    await expect(page.locator(".algo-header-card")).toContainText("Prof Y. FARHAOUI");
+    await expect(page.locator(".algo-header-card .algo-teacher-line")).toHaveCount(0);
     await expect(page.locator('.algo-chap-tools a[download][href*="Resume_Algo_Chap1_Youness_Baou.pdf"]')).toBeVisible();
 
     /* Lesson path: chapter 1 lesson 1 is open, lesson 2 stays locked until 70%. */
