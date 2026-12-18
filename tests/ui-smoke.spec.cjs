@@ -674,7 +674,7 @@ test.describe("Chess removal guard", () => {
 
     await page.setViewportSize({ width: 1365, height: 900 });
     await page.goto(`${BASE_URL}/`);
-    await page.locator("#name-input").fill("Chess Guard");
+    await page.locator("#name-input").fill("Guard Tester");
     await page.locator("#start-btn").click();
     await expect(page.locator("#home")).toBeVisible({ timeout: 10000 });
 
