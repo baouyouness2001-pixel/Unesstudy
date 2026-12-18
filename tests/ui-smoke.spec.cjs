@@ -60,26 +60,10 @@ test.describe("Unesstudy UI smoke checks", () => {
     await expect(page.locator('.chap-card[data-chap="chap3"] a[href*="chap3"]')).toHaveCount(0);
     await expect(page.locator('.chap-card[data-chap="chap4"] a[href*="chap4"]')).toHaveCount(0);
 
-    const banner=page.locator(".ad-banner");
-    await expect(banner).toBeVisible();
-    await expect(banner.locator("img")).toHaveAttribute("src","assets/uness-services-banner.png");
-    await expect(banner.locator("img")).toHaveAttribute("loading","eager");
-    await expect(banner.locator("img")).toHaveAttribute("fetchpriority","high");
-    await expect(banner.locator("img")).toHaveCSS("animation-name","none");
-    await expect(banner.locator("img")).toHaveCSS("transform","none");
-    const adWhatsApp = new URL(await banner.locator(".ad-banner-whatsapp").getAttribute("href"));
-    expect(adWhatsApp.origin + adWhatsApp.pathname).toBe("https://wa.me/212600622694");
-    expect(adWhatsApp.searchParams.get("text")).toContain("Unesstudy");
-    expect(adWhatsApp.searchParams.get("text")).toContain("نوع الملف أو المادة");
-    expect(adWhatsApp.searchParams.get("text")).toContain("إذا كان عرض الخصم ما زال متاحاً");
-    await expect(banner.locator(".ad-banner-email")).toHaveAttribute("href","mailto:baouyouness3@gmail.com");
-    await expect(page.locator(".ad-card, .ad-mini")).toHaveCount(0);
-
-    const instagramLink=page.locator("[data-ad-video-link]");
-    await expect(instagramLink).toBeVisible();
-    await expect(instagramLink).toHaveAttribute("href","https://www.instagram.com/reel/DgFS92AC_5Y/");
-    await expect(instagramLink).toHaveAttribute("target","_blank");
-    await expect(page.locator("[data-ad-video] iframe")).toHaveCount(0);
+    /* Contact details and the contact banner are restricted to contact.html. */
+    await expect(page.locator(".ad-banner, [data-ad-video]")).toHaveCount(0);
+    await expect(page.locator("#site-footer")).not.toContainText("0600622694");
+    await expect(page.locator("#site-footer")).not.toContainText("baouyouness3@gmail.com");
 
     await page.locator("#menu-btn").click();
     await expect(page.locator("#menu-panel")).toHaveClass(/show/);
@@ -99,6 +83,10 @@ test.describe("Unesstudy UI smoke checks", () => {
   test("Contact page displays the banner and unchanged Instagram reel", async ({ page }) => {
     await page.goto(`${BASE_URL}/contact.html`);
     await expect(page.locator("main .ad-banner")).toBeVisible();
+    await expect(page.locator("#wa-display")).toHaveText("0600622694");
+    await expect(page.locator("#mail-display")).toHaveText("baouyouness3@gmail.com");
+    await expect(page.locator("#site-footer")).not.toContainText("0600622694");
+    await expect(page.locator("#site-footer")).not.toContainText("baouyouness3@gmail.com");
     const adWhatsApp = new URL(await page.locator("main .ad-banner-whatsapp").getAttribute("href"));
     expect(adWhatsApp.origin + adWhatsApp.pathname).toBe("https://wa.me/212600622694");
     expect(adWhatsApp.searchParams.get("text")).toContain("Unesstudy");
