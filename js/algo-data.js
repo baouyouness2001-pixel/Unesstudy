@@ -1,6 +1,6 @@
 /* ==========================================================================
    algo-data.js — بيانات مسار الخوارزميات (Algorithmique فقط — بدون لغة C)
-   المصدر الوحيد: ملفات مقرر Prof Y. FARHAOUI (FST Errachidia — 2026/2027).
+   بيانات تعليمية مستقلة عن أي مؤسسة أو اسم مدرس.
    لإضافة درس أو تمرين أو سؤال QCM أو بطاقة مراجعة، يكفي نسخ أحد القوالب هنا.
    ========================================================================== */
 
@@ -10,10 +10,6 @@ const ALGO_COURSE = {
   id: "algorithmique",
   titleFr: "Algorithmique",
   titleAr: "الخوارزميات",
-  module: "Module : Algo et Prog 1",
-  teacher: "Prof Y. FARHAOUI",
-  teacherThankAr: "شكر خاص للأستاذ على دروس وسلاسل تمارين المقرر المعتمدة في هذا المسار.",
-  school: "FST Errachidia — Université Moulay Ismaïl (2026/2027)",
 
   chapters: [
     /* =====================================================================
@@ -39,9 +35,9 @@ const ALGO_COURSE = {
           exampleCode: "Algorithme Bonjour\nDébut\n  Écrire('Bienvenue en Algorithmique !')\nFin",
           exampleInput: "",
           miniExercise: {
-            promptAr: "اكتب خوارزمية باسم Salut تطبع الجملة: Bonjour FST",
+            promptAr: "اكتب خوارزمية باسم Salut تطبع الجملة: Bonjour tout le monde",
             starter: "Algorithme Salut\nDébut\n  Écrire('...')\nFin",
-            expectedOutput: "Bonjour FST"
+            expectedOutput: "Bonjour tout le monde"
           },
           quiz: [
             {
