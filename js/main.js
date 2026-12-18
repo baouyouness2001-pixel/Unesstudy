@@ -522,10 +522,6 @@ function buildMenu(){
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>
           ${document.documentElement.lang === "fr" ? "Accueil" : "الرئيسية"}
         </a>
-        <a class="menu-link" href="algo.html">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h14"/></svg>
-          ${isFrench ? "Algorithmique" : "الخوارزميات والبرمجة"}
-        </a>
         <a class="menu-link" href="tools.html">
           ${ICON_TOOLS}
           ${document.documentElement.lang === "fr" ? "Outils et calculatrice" : "الأدوات والحاسبة"}

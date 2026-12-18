@@ -148,7 +148,6 @@
       </div>
       <section class="hub-stage">
         <h1 class="hub-title" dir="ltr">Algorithmique &amp; Programmation</h1>
-        <p class="hub-sub" dir="ltr">Algorithmique &amp; Programmation — اختر المسار للبدء</p>
 
         <div class="hub-diagram">
           <button type="button" class="hub-node hub-node-open" id="hub-algo-btn">
