@@ -1,0 +1,87 @@
+/* ==========================================================================
+   space-accordion.css — خانة الجبر 1 القابلة للفتح في مكانها (Accordion)
+   --------------------------------------------------------------------------
+   دروس الجبر 1 (بطاقات الشوابتر) تُعرض داخل بطاقة «الجبر 1» نفسها،
+   وضغطة واحدة تفتحها في مكانها — بدون أي نزول للأسفل — بنفس نمط
+   مسار الخوارزميات (بطاقات منظمة داخل مسار واحد).
+
+   خفيفة وسريعة (FISA3): انتقال CSS واحد فقط (grid-template-rows)
+   + تبديل كلاس واحد من JS صغير — بدون أي مكتبة أو خط أو صورة.
+   ========================================================================== */
+
+/* ---------- 1) رأس البطاقة: زر قابل للنقر بالكامل ----------
+   يحافظ على نفس شكل بطاقة المسار القديمة (badge / عنوان / وصف / CTA). */
+.space-accordion{
+  gap:0;
+}
+.space-card-head{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  width:100%;
+  text-align:start;
+  border:none;
+  background:none;
+  padding:0;
+  margin:0;
+  font:inherit;
+  line-height:inherit;
+  color:inherit;
+  cursor:pointer;
+}
+/* العناصر كانت h3/p في البطاقة القديمة — الآن spans مع نفس الكلاسات */
+.space-card-head .space-card-top{ display:flex; }
+.space-card-head .space-title-ar,
+.space-card-head .space-title-fr,
+.space-card-head .space-desc,
+.space-card-head .space-cta{ display:block; }
+.space-card-head .space-cta{ margin-top:2px; }
+.space-card-head:focus-visible{
+  outline:2px solid var(--ux-red, var(--red));
+  outline-offset:4px;
+  border-radius:10px;
+}
+/* إشارة الحالة: عند الفتح يتلون سطر الدعوة بلون قلم التصحيح */
+.space-card-head .space-cta{ transition:color .2s ease; }
+.space-accordion.is-open .space-cta{ color:var(--ux-red, var(--red)); }
+
+/* ---------- 2) لوحة الدروس: تنفتح في مكانها ----------
+   حيلة grid-template-rows: 0fr → 1fr — حركة ارتفاع سلسة بـ 60fps
+   بدون قياس ارتفاع بالجافاسكريبت (خفيفة على الهاتف أيضاً). */
+.space-lessons{
+  display:grid;
+  grid-template-rows:0fr;
+  visibility:hidden;
+  transition:grid-template-rows .32s cubic-bezier(.4, 0, .2, 1),
+             visibility 0s linear .32s;
+}
+.space-lessons-clip{
+  overflow:hidden;
+  min-height:0;
+}
+.space-accordion.is-open .space-lessons{
+  grid-template-rows:1fr;
+  visibility:visible;
+  transition:grid-template-rows .32s cubic-bezier(.4, 0, .2, 1),
+             visibility 0s;
+}
+
+/* ---------- 3) عند الفتح: البطاقة تتمدد على عرض الشبكة كاملاً ----------
+   مثل صف مسار الخوارزميات: الدروس تتنفس على صفّ كامل بدل عمود ضيق. */
+.space-accordion.is-open{
+  grid-column:1 / -1;
+}
+
+/* ---------- 4) داخل اللوحة: فاصل هادئ + هوامش مضغوطة ---------- */
+.space-lessons-inner{
+  margin-top:14px;
+  padding-top:8px;
+  border-top:1px dashed var(--ux-line-strong, var(--border));
+}
+.space-lessons-inner .section-title{
+  margin-top:4px;
+  margin-bottom:14px;
+}
+.space-lessons-inner .chapters-grid{
+  padding-bottom:4px;
+}
