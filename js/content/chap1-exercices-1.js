@@ -4,7 +4,7 @@
    --------------------------------------------------------------------------
    المصدر: Algebre_1_Chapitre_1_40_Exercices_Corriges.pdf
    (Recueil complet des 40 exercices corrigés avec explication détaillée —
-   FST Errachidia, 1ère Année MIP/MIPC).
+   , 1ère Année MIP/MIPC).
    الإليزانات الفرنسية منقولة حرفياً من الملف الأصلي، والشرح بالدارجة
    أسفل كل خطوة منقول من نفس الملف.
    التنظيم: 4 أجزاء تتبع خطة الدرس (المنطق 1-10، المجموعات 11-20،

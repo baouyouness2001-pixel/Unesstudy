@@ -252,7 +252,7 @@ function buildFooter(){
         </div>
       </div>
       <div class="f-credit">${CONFIG.footerCredit}</div>
-      <div class="f-copy">© ${CONFIG.academicYear} — ${CONFIG.siteName} — جميع الحقوق محفوظة</div>
+      <div class="f-copy">© ${CONFIG.siteName} — جميع الحقوق محفوظة</div>
     </div>`;
 }
 
