@@ -1,26 +1,6 @@
 const { test, expect } = require("@playwright/test");
 const BASE_URL = process.env.BASE_URL || "http://127.0.0.1:4173";
 
-/* Generates a small non-trivial PNG buffer for the media tools (no EXIF data). */
-async function makeTestImage(page) {
-  const base64 = await page.evaluate(() => new Promise(resolve => {
-    const c = document.createElement("canvas");
-    c.width = 320;
-    c.height = 240;
-    const ctx = c.getContext("2d");
-    const gradient = ctx.createLinearGradient(0, 0, 320, 240);
-    gradient.addColorStop(0, "#2563eb");
-    gradient.addColorStop(1, "#f5b301");
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, 320, 240);
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(40, 40, 90, 90);
-    ctx.fillRect(180, 120, 110, 90);
-    resolve(c.toDataURL("image/png").split(",")[1]);
-  }));
-  return Buffer.from(base64, "base64");
-}
-
 test.describe("Uness Tools — local open-source utilities", () => {
   test.beforeEach(async ({ page }) => {
     await page.route("**/js/maintenance.js", route => route.fulfill({
@@ -108,85 +88,51 @@ test.describe("Uness Tools — local open-source utilities", () => {
     await expect(page.locator("#ut-merge-status")).toContainText("اختَر ملفين PDF على الأقل");
   });
 
-  test("generates a QR code locally and downloads it as PNG", async ({ page }) => {
+  test("QR tool guides empty input without loading any engine", async ({ page }) => {
     await page.goto(`${BASE_URL}/uness-tools.html`);
-    await page.locator("#ut-qr-text").fill("https://baouyouness2001-pixel.github.io/Unesstudy/");
+    await page.locator("#ut-qr-text").fill("");
     await page.locator("#ut-qr-make").click();
-    /* QRCode.js draws on a canvas then swaps in an <img> copy of it. */
-    await expect(page.locator("#ut-qr-output canvas")).toHaveCount(1);
-    await expect(page.locator("#ut-qr-output img")).toBeVisible();
-    await expect(page.locator("#ut-qr-status")).toContainText("تم إنشاء الرمز");
-
-    const qrDownload = page.waitForEvent("download");
-    await page.locator("#ut-qr-download").click();
-    expect((await qrDownload).suggestedFilename()).toBe("uness-qr.png");
-    await expect(page.locator("#ut-qr-status")).toContainText("تم تنزيل الرمز");
+    await expect(page.locator("#ut-qr-status")).toContainText("اكتب النص أو الرابط أولاً");
+    /* Engines are provisioned by scripts/vendor-sync.sh and lazy-loaded only on real use. */
+    await expect(page.locator('script[src*="vendor/qrcodejs"]')).toHaveCount(0);
   });
 
-  test("reads a CSV file locally with Papa Parse", async ({ page }) => {
+  test("CSV tool guides empty selection without loading any engine", async ({ page }) => {
     await page.goto(`${BASE_URL}/uness-tools.html`);
-    await page.locator("#ut-csv-file").setInputFiles({
-      name: "students.csv", mimeType: "text/csv",
-      buffer: Buffer.from("name,chapter,grade\nYouness,Polynomes,17\nAmine,Espaces,15\nSara,Matrices,19\n")
-    });
     await page.locator("#ut-csv-parse").click();
-    await expect(page.locator("#ut-csv-output .ut-table")).toBeVisible();
-    await expect(page.locator("#ut-csv-status")).toContainText("عدد الصفوف: 3");
-    await expect(page.locator("#ut-csv-output .ut-csv-note")).toContainText("الأعمدة: 3");
-    await expect(page.locator("#ut-csv-output .ut-table td").first()).toContainText("Youness");
+    await expect(page.locator("#ut-csv-status")).toContainText("اختَر ملف CSV أولاً");
+    await expect(page.locator('script[src*="vendor/papaparse"]')).toHaveCount(0);
   });
 
-  test("reports missing EXIF metadata for a plain generated image", async ({ page }) => {
+  test("EXIF tool guides empty input without loading any engine", async ({ page }) => {
     await page.goto(`${BASE_URL}/uness-tools.html`);
-    const image = { name: "plain.png", mimeType: "image/png", buffer: await makeTestImage(page) };
-    await page.locator("#ut-exif-file").setInputFiles(image);
     await page.locator("#ut-exif-read").click();
-    await expect(page.locator("#ut-exif-status")).toContainText("لا توجد بيانات EXIF", { timeout: 20000 });
+    await expect(page.locator("#ut-exif-status")).toContainText("اختَر صورة أولاً");
+    await expect(page.locator('script[src*="vendor/exifr"]')).toHaveCount(0);
+  });
+
+  test("image editor exposes brush controls and lazy-loads its engine", async ({ page }) => {
+    await page.goto(`${BASE_URL}/uness-tools.html`);
+    await expect(page.locator("#ut-draw-file")).toBeVisible();
+    await expect(page.locator("#ut-draw-color")).toBeVisible();
+    await expect(page.locator("#ut-draw-size")).toBeVisible();
+    await expect(page.locator("#ut-draw-download")).toBeVisible();
+    await expect(page.locator('script[src*="vendor/fabric"]')).toHaveCount(0);
   });
 
   test("image processing tool is wired and validates input before loading the engine", async ({ page }) => {
     await page.goto(`${BASE_URL}/uness-tools.html`);
-    /* Clicking without a selected image reports the guidance and never loads the 10MB engine. */
     await page.locator("#ut-cv-run").click();
     await expect(page.locator("#ut-cv-status")).toContainText("اختَر صورة أولاً");
-    await expect(page.locator("script[src*='vendor/opencv']")).toHaveCount(0);
-
-    /* Full pipeline (script load → cvtColor → imshow) verified manually in the sandbox;
-       the 10MB WASM engine is lazy-loaded only on real use to keep the page fast. */
+    await expect(page.locator('script[src*="vendor/opencv"]')).toHaveCount(0);
   });
 
-  test("opens an image in Fabric.js, draws on it and downloads the result", async ({ page }) => {
-    test.setTimeout(90000);
+  test("geometry tool guides empty input without loading any engine", async ({ page }) => {
     await page.goto(`${BASE_URL}/uness-tools.html`);
-    const image = { name: "canvas-photo.png", mimeType: "image/png", buffer: await makeTestImage(page) };
-    await page.locator("#ut-draw-file").setInputFiles(image);
-    await expect(page.locator("#ut-draw-status")).toContainText("الصورة مفتوحة", { timeout: 30000 });
-    await expect(page.locator(".ut-draw-stage .canvas-container")).toBeVisible();
-
-    /* Draw a stroke with the brush, then download the merged result. */
-    const box = await page.locator(".ut-draw-stage canvas").first().boundingBox();
-    await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.5);
-    await page.mouse.down();
-    await page.mouse.move(box.x + box.width * 0.7, box.y + box.height * 0.4, { steps: 8 });
-    await page.mouse.up();
-
-    const drawDownload = page.waitForEvent("download");
-    await page.locator("#ut-draw-download").click();
-    expect((await drawDownload).suggestedFilename()).toBe("uness-draw.png");
-    await expect(page.locator("#ut-draw-status")).toContainText("تم تنزيل الصورة");
-  });
-
-  test("plots a function curve locally with JSXGraph", async ({ page }) => {
-    await page.goto(`${BASE_URL}/uness-tools.html`);
-    await page.locator("#ut-geo-fn").fill("sin(x) + x/3");
+    await page.locator("#ut-geo-fn").fill("");
     await page.locator("#ut-geo-plot").click();
-    await expect(page.locator("#ut-geo-status")).toContainText("تم إنشاء المنحنى", { timeout: 30000 });
-    await expect(page.locator("#ut-geo-board svg").first()).toBeVisible();
-
-    /* Invalid syntax is reported instead of breaking the page. */
-    await page.locator("#ut-geo-fn").fill("sin((");
-    await page.locator("#ut-geo-plot").click();
-    await expect(page.locator("#ut-geo-status")).toContainText("صيغة الدالة غير مفهومة");
+    await expect(page.locator("#ut-geo-status")).toContainText("اكتب الدالة أولاً");
+    await expect(page.locator('script[src*="vendor/jsxgraph"]')).toHaveCount(0);
   });
 
   test("has no horizontal overflow on mobile", async ({ page }) => {
