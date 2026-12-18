@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://www.gstatic.com https://apis.google.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://googleusercontent.com https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://firebaseinstallations.googleapis.com https://firebaselogging.googleapis.com https://uness-ai-backend.baouyouness2001.workers.dev; frame-src https://unesstudy.firebaseapp.com https://accounts.google.com; form-action 'self'; upgrade-insecure-requests">
-  <meta name="description" content="Unesstudy — موقع تعليمي لمادة الجبر 1 — ملخصات وتمارين وأدوات — FST Errachidia">
+  <meta name="description" content="Unesstudy — plateforme pédagogique : cours, exercices et outils">
   <title>Unesstudy — Algèbre 1 — ملخصات وتمارين</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
@@ -68,7 +68,7 @@
         </p>
         <div class="hero-actions">
           <button id="continue-btn" class="btn btn-primary btn-big">ابدأ الدراسة</button>
-          <a href="algo.html" class="btn btn-ghost btn-big">الخوارزميات والبرمجة</a>
+          <a href="algo.html" class="btn btn-ghost btn-big">Algorithmique &amp; Programmation</a>
           <a href="uness-tools.html" class="btn btn-ghost btn-big">Uness Tools</a>
           <a href="contact.html" class="btn btn-ghost btn-big">تواصل معي</a>
           <a href="about.html" class="btn btn-ghost btn-big">عن الموقع</a>
@@ -81,13 +81,12 @@
         <div class="space-card space-card-algebre is-active space-accordion" id="space-algebre-card">
           <button type="button" class="space-card-head" id="algebre-toggle"
                   aria-expanded="false" aria-controls="algebre-lessons"
-                  title="اضغط لفتح دروس الجبر 1 هنا">
+                  title="Ouvrir les cours — Algèbre 1">
             <span class="space-card-top">
-              <span class="space-badge">المادة الأولى</span>
+              
               <span class="space-pill">مفتوح</span>
             </span>
-            <span class="space-title-ar">الجبر 1</span>
-            <span class="space-title-fr" dir="ltr">Algèbre 1 (M112)</span>
+            <span class="space-title-ar" dir="ltr">Algèbre 1</span>
             <span class="space-desc">المنطق، المجموعات، التطبيقات، المتعددات الحدودية، التمارين، QCM وملخصات PDF.</span>
             <span class="space-cta">تصفح دروس الجبر ↓</span>
           </button>
@@ -95,7 +94,7 @@
           <div class="space-lessons" id="algebre-lessons" aria-hidden="true">
             <div class="space-lessons-clip">
               <div class="space-lessons-inner">
-                <h2 class="section-title" id="algebre-space">الدروس — الجبر 1</h2>
+                <h2 class="section-title" id="algebre-space">Cours — Algèbre 1</h2>
                 <div id="chapters-grid" class="chapters-grid"></div>
               </div>
             </div>
@@ -104,53 +103,49 @@
 
         <a href="algo.html" class="space-card space-card-algo" id="space-algo-card">
           <div class="space-card-top">
-            <span class="space-badge space-badge-algo">المادة الثانية</span>
+            
             <span class="space-pill">مفتوح</span>
           </div>
-          <h3 class="space-title-ar">الخوارزميات والبرمجة بلغة C</h3>
-          <p class="space-title-fr" dir="ltr">Algorithmique &amp; Programmation en C</p>
+          <h3 class="space-title-ar" dir="ltr">Algorithmique &amp; Programmation en C</h3>
           <p class="space-desc">فصلان فقط: Algorithmique و Langage C — دروس، تمارين TD، QCM، بطاقات مراجعة وملخصات PDF.</p>
           <span class="space-cta">افتح مسار الخوارزميات ←</span>
         </a>
 
         <a href="#spaces-grid" class="space-card space-card-locked" id="space-analyse-card" data-locked-space="Analyse">
           <div class="space-card-top">
-            <span class="space-badge">المادة الثالثة</span>
+            
             <span class="space-pill space-pill-locked">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
               مقفل
             </span>
           </div>
-          <h3 class="space-title-ar">التحليل</h3>
-          <p class="space-title-fr" dir="ltr">Analyse</p>
+          <h3 class="space-title-ar" dir="ltr">Analyse</h3>
           <p class="space-desc">هذه المادة ستُفتح قريباً — بانتظار المحتوى الدراسي الرسمي.</p>
           <span class="space-cta space-cta-locked">قريباً على Unesstudy</span>
         </a>
 
         <a href="#spaces-grid" class="space-card space-card-locked" id="space-mecanique-card" data-locked-space="Mécanique du point">
           <div class="space-card-top">
-            <span class="space-badge">المادة الرابعة</span>
+            
             <span class="space-pill space-pill-locked">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
               مقفل
             </span>
           </div>
-          <h3 class="space-title-ar">ميكانيك النقطة</h3>
-          <p class="space-title-fr" dir="ltr">Mécanique du point</p>
+          <h3 class="space-title-ar" dir="ltr">Mécanique du point et optique</h3>
           <p class="space-desc">هذه المادة ستُفتح قريباً — بانتظار المحتوى الدراسي الرسمي.</p>
           <span class="space-cta space-cta-locked">قريباً على Unesstudy</span>
         </a>
 
         <a href="#spaces-grid" class="space-card space-card-locked" id="space-thermo-card" data-locked-space="Thermodynamique">
           <div class="space-card-top">
-            <span class="space-badge">المادة الخامسة</span>
+            
             <span class="space-pill space-pill-locked">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
               مقفل
             </span>
           </div>
-          <h3 class="space-title-ar">الديناميكا الحرارية</h3>
-          <p class="space-title-fr" dir="ltr">Thermodynamique</p>
+          <h3 class="space-title-ar" dir="ltr">Thermodynamique</h3>
           <p class="space-desc">هذه المادة ستُفتح قريباً — بانتظار المحتوى الدراسي الرسمي.</p>
           <span class="space-cta space-cta-locked">قريباً على Unesstudy</span>
         </a>
