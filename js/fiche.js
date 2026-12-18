@@ -57,8 +57,7 @@
         <h1 class="hand">${ybSanitizeHTML(data.titleFr)}</h1>
         <div class="fh-ar">${ybSanitizeHTML(data.titleAr)}</div>
         <div class="fh-meta">
-          ${CONFIG.siteName} — ${CONFIG.module} — ${CONFIG.schoolAr}<br>
-          ${CONFIG.academicYear}
+          ${CONFIG.siteName} — ${ybSanitizeHTML(data.titleFr)}
         </div>
       </div>
 
@@ -73,7 +72,7 @@
         </section>`).join("")}
 
       <div class="fiche-foot">
-        فشيت مراجعة — ${CONFIG.module} — ${CONFIG.academicYear}<br>
+        Fiche de révision — ${CONFIG.siteName}<br>
         تواصل: واتساب ${CONFIG.phoneDisplay} — ${CONFIG.email}
       </div>`;
 
