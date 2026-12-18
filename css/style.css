@@ -512,8 +512,11 @@ body::-webkit-scrollbar-track{ background:transparent; }
 
 /* ---------- 14) صفحة التواصل ---------- */
 .contact-grid{
-  display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
-  gap:18px; margin-top:20px;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),320px));
+  justify-content:center;
+  gap:18px;
+  margin:20px auto 0;
 }
 
 /* ---------- 14-ب) صفحة «عن الموقع» ---------- */
