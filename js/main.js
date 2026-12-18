@@ -242,9 +242,6 @@ function buildFooter(){
           </div>
         </div>
         <div class="f-contact">
-          <a href="${whatsappLink()}" target="_blank" rel="noopener" title="واتساب">${ICON_WA} ${CONFIG.phoneDisplay}</a>
-          <a href="mailto:${CONFIG.email}" title="بريد إلكتروني">${ICON_MAIL} ${CONFIG.email}</a>
-          <a href="tel:${CONFIG.phoneIntl}" title="اتصال">${ICON_PHONE} اتصال</a>
           <a href="about.html" title="عن الموقع">عن الموقع</a>
           <a href="contact.html" title="صفحة التواصل">صفحة التواصل</a>
           <a href="privacy.html" title="سياسة الخصوصية">سياسة الخصوصية</a>
