@@ -147,7 +147,7 @@
         <a class="algo-back-btn" href="index.html">← العودة إلى الرئيسية</a>
       </div>
       <section class="hub-stage">
-        <h1 class="hub-title">الخوارزميات والبرمجة</h1>
+        <h1 class="hub-title" dir="ltr">Algorithmique &amp; Programmation</h1>
         <p class="hub-sub" dir="ltr">Algorithmique &amp; Programmation — اختر المسار للبدء</p>
 
         <div class="hub-diagram">
@@ -238,10 +238,7 @@
       <section class="algo-header-card">
         <div class="algo-header-top">
           <div>
-            <h1 class="algo-course-title">مسار الخوارزميات — <span dir="ltr">Algorithmique</span></h1>
-            <p class="algo-teacher-line">
-              أستاذ المادة: <strong dir="ltr">${esc(ALGO_COURSE.teacher)}</strong> — ${esc(ALGO_COURSE.teacherThankAr)}
-            </p>
+            <h1 class="algo-course-title" dir="ltr">Algorithmique</h1>
           </div>
           <div class="algo-stats-bar">
             <span class="stat-pill xp">⭐ ${prog.xp} XP</span>
