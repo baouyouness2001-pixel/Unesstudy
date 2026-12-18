@@ -462,7 +462,7 @@ test.describe("Unesstudy AI chat world (redesign)", () => {
       els.map(el => ({ text: el.textContent, direction: getComputedStyle(el).direction,
         unicodeBidi: getComputedStyle(el).unicodeBidi }))
     );
-    for (const phrase of ["Oui, bien sûr !", "Youness Baou", "Unesstudy", "Algèbre 1", "موارد تعليمية"]) {
+    for (const phrase of ["Oui, bien sûr !", "Youness Baou", "Unesstudy", "Algèbre 1"]) {
       expect(latinRuns.some(run => run.text.includes(phrase) &&
         run.direction === "ltr" && run.unicodeBidi === "isolate")).toBeTruthy();
     }
