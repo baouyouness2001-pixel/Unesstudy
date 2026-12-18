@@ -147,7 +147,7 @@
         <a class="algo-back-btn" href="index.html">← العودة إلى الرئيسية</a>
       </div>
       <section class="hub-stage">
-        <h1 class="hub-title" dir="ltr">Algorithmique</h1>
+        <h1 class="hub-title" dir="ltr">Algorithmique &amp; Programmation</h1>
 
         <div class="hub-diagram">
           <button type="button" class="hub-node hub-node-open" id="hub-algo-btn">
