@@ -44,17 +44,7 @@ test.describe("Unesstudy UI smoke checks", () => {
     await expect(page.locator("#uness-ai-panel")).toBeVisible();
     await page.locator("#uness-ai-close").click();
     await expect(page.locator("#uness-ai-panel")).toBeHidden();
-    await expect(page.locator(".soon")).toContainText("البحث داخل الموقع");
-    await expect(page.locator(".soon")).toContainText("فصل Langage C في مسار الخوارزميات");
-    await expect(page.locator(".soon")).toContainText("قارئ الصور");
-    await expect(page.locator(".soon")).toContainText("فهم الصوت");
-    await expect(page.locator(".soon")).toContainText("تحويل PDF إلى ملخص أو QCM وتمارين");
-    await expect(page.locator(".soon")).toContainText("أما مساعد Unesstudy AI فهو متاح الآن عبر زر المساعد.");
-    await expect(page.locator(".soon")).not.toContainText("مساعد بالذكاء الاصطناعي — قريباً");
-    await expect(page.locator(".soon")).not.toContainText("محتوى الشابتر 2");
-    await expect(page.locator(".soon")).not.toContainText("QCM لكل فقرة");
-    await expect(page.locator(".soon")).not.toContainText("Mode Examen");
-    await expect(page.locator(".soon")).not.toContainText("تُبنى بعد إكمال محتوى الشوابتر");
+    await expect(page.locator(".soon")).toHaveCount(0);
     await expect(page.locator('.chap-card[data-chap="chap1"] a[download]')).toHaveAttribute("href", /Resume_Chap1_Youness_Baou\.pdf/);
     await expect(page.locator('.chap-card[data-chap="chap2"] a[download]')).toHaveAttribute("href", /Resume_Chap2_Youness_Baou\.pdf/);
     await expect(page.locator('.chap-card[data-chap="chap3"] a[href*="chap3"]')).toHaveCount(0);
@@ -122,30 +112,6 @@ test.describe("Unesstudy UI smoke checks", () => {
     await expect(card.locator(".fc-a")).toBeVisible();
     await page.locator("#fc-next").click();
     await expect(card.locator(".fc-corner")).toContainText("2 / 29");
-  });
-
-  test("calculator evaluates scientific, complex, polynomial and fraction inputs", async ({ page }) => {
-    await page.goto(`${BASE_URL}/tools.html`);
-    await page.locator("#sci-input").fill("2+3");
-    await page.locator("#sci-eq").click();
-    await expect(page.locator("#sci-result")).toBeVisible();
-    await expect(page.locator("#sci-result")).toContainText("5");
-    await page.locator('.calc-mode[data-mode="cx"]').click();
-    await page.locator("#cx-input").fill("(1+2i)*(3-i)");
-    await page.locator("#cx-eq").click();
-    await expect(page.locator("#cx-result")).toBeVisible();
-    await expect(page.locator("#cx-result")).toContainText("5");
-    await page.locator('.calc-mode[data-mode="poly"]').click();
-    await page.locator("#poly-a").fill("x^2+1");
-    await page.locator("#poly-b").fill("x+1");
-    await page.locator('[data-poly-op="add"]').click();
-    await expect(page.locator("#poly-result")).toBeVisible();
-    await expect(page.locator("#poly-result")).toContainText("X");
-    await page.locator('.calc-mode[data-mode="frac"]').click();
-    await page.locator("#frac-input").fill("1/2+1/3");
-    await page.locator("#frac-eq").click();
-    await expect(page.locator("#frac-result")).toBeVisible();
-    await expect(page.locator("#frac-result")).toContainText("5");
   });
 
   test("mobile layout has no horizontal overflow and keeps contact details off the home page", async ({ page }) => {
@@ -254,7 +220,7 @@ test.describe("Unesstudy UI smoke checks", () => {
     await page.setViewportSize({ width: 1365, height: 900 });
     const paths = [
       "/", "/section.html", "/qcm.html?chap=chap2", "/flashcards.html?chap=chap2",
-      "/fiche.html?chap=chap2", "/tools.html", "/about.html", "/contact.html",
+      "/fiche.html?chap=chap2", "/about.html", "/contact.html",
       "/privacy.html", "/terms.html"
     ];
 
@@ -568,7 +534,7 @@ test.describe("Unesstudy AI chat world (redesign)", () => {
   });
 
   test("launcher works on inner pages and sits above the WhatsApp button", async ({ page }) => {
-    await page.goto(`${BASE_URL}/tools.html`);
+    await page.goto(`${BASE_URL}/about.html`);
     await expect(page.locator("#uness-ai-open")).toBeVisible();
     const aiBox = await page.locator("#uness-ai-open").boundingBox();
     const waBox = await page.locator("#wa-fab").boundingBox();
@@ -739,7 +705,10 @@ test.describe("Chess removal guard", () => {
     expect((await page.request.get(`${BASE_URL}/chess.html`)).status()).toBe(404);
     expect((await page.request.get(`${BASE_URL}/js/chess-game.js`)).status()).toBe(404);
 
-    for (const pagePath of ["/tools.html", "/uness-tools.html", "/algo.html"]) {
+    expect((await page.request.get(`${BASE_URL}/tools.html`)).status()).toBe(404);
+    expect((await page.request.get(`${BASE_URL}/uness-tools.html`)).status()).toBe(404);
+
+    for (const pagePath of ["/algo.html"]) {
       await page.goto(`${BASE_URL}${pagePath}`);
       const body = await page.content();
       expect(body).not.toMatch(/chess/i);
