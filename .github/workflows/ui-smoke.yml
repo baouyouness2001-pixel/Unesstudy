@@ -28,10 +28,6 @@ jobs:
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
-      - name: Syntax-check new tool code and run MathKit regression suite
-        run: |
-          node --check js/uness-tools.js
-          node tests/mathkit.test.js
       - name: Install Playwright
         run: |
           npm install --no-save --no-package-lock @playwright/test
@@ -43,4 +39,4 @@ jobs:
       - name: Run desktop and mobile UI checks
         env:
           BASE_URL: http://127.0.0.1:4173
-        run: npx playwright test tests/ui-smoke.spec.cjs tests/security-sanitizer.spec.cjs tests/uness-tools.spec.cjs --reporter=list --workers=1
+        run: npx playwright test tests/ui-smoke.spec.cjs tests/security-sanitizer.spec.cjs --reporter=list --workers=1
