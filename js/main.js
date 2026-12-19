@@ -145,11 +145,10 @@ const ICON_PHONE= '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 const ICON_DOC  = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>';
 const ICON_HOME2= '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>';
 const ICON_INFO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>';
-const ICON_TOOLS= '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4h16v12H5.2L4 17.2z"/><path d="M8 9h8M8 12h5"/></svg>';
 
 /* ---------- شريط التنقل السفلي للهاتف ----------
    يُبنى تلقائياً في كل الصفحات، ويظهر فقط على الشاشات الصغيرة (CSS).
-   العناصر: الرئيسية — الدروس (يفتح القائمة) — الأدوات (الحاسبة) — عن الموقع */
+   العناصر: الرئيسية — الدروس (يفتح القائمة) — عن الموقع */
 function buildBottomNav(){
   const isFrench = document.documentElement.lang === "fr";
   const nav = document.getElementById("bottom-nav");
@@ -163,8 +162,6 @@ function buildBottomNav(){
       href:"index.html" },
     { id:"lessons",label:(document.documentElement.lang === "fr" ? "Cours" : "الدروس"),   icon:ICON_MENU,  active:false,
       href:null },   /* فتح القائمة الجانبية */
-    { id:"tools",  label:(document.documentElement.lang === "fr" ? "Outils" : "الأدوات"),  icon:ICON_TOOLS, active:(page === "tools.html"),
-      href:"tools.html" },   /* صفحة الحاسبة: علمية، عقدية، متعددات حدود، كسور */
     { id:"about",  label:(document.documentElement.lang === "fr" ? "À propos" : "عن الموقع"), icon:ICON_INFO,  active:(page === "about.html"),
       href:"about.html" },
   ];
@@ -521,10 +518,6 @@ function buildMenu(){
         <a class="menu-link" href="index.html">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>
           ${document.documentElement.lang === "fr" ? "Accueil" : "الرئيسية"}
-        </a>
-        <a class="menu-link" href="tools.html">
-          ${ICON_TOOLS}
-          ${document.documentElement.lang === "fr" ? "Outils et calculatrice" : "الأدوات والحاسبة"}
         </a>
         <a class="menu-link" href="about.html">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
