@@ -381,10 +381,10 @@
         '<div class="ai-modelbar" id="uness-ai-modelbar">' +
           '<label for="uness-ai-model">النموذج</label>' +
           '<select id="uness-ai-model" aria-label="اختيار نموذج الذكاء الاصطناعي">' +
-            '<option value="auto">Auto — تلقائي</option>' +
-            '<option value="flash-lite">Gemini 3.5 Flash Lite</option>' +
-            '<option value="hydrogen">Gemini 4 Hydrogen</option>' +
-            '<option value="helium">Gemini Helium</option>' +
+            '<option value="auto">تلقائي — Auto</option>' +
+            '<option value="flash-lite">Uness FLASH</option>' +
+            '<option value="hydrogen">Uness PRO</option>' +
+            '<option value="helium">Uness MAX</option>' +
           '</select>' +
           '<span class="ai-model-desc" id="uness-ai-model-desc">اختيار تلقائي حسب صعوبة السؤال</span>' +
           '<span class="ai-model-quota" id="uness-ai-model-quota" hidden></span>' +
@@ -441,10 +441,10 @@
     var modelPreference = aiGet("uness-ai-model-preference", "auto");
     var modelQuotas = null;
     var MODEL_INFO = {
-      "auto": { label: "Auto", description: "اختيار تلقائي حسب صعوبة السؤال" },
-      "flash-lite": { label: "Gemini 3.5 Flash Lite", description: "سريع للأسئلة اليومية والبسيطة" },
-      "hydrogen": { label: "Gemini 4 Hydrogen", description: "للمسائل الصعبة والتحليل المتعمق" },
-      "helium": { label: "Gemini Helium", description: "للمسائل المعقدة جداً والأسئلة المهمة" }
+      "auto": { label: "تلقائي", description: "اختيار تلقائي حسب صعوبة السؤال" },
+      "flash-lite": { label: "Uness FLASH", description: "للأسئلة اليومية والبسيطة بسرعة" },
+      "hydrogen": { label: "Uness PRO", description: "للمسائل الصعبة والتحليل المتعمق" },
+      "helium": { label: "Uness MAX", description: "للمسائل المعقدة جداً والأسئلة المهمة" }
     };
     if (!MODEL_INFO[modelPreference]) modelPreference = "auto";
     function updateModelUI() {
@@ -464,7 +464,7 @@
       var actual = data.modelUsed || data.model || data.modelName || data.actualModel;
       if (actual) {
         var id = String(actual).toLowerCase();
-        var label = /helium/.test(id) ? "Gemini Helium" : (/hydrogen/.test(id) ? "Gemini 4 Hydrogen" : (/flash.?lite|3[.]5/.test(id) ? "Gemini 3.5 Flash Lite" : String(actual)));
+        var label = /helium/.test(id) ? "Uness MAX" : (/hydrogen/.test(id) ? "Uness PRO" : (/flash.?lite|3[.]5/.test(id) ? "Uness FLASH" : "Uness AI"));
         var meta = document.createElement("span");
         meta.className = "ai-model-used";
         meta.textContent = "أجاب بواسطة " + label;
