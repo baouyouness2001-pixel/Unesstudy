@@ -27,7 +27,7 @@ Use the checks that actually exist in this repository; do not claim a build comm
 
 At minimum, when application code or site content changes:
 1. Run JavaScript syntax checks on affected JS files (and the repository-wide syntax check where available).
-2. Run the existing MathKit test suite when relevant; preferably run all existing automated tests.
+2. Run all relevant existing automated tests.
 3. Run the Playwright UI smoke suite.
 4. Test the changed feature and nearby user flows.
 5. Check browser console errors and failed network requests.
@@ -44,7 +44,6 @@ Choose checks relevant to the change, and protect existing functionality:
 - Welcome screen, name input, and start button.
 - Homepage cards and navigation/menu.
 - Chapter 1 and Chapter 2 fiches, exercises, QCM, and flashcards.
-- Calculator, MathKit, and tools.
 - PDF links and existing learning content.
 - Desktop and mobile responsive behavior.
 Do not state that unrelated features were tested unless they were actually tested.
