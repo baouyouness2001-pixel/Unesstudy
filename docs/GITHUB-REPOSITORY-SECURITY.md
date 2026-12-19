@@ -12,7 +12,6 @@ These controls live in GitHub repository settings and cannot be committed as fil
 2. Create a branch ruleset targeting `main`.
 3. Require a pull request before merging (at least one approval if another reviewer is available).
 4. Require these status checks:
-   - `MathKit tests / mathkit`
    - `UI smoke tests / browser-smoke`
 5. Require conversation resolution; block force pushes and branch deletion.
 6. Restrict direct updates to `main` where the available plan/settings permit it.
