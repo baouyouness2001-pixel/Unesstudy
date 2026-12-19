@@ -464,7 +464,7 @@
       var actual = data.modelUsed || data.model || data.modelName || data.actualModel;
       if (actual) {
         var id = String(actual).toLowerCase();
-        var label = /helium/.test(id) ? "Gemini Helium" : (/hydrogen/.test(id) ? "Gemini 4 Hydrogen" : (/flash.?lite|3\\.5/.test(id) ? "Gemini 3.5 Flash Lite" : String(actual)));
+        var label = /helium/.test(id) ? "Gemini Helium" : (/hydrogen/.test(id) ? "Gemini 4 Hydrogen" : (/flash.?lite|3[.]5/.test(id) ? "Gemini 3.5 Flash Lite" : String(actual)));
         var meta = document.createElement("span");
         meta.className = "ai-model-used";
         meta.textContent = "أجاب بواسطة " + label;
