@@ -22,7 +22,6 @@ Selon les contenus et modules disponibles sur le site, on y trouve notamment :
 - des exercices et activités pédagogiques ;
 - des QCM et des cartes mémoire (*flashcards*) ;
 - des résumés de cours au format PDF ;
-- des outils de calcul mathématique ;
 - une interface adaptée aux écrans d’ordinateur et de téléphone.
 
 ## Aperçu du dépôt
@@ -31,7 +30,6 @@ Selon les contenus et modules disponibles sur le site, on y trouve notamment :
 |---|---|
 | `index.html` | Page d’accueil |
 | `section.html`, `fiche.html`, `qcm.html`, `flashcards.html` | Pages d’apprentissage et de révision |
-| `tools.html` | Outils mathématiques |
 | `about.html`, `contact.html` | Présentation et contact |
 | `privacy.html`, `terms.html` | Informations de confidentialité et conditions |
 | `css/` | Feuilles de style |
@@ -48,7 +46,6 @@ Selon les contenus et modules disponibles sur le site, on y trouve notamment :
 
 - **HTML5, CSS3 et JavaScript** pour le site.
 - **KaTeX** pour l’affichage des expressions mathématiques.
-- **MathKit** pour les opérations mathématiques de la calculatrice.
 - **GitHub Pages** pour l’hébergement du site.
 - Des services externes peuvent être utilisés par certaines fonctionnalités ; leur disponibilité dépend de leur propre configuration.
 
@@ -88,16 +85,10 @@ Arrêter le serveur avec `Ctrl+C`.
 
 Les principaux contrôles automatisés sont définis dans `.github/workflows/`.
 
-Exécuter les tests MathKit :
-
-```bash
-node tests/mathkit.test.js
-```
-
 Vérifier la syntaxe JavaScript des fichiers concernés :
 
 ```bash
-find js vendor/mathkit tests -name '*.js' -print0 | xargs -0 -n1 node --check
+find js tests -name '*.js' -print0 | xargs -0 -n1 node --check
 ```
 
 Les tests d’interface utilisent Playwright et sont exécutés par le workflow **UI smoke tests**. Consultez l’onglet **Actions** du dépôt pour connaître le résultat réel des exécutions.
