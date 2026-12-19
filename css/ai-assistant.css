@@ -712,3 +712,6 @@ body.ai-chat-open{ overflow:hidden; }
   .ai-model-desc{flex-basis:100%;padding-inline-start:2px}
   .ai-model-quota{margin-inline-start:auto}
 }
+
+/* Keep the history drawer below the added model toolbar. */
+.ai-history{top:126px}
