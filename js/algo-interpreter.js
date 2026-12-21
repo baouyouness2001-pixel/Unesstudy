@@ -51,9 +51,9 @@
       if(ch === "*"){
         const end = line.indexOf("*", i + 1);
         if(end !== -1){
-          /* نتأكد أن * ليست عملية ضرب: عادةً تعليق المقرر يبدأ بعد مسافة أو في آخر السطر */
           const prev = i === 0 ? " " : line[i - 1];
-          if(prev === " " || prev === "\t" || i === 0){
+          const after = line.slice(end + 1).trim();
+          if(i === 0 || ((prev === " " || prev === "\t") && after === "")){
             i = end + 1;
             continue;
           }
@@ -386,8 +386,8 @@
         }
 
         /* Si ... Alors */
-        if(/^si\b/.test(f)){
-          const m = item.text.match(/^Si\s+(.+?)\s+Alors$/i);
+        if(/^si(?:\s|\()/i.test(f)){
+          const m = item.text.match(/^Si(?:\s+|(?=\())(.+?)\s+Alors$/i);
           if(!m) throw new Error("السطر " + item.line + ": صيغة Si يجب أن تنتهي بـ Alors.");
           const cond = m[1].trim();
           const lineNum = item.line;
@@ -447,8 +447,8 @@
         }
 
         /* TantQue ... Faire */
-        if(/^tantque\b/.test(f)){
-          const m = item.text.match(/^TantQue\s+(.+?)\s+Faire$/i);
+        if(/^tantque(?:\s|\()/i.test(f)){
+          const m = item.text.match(/^TantQue(?:\s+|(?=\())(.+?)\s+Faire$/i);
           if(!m) throw new Error("السطر " + item.line + ": صيغة TantQue الصحيحة: TantQue condition Faire.");
           const cond = m[1].trim();
           const lineNum = item.line;

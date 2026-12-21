@@ -21,7 +21,7 @@ test.describe("Unesstudy UI smoke checks", () => {
     await page.locator("#uness-ai-close").click();
     await expect(page.locator("#uness-ai-panel")).toBeHidden();
     await expect(page.locator(".soon")).toContainText("البحث داخل الموقع");
-    await expect(page.locator(".soon")).toContainText("خوارزميات وبرمجة بلغة C");
+    await expect(page.locator(".soon")).not.toContainText("خوارزميات وبرمجة بلغة C");
     await expect(page.locator(".soon")).toContainText("قارئ الصور");
     await expect(page.locator(".soon")).toContainText("فهم الصوت");
     await expect(page.locator(".soon")).toContainText("تحويل PDF إلى ملخص أو QCM وتمارين");
@@ -508,6 +508,7 @@ test.describe("Algorithmique & Programmation space", () => {
     await page.locator("#name-input").fill("Algo Tester");
     await page.locator("#start-btn").click();
     await expect(page.locator("#home")).toBeVisible({ timeout: 10000 });
+    await expect(page.locator("#welcome")).toBeHidden();
     await expect(page.locator("#space-algebre-card")).toBeVisible();
     await expect(page.locator("#space-algo-card")).toBeVisible();
 
