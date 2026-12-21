@@ -661,42 +661,7 @@ body.ai-chat-open{ overflow:hidden; }
 .ai-history[hidden]{display:none!important}.ai-history-head{display:flex;align-items:center;justify-content:space-between;padding:11px 13px;border-bottom:1px solid rgba(157,180,240,.18);color:#fff}.ai-history-head button{width:28px;height:28px;border-radius:8px;color:#dce5ff;background:rgba(255,255,255,.08);font-size:20px}.ai-history-list{overflow:auto;padding:7px;display:flex;flex-direction:column;gap:5px}.ai-history-item{width:100%;padding:10px 11px;border:1px solid transparent;border-radius:9px;text-align:start;color:#dce5ff;background:rgba(255,255,255,.055);font-size:.8rem;line-height:1.5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ai-history-item:hover,.ai-history-item.is-active{background:rgba(245,179,1,.13);border-color:rgba(245,179,1,.38);color:#ffe08a}.ai-history-empty{padding:15px 9px;text-align:center;color:#9eafd9;font-size:.78rem}.ai-history-toggle{font-size:20px;line-height:1}
 
 
-/* ---------- Uness AI model selector ---------- */
-.ai-modelbar{
-  position:relative; z-index:2;
-  display:flex; align-items:center; flex-wrap:wrap; gap:8px 11px;
-  padding:9px 18px;
-  background:rgba(13,22,52,.72);
-  border-bottom:1px solid rgba(129,166,255,.18);
-  color:#dce5ff;
-}
-.ai-modelbar label{
-  flex:none; font-size:.76rem; font-weight:800; color:#b9c8f2;
-}
-.ai-modelbar select{
-  min-width:190px; max-width:100%;
-  padding:8px 34px 8px 12px;
-  border:1px solid rgba(157,180,240,.34);
-  border-radius:11px;
-  color:#fff; background:#172653;
-  font:inherit; font-size:.78rem; font-weight:800;
-  cursor:pointer; outline:none;
-}
-.ai-modelbar select:focus-visible{
-  border-color:#F5B301;
-  box-shadow:0 0 0 3px rgba(245,179,1,.16);
-}
-.ai-modelbar select option{color:#fff;background:#172653}
-.ai-model-desc{
-  min-width:0; flex:1;
-  color:#9eafd9; font-size:.72rem; line-height:1.5;
-}
-.ai-model-quota{
-  flex:none; padding:4px 9px; border-radius:999px;
-  color:#ffe08a; background:rgba(245,179,1,.11);
-  border:1px solid rgba(245,179,1,.28);
-  font-size:.68rem; font-weight:800;
-}
+/* Actual model label shown below each assistant answer. */
 .ai-model-used{
   align-self:flex-start;
   width:max-content; max-width:100%;
@@ -705,13 +670,3 @@ body.ai-chat-open{ overflow:hidden; }
   border:1px solid rgba(129,166,255,.17);
   font-size:.67rem; line-height:1.6;
 }
-@media (max-width:520px){
-  .ai-modelbar{gap:7px;padding:9px 12px}
-  .ai-modelbar label{font-size:.7rem}
-  .ai-modelbar select{flex:1;min-width:0;width:100%;font-size:.74rem}
-  .ai-model-desc{flex-basis:100%;padding-inline-start:2px}
-  .ai-model-quota{margin-inline-start:auto}
-}
-
-/* Keep the history drawer below the added model toolbar. */
-.ai-history{top:126px}
