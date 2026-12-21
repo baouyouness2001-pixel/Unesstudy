@@ -378,17 +378,6 @@
             "</div>" +
           "</div>" +
         "</header>" +
-        '<div class="ai-modelbar" id="uness-ai-modelbar">' +
-          '<label for="uness-ai-model">النموذج</label>' +
-          '<select id="uness-ai-model" aria-label="اختيار نموذج الذكاء الاصطناعي">' +
-            '<option value="auto">تلقائي — Auto</option>' +
-            '<option value="flash-lite">Uness FLASH</option>' +
-            '<option value="hydrogen">Uness PRO</option>' +
-            '<option value="helium">Uness MAX</option>' +
-          '</select>' +
-          '<span class="ai-model-desc" id="uness-ai-model-desc">اختيار تلقائي حسب صعوبة السؤال</span>' +
-          '<span class="ai-model-quota" id="uness-ai-model-quota" hidden></span>' +
-        '</div>' +
         '<aside class="ai-history" id="uness-ai-history" hidden aria-label="المحادثات السابقة">' +
           '<div class="ai-history-head"><strong>محادثاتي</strong><button type="button" id="uness-ai-history-close" aria-label="إغلاق">×</button></div>' +
           '<div class="ai-history-list" id="uness-ai-history-list"></div>' +
@@ -422,10 +411,7 @@
         avatar = $("#uness-ai-avatar"),
         historyPanel = $("#uness-ai-history"),
         historyList = $("#uness-ai-history-list"),
-        historyBtn = $("#uness-ai-history-btn"),
-        modelSelect = $("#uness-ai-model"),
-        modelDesc = $("#uness-ai-model-desc"),
-        modelQuota = $("#uness-ai-model-quota");
+        historyBtn = $("#uness-ai-history-btn");
 
     var atmos = null;
     var pendingMessage = "";
@@ -438,45 +424,24 @@
     var stick = true;              /* الالتصاق بالأسفل أثناء الكشف */
     var lastUserMessage = "";      /* لإعادة التوليد */
     var revealTimers = [];
-    var modelPreference = aiGet("uness-ai-model-preference", "auto");
-    var modelQuotas = null;
-    var MODEL_INFO = {
-      "auto": { label: "تلقائي", description: "اختيار تلقائي حسب صعوبة السؤال" },
-      "flash-lite": { label: "Uness FLASH", description: "للأسئلة اليومية والبسيطة بسرعة" },
-      "hydrogen": { label: "Uness PRO", description: "للمسائل الصعبة والتحليل المتعمق" },
-      "helium": { label: "Uness MAX", description: "للمسائل المعقدة جداً والأسئلة المهمة" }
-    };
-    if (!MODEL_INFO[modelPreference]) modelPreference = "auto";
-    function updateModelUI() {
-      modelSelect.value = modelPreference;
-      modelDesc.textContent = MODEL_INFO[modelPreference].description;
-      modelQuota.hidden = true;
-      if (!modelQuotas) return;
-      var key = modelPreference === "hydrogen" ? "hydrogen" : (modelPreference === "helium" ? "helium" : null);
-      if (!key) return;
-      var q = modelQuotas[key];
-      if (!q || !Number.isFinite(Number(q.remaining)) || !Number.isFinite(Number(q.limit))) return;
-      modelQuota.textContent = "متبقي " + Number(q.remaining) + "/" + Number(q.limit);
-      modelQuota.hidden = false;
-    }
     function updateModelMetadata(data, handle) {
       data = data || {};
       var actual = data.modelUsed || data.model || data.modelName || data.actualModel;
       if (actual) {
-        var id = String(actual).toLowerCase();
-        var label = /helium/.test(id) ? "Uness MAX" : (/hydrogen/.test(id) ? "Uness PRO" : (/flash.?lite|3[.]5/.test(id) ? "Uness FLASH" : "Uness AI"));
+        var modelKey = typeof actual === "object"
+          ? String(actual.key || actual.id || actual.model || "")
+          : String(actual);
+        var serverLabel = typeof actual === "object" ? actual.label : "";
+        var id = (modelKey + " " + String(serverLabel || "")).toLowerCase();
+        var label = /helium|max/.test(id) ? "Uness MAX"
+          : (/hydrogen|pro/.test(id) ? "Uness PRO"
+          : (/flash.?lite|3[.]5|flash/.test(id) ? "Uness FLASH" : "Uness AI"));
         var meta = document.createElement("span");
         meta.className = "ai-model-used";
         meta.textContent = "أجاب بواسطة " + label;
         handle.row.querySelector(".ai-msg-main").insertBefore(meta, handle.actions);
       }
-      var quotas = data.quotas || data.modelQuotas || data.dailyQuotas;
-      if (quotas && typeof quotas === "object") {
-        modelQuotas = quotas;
-        updateModelUI();
-      }
     }
-
 
     /* ---------- حالة الحجم ---------- */
     var sizes = ["sm", "md", "lg"];
@@ -1000,7 +965,7 @@
         var response = await fetch(getApiBase() + "/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
-          body: JSON.stringify({ message: message, conversationId: currentConversationId, modelPreference: modelPreference })
+          body: JSON.stringify({ message: message, conversationId: currentConversationId, modelPreference: "auto" })
         });
         var data = {};
         try { data = await response.json(); } catch (e) {}
@@ -1106,17 +1071,6 @@
     function trapFocusStop() {
       if (trapHandler) { overlay.removeEventListener("keydown", trapHandler); trapHandler = null; }
     }
-
-    /* ---------- اختيار نموذج الذكاء الاصطناعي ---------- */
-    modelSelect.value = modelPreference;
-    modelSelect.addEventListener("change", function () {
-      var next = modelSelect.value;
-      if (!MODEL_INFO[next]) next = "auto";
-      modelPreference = next;
-      aiSet("uness-ai-model-preference", modelPreference);
-      updateModelUI();
-    });
-    updateModelUI();
 
     /* ---------- القائمة (محادثة جديدة + حجم النص) ---------- */
     menuBtn.addEventListener("click", function (e) {
