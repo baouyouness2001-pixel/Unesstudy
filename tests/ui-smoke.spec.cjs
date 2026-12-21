@@ -502,6 +502,12 @@ test.describe("Unesstudy AI chat world (redesign)", () => {
 });
 
 test.describe("Algorithmique & Programmation space", () => {
+  test("algo-interpreter 45 known-answer tests pass", async () => {
+    const { execFileSync } = require("child_process");
+    const out = execFileSync(process.execPath, ["tests/algo-interpreter.test.js"], { encoding: "utf8" });
+    expect(out).toContain("45 passed, 0 failed");
+  });
+
   test("home shows both space cards and algo hub has open Algo + locked C", async ({ page }) => {
     await page.setViewportSize({ width: 1365, height: 900 });
     await page.goto(`${BASE_URL}/`);
