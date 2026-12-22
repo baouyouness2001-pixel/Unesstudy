@@ -1,177 +1,376 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" class="no-js">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://www.gstatic.com https://apis.google.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://googleusercontent.com https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://firebaseinstallations.googleapis.com https://firebaselogging.googleapis.com https://uness-ai-backend.baouyouness2001.workers.dev; frame-src https://unesstudy.firebaseapp.com https://accounts.google.com; form-action 'self'; upgrade-insecure-requests">
-  <meta name="description" content="Unesstudy — plateforme pédagogique : cours, exercices et ressources de révision">
-  <title>Unesstudy — Algèbre 1 — ملخصات وتمارين</title>
+  <meta name="description" content="Unesstudy — plateforme pédagogique : cours, TD, QCM, cartes de révision et résumés PDF — منصة تعلم للطلبة الجامعيين">
+  <meta name="theme-color" content="#131C33">
+  <title>Unesstudy — منصة تعلم للطلبة الجامعيين</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
   <link rel="stylesheet" href="vendor/fonts/fonts.css">
   <link rel="stylesheet" href="vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/style-step1.css">
-  <link rel="stylesheet" href="css/ai-assistant.css">
-  <link rel="stylesheet" href="css/style-paper.css">
-  <link rel="stylesheet" href="css/style-mobile.css">
-  <link rel="stylesheet" href="css/style-tools.css">
-  <link rel="stylesheet" href="css/ad.css">
-  <link rel="stylesheet" href="css/style-glass.css">
-  <link rel="stylesheet" href="css/algo.css">
-  <link rel="stylesheet" href="css/redesign.css">
-  <link rel="stylesheet" href="css/space-accordion.css">
+  <link rel="stylesheet" href="css/unes.css">
   <script src="js/maintenance.js"></script>
 </head>
-<body class="entry-pending">
+<body>
 
-  <header id="site-header" data-header="home"></header>
+  <a class="skip-link" href="#catalogue" data-i18n="nav.catalogue">المواد</a>
 
-  <main class="page">
+  <!-- ============================ Barre supérieure ============================ -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="index.html" aria-label="Unesstudy — accueil">
+        <img src="assets/logo.svg" alt="" width="34" height="34">
+        <span class="brand-name">Unesstudy</span>
+      </a>
 
-    <!-- ============ شاشة الدخول بالاسم (Unesstudy) ============ -->
-    <section id="gate" class="gate" hidden>
-      <div class="gate-card">
-        <img class="gate-logo" src="assets/logo.svg" alt="شعار Unesstudy">
-        <h1 class="gate-title hand">Unesstudy</h1>
-        <label class="gate-label" for="name-input">ما اسمك؟</label>
-        <div class="gate-consent" aria-label="الموافقة على سياسة الخصوصية وشروط الاستخدام">
-          <span>قبل المتابعة، يرجى الاطلاع على:</span>
-          <a href="privacy.html">سياسة الخصوصية</a>
-          <span>و</span>
-          <a href="terms.html">شروط الاستخدام</a>
-        </div>
-        <input id="name-input" class="gate-input" type="text" maxlength="30"
-               placeholder="اكتب اسمك هنا..." autocomplete="off">
-        <button id="start-btn" class="btn btn-primary btn-big">ابدأ</button>
+      <nav class="topnav" aria-label="Navigation principale">
+        <a href="#formats"><span data-i18n="nav.formats">الصيغ</span></a>
+        <a href="#catalogue"><span data-i18n="nav.catalogue">المواد</span></a>
+        <a href="#essayer"><span data-i18n="nav.tryit">جرّب</span></a>
+        <a href="about.html"><span data-i18n="nav.about">عن الموقع</span></a>
+        <a href="contact.html"><span data-i18n="nav.contact">تواصل</span></a>
+      </nav>
+
+      <div class="lang-switch" role="group" data-i18n-aria="nav.lang.aria">
+        <button type="button" data-lang-btn="ar" aria-pressed="true" title="العربية">ع</button>
+        <button type="button" data-lang-btn="fr" aria-pressed="false" title="Français">FR</button>
       </div>
-    </section>
 
-    <!-- ============ حركة الترحيب (مرحباً [الاسم]) ============ -->
-    <div id="welcome" class="welcome" hidden>
-      <div class="welcome-inner">
-        <img src="assets/logo.svg" alt="Logo Unesstudy">
-        <h2 class="welcome-title hand"><span id="welcome-pre">مرحباً</span> <span class="w-name" id="welcome-name"></span></h2>
-        <p class="welcome-sub">جاهز(ة) للمراجعة؟ هيا نبدأ</p>
-      </div>
+      <a class="header-cta" href="#catalogue"><span data-i18n="nav.cta">ابدأ الآن</span></a>
     </div>
+  </header>
 
-    <!-- ============ الصفحة الرئيسية ============ -->
-    <section id="home" hidden>
+  <main id="main">
 
-      <div class="hero card">
-        <span class="hero-badge">Unesstudy — <span id="hero-year"></span></span>
-        <h1 class="hero-title" id="greeting">أهلاً بك...</h1>
-        <p class="hero-sub">
-          ملخصات الدروس وتمارين TD واختبارات QCM وبطاقات المراجعة في مكان واحد.
-          يُعرض المحتوى الدراسي الأساسي من ملفات الموقع، بينما يتطلب تسجيل الدخول وUnesstudy AI والخدمات المتصلة اتصالاً بالإنترنت.
-        </p>
-        <div class="hero-actions">
-          <button id="continue-btn" class="btn btn-primary btn-big">ابدأ الدراسة</button>
-          <a href="contact.html" class="btn btn-ghost btn-big">تواصل معي</a>
-          <a href="about.html" class="btn btn-ghost btn-big">عن الموقع</a>
+    <!-- ==================== Héros parallaxe — trois actes ==================== -->
+    <section class="hero act-1" id="hero" aria-label="Unesstudy — présentation">
+
+      <div class="hero-stage">
+
+        <!-- Plan arrière : atmosphères croisées -->
+        <div class="hero-sky" aria-hidden="true">
+          <div class="sky sky-ivory"></div>
+          <div class="sky sky-indigo"></div>
+          <div class="sky sky-dusk"></div>
         </div>
-      </div>
+        <div class="hero-grid" aria-hidden="true"></div>
 
-      <h2 class="section-title">المسارات الدراسية</h2>
-      <div class="spaces-grid" id="spaces-grid">
-        <!-- الجبر 1: خانة قابلة للفتح في مكانها — دروس الجبر تظهر داخلها (بدون نزول للأسفل) -->
-        <div class="space-card space-card-algebre is-active space-accordion" id="space-algebre-card">
-          <button type="button" class="space-card-head" id="algebre-toggle"
-                  aria-expanded="false" aria-controls="algebre-lessons"
-                  title="Ouvrir les cours — Algèbre 1">
-            <span class="space-card-top">
-              
-              <span class="space-pill">مفتوح</span>
-            </span>
-            <span class="space-title-ar" dir="ltr">Algèbre 1</span>
-            <span class="space-desc">المنطق، المجموعات، التطبيقات، المتعددات الحدودية، التمارين، QCM وملخصات PDF.</span>
-            <span class="space-cta">تصفح دروس الجبر ↓</span>
-          </button>
+        <!-- Plan médian : ornements originaux (SVG dessinés pour le site) -->
+        <div class="hero-orn" aria-hidden="true">
+          <svg class="orn-a" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1.4">
+            <path d="M14 178 Q 100 -46 186 178" opacity=".9"/>
+            <path d="M6 178 H 194" opacity=".55"/>
+            <path d="M100 178 V 6" opacity=".3" stroke-dasharray="4 6"/>
+            <circle cx="100" cy="92" r="4" fill="currentColor" stroke="none" opacity=".8"/>
+            <path d="M100 92 L 138 178 L 100 178 Z" opacity=".25" fill="currentColor" stroke="none"/>
+          </svg>
+          <svg class="orn-b" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1.4">
+            <rect x="20" y="18" width="66" height="34" rx="9"/>
+            <rect x="114" y="96" width="66" height="34" rx="17"/>
+            <rect x="20" y="150" width="66" height="34" rx="9"/>
+            <path d="M53 52 v 44 a 17 17 0 0 0 17 17 h 44" stroke-dasharray="3 5"/>
+            <path d="M114 130 h -44 a 17 17 0 0 0 -17 17 v 3" stroke-dasharray="3 5"/>
+            <path d="M48 44 l 5 6 5 -6" opacity=".8"/>
+          </svg>
+          <svg class="orn-c" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1.3">
+            <circle cx="100" cy="100" r="72" opacity=".5"/>
+            <circle cx="100" cy="100" r="46" opacity=".7"/>
+            <circle cx="100" cy="100" r="20" opacity=".9"/>
+            <path d="M100 28 v 144 M28 100 h 144" opacity=".25" stroke-dasharray="2 7"/>
+            <path d="M148 52 a 68 68 0 0 1 0 96" opacity=".85"/>
+          </svg>
+        </div>
 
-          <div class="space-lessons" id="algebre-lessons" aria-hidden="true">
-            <div class="space-lessons-clip">
-              <div class="space-lessons-inner">
-                <h2 class="section-title" id="algebre-space">Cours — Algèbre 1</h2>
-                <div id="chapters-grid" class="chapters-grid"></div>
+        <div class="hero-acts">
+
+          <!-- Acte 1 — Algèbre 1 -->
+          <div class="act" data-act="1">
+            <div class="act-inner">
+              <span class="act-kicker"><span data-i18n="hero1.kicker">مساحة المراجعة الأولى</span></span>
+              <h1 class="act-title"><span data-i18n="hero1.t1">الرياضيات تصبح</span> <span class="hand" data-i18n="hero1.t2">واضحة وممتعة</span></h1>
+              <p class="act-text" data-i18n="hero1.text"></p>
+              <div class="act-actions">
+                <a class="btn btn-primary" href="#catalogue"><span data-i18n="hero1.cta1">استكشف المواد</span></a>
+                <a class="btn btn-ghost" href="algo.html"><span data-i18n="hero1.cta2">الخوارزمية وبرمجة C</span></a>
+              </div>
+            </div>
+            <div class="act-floats" aria-hidden="true">
+              <div class="float-card float-def">
+                <span class="fc-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+                <span>Définition<small>فشيت مراجعة</small></span>
+              </div>
+              <div class="float-card float-qcm">
+                <span class="fc-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m20 6-11 11-5-5"/></svg></span>
+                <span>QCM<small>تصحيح فوري</small></span>
+              </div>
+              <div class="float-card float-cardq">
+                <span class="fc-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 10 6-10 6L2 8Z"/><path d="m2 14 10 6 10-6"/></svg></span>
+                <span>Cartes<small>بطاقات مراجعة</small></span>
               </div>
             </div>
           </div>
+
+          <!-- Acte 2 — Algorithmique & C -->
+          <div class="act" data-act="2">
+            <div class="act-inner">
+              <span class="act-kicker"><span data-i18n="hero2.kicker">مساحة الخوارزمية</span></span>
+              <h2 class="act-title"><span data-i18n="hero2.t1">من الخوارزمية</span> <span class="hand" data-i18n="hero2.t2">إلى كود C يعمل</span></h2>
+              <p class="act-text" data-i18n="hero2.text"></p>
+              <div class="act-actions">
+                <a class="btn btn-primary" href="algo.html"><span data-i18n="hero2.cta1">افتح مسار الخوارزميات</span></a>
+                <a class="btn btn-ghost" href="#catalogue"><span data-i18n="hero2.cta2">شاهد الفصول</span></a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Acte 3 — Sciences à venir -->
+          <div class="act" data-act="3">
+            <div class="act-inner">
+              <span class="act-kicker"><span data-i18n="hero3.kicker">قريباً على المنصة</span></span>
+              <h2 class="act-title"><span data-i18n="hero3.t1">العلوم الأساسية</span> <span class="hand" data-i18n="hero3.t2">في الطريق</span></h2>
+              <p class="act-text" data-i18n="hero3.text"></p>
+              <div class="act-actions">
+                <a class="btn btn-primary" href="#catalogue"><span data-i18n="hero3.cta1">المواد القادمة</span></a>
+              </div>
+            </div>
+          </div>
+
         </div>
 
-        <a href="algo.html" class="space-card space-card-algo" id="space-algo-card">
-          <div class="space-card-top">
-            
-            <span class="space-pill">مفتوح</span>
-          </div>
-          <h3 class="space-title-ar" dir="ltr">Algorithmique &amp; Programmation en C</h3>
-          <p class="space-desc">فصلان فقط: Algorithmique و Langage C — دروس، تمارين TD، QCM، بطاقات مراجعة وملخصات PDF.</p>
-          <span class="space-cta">افتح مسار الخوارزميات ←</span>
-        </a>
+        <!-- Plan avant : repères + flèche -->
+        <div class="hero-dots" aria-hidden="false">
+          <button type="button" data-act="1" aria-current="true" data-i18n-aria="hero.dots"></button>
+          <button type="button" data-act="2" aria-current="false" data-i18n-aria="hero.dots"></button>
+          <button type="button" data-act="3" aria-current="false" data-i18n-aria="hero.dots"></button>
+        </div>
+        <div class="hero-fg" aria-hidden="true">
+          <span class="scroll-cue">
+            <span data-i18n="hero.cue">مرّر للاستكشاف</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </span>
+        </div>
 
-        <a href="#spaces-grid" class="space-card space-card-locked" id="space-analyse-card" data-locked-space="Analyse">
-          <div class="space-card-top">
-            
-            <span class="space-pill space-pill-locked">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-              مقفل
-            </span>
-          </div>
-          <h3 class="space-title-ar" dir="ltr">Analyse</h3>
-          <p class="space-desc">هذه المادة ستُفتح قريباً — بانتظار المحتوى الدراسي الرسمي.</p>
-          <span class="space-cta space-cta-locked">قريباً على Unesstudy</span>
-        </a>
-
-        <a href="#spaces-grid" class="space-card space-card-locked" id="space-mecanique-card" data-locked-space="Mécanique du point">
-          <div class="space-card-top">
-            
-            <span class="space-pill space-pill-locked">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-              مقفل
-            </span>
-          </div>
-          <h3 class="space-title-ar" dir="ltr">Mécanique du point et optique</h3>
-          <p class="space-desc">هذه المادة ستُفتح قريباً — بانتظار المحتوى الدراسي الرسمي.</p>
-          <span class="space-cta space-cta-locked">قريباً على Unesstudy</span>
-        </a>
-
-        <a href="#spaces-grid" class="space-card space-card-locked" id="space-thermo-card" data-locked-space="Thermodynamique">
-          <div class="space-card-top">
-            
-            <span class="space-pill space-pill-locked">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-              مقفل
-            </span>
-          </div>
-          <h3 class="space-title-ar" dir="ltr">Thermodynamique</h3>
-          <p class="space-desc">هذه المادة ستُفتح قريباً — بانتظار المحتوى الدراسي الرسمي.</p>
-          <span class="space-cta space-cta-locked">قريباً على Unesstudy</span>
-        </a>
       </div>
+    </section>
 
+    <!-- ============================ Formats ============================ -->
+    <section class="formats" id="formats">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="overline"><span data-i18n="fmt.kicker">صيغ التعلم</span></span>
+          <h2 data-i18n="fmt.title"></h2>
+          <p class="section-sub" data-i18n="fmt.sub"></p>
+        </div>
 
+        <div class="format-grid">
+          <a class="format-card reveal" href="section.html?chap=chap1&sec=raisonnement">
+            <span class="format-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+            <h3 data-i18n="fmt.lessons.t"></h3>
+            <p data-i18n="fmt.lessons.d"></p>
+          </a>
+          <a class="format-card reveal" href="section.html?chap=chap1&sec=exercices">
+            <span class="format-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></span>
+            <h3 data-i18n="fmt.td.t"></h3>
+            <p data-i18n="fmt.td.d"></p>
+          </a>
+          <a class="format-card reveal" href="qcm.html?chap=chap1">
+            <span class="format-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m20 6-11 11-5-5"/></svg></span>
+            <h3 data-i18n="fmt.qcm.t"></h3>
+            <p data-i18n="fmt.qcm.d"></p>
+          </a>
+          <a class="format-card reveal" href="flashcards.html?chap=chap1">
+            <span class="format-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 10 6-10 6L2 8Z"/><path d="m2 14 10 6 10-6"/></svg></span>
+            <h3 data-i18n="fmt.cards.t"></h3>
+            <p data-i18n="fmt.cards.d"></p>
+          </a>
+          <a class="format-card reveal" href="assets/pdf/Resume_Chap1_Youness_Baou.pdf" download>
+            <span class="format-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg></span>
+            <h3 data-i18n="fmt.pdf.t"></h3>
+            <p data-i18n="fmt.pdf.d"></p>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ Catalogue ============================ -->
+    <section class="catalogue" id="catalogue">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="overline"><span data-i18n="cat.kicker">فهرس المواد</span></span>
+          <h2 data-i18n="cat.title"></h2>
+          <p class="section-sub" data-i18n="cat.sub"></p>
+        </div>
+
+        <div class="catalogue-tools reveal">
+          <div class="search-wrap">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+            <input class="search-input" id="cat-search" type="search" autocomplete="off"
+                   data-i18n-placeholder="cat.search.ph" data-i18n-aria="cat.search.aria">
+          </div>
+
+          <div class="filter-chips" role="group" data-i18n-aria="cat.kicker">
+            <button type="button" class="chip-filter" data-filter="all" aria-pressed="true"><span data-i18n="cat.filter.all"></span></button>
+            <button type="button" class="chip-filter" data-filter="open" aria-pressed="false"><span data-i18n="cat.filter.open"></span></button>
+            <button type="button" class="chip-filter" data-filter="soon" aria-pressed="false"><span data-i18n="cat.filter.soon"></span></button>
+          </div>
+
+          <span class="result-count" id="cat-count" aria-live="polite"></span>
+        </div>
+
+        <div class="catalogue-grid" id="catalogue-grid">
+          <!-- Cartes construites par js/unes-home.js depuis js/data.js -->
+        </div>
+
+        <div class="empty-state" id="cat-empty" hidden>
+          <span class="hand" data-i18n="cat.empty.t"></span>
+          <p data-i18n="cat.empty.d"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ Essayer ============================ -->
+    <section class="tryit" id="essayer">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="overline"><span data-i18n="try.kicker">جرّب الآن</span></span>
+          <h2 data-i18n="try.title"></h2>
+          <p class="section-sub" data-i18n="try.sub"></p>
+        </div>
+
+        <div class="tryit-grid">
+          <div class="try-card reveal">
+            <span class="format-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m20 6-11 11-5-5"/></svg></span>
+            <h3 data-i18n="try.qcm.t"></h3>
+            <p data-i18n="try.qcm.d"></p>
+            <button type="button" class="btn btn-primary" id="qcm-open-btn"><span data-i18n="try.qcm.btn"></span></button>
+          </div>
+
+          <div class="try-card reveal">
+            <span class="format-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 10 6-10 6L2 8Z"/><path d="m2 14 10 6 10-6"/></svg></span>
+            <h3 data-i18n="try.fc.t"></h3>
+            <p data-i18n="try.fc.d"></p>
+
+            <div class="fc-stage">
+              <div class="fc-card3d" id="try-fc-card">
+                <!-- Visages construits par js/unes-home.js (vraies cartes du chapitre 1) -->
+              </div>
+            </div>
+
+            <div class="fc-controls">
+              <button type="button" class="fc-btn" id="try-fc-prev" data-i18n-aria="try.fc.prev" aria-label="البطاقة السابقة">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+              </button>
+              <button type="button" class="fc-btn" id="try-fc-flip" data-i18n-aria="try.fc.flip" aria-label="قلب البطاقة">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
+              </button>
+              <span class="fc-count" id="try-fc-count">— / —</span>
+              <button type="button" class="fc-btn" id="try-fc-next" data-i18n-aria="try.fc.next" aria-label="البطاقة التالية">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+              </button>
+            </div>
+
+            <a class="tool-chip" href="flashcards.html?chap=chap1" style="align-self:center;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 10 6-10 6L2 8Z"/><path d="m2 14 10 6 10-6"/></svg>
+              <span data-i18n="try.fc.all"></span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ Identité ============================ -->
+    <section class="identity" id="apropos">
+      <div class="container identity-inner">
+        <div class="reveal">
+          <span class="overline"><span data-i18n="id.kicker"></span></span>
+          <blockquote data-i18n="id.quote"></blockquote>
+          <p class="who" data-i18n="id.who"></p>
+        </div>
+        <ul class="identity-points reveal">
+          <li>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m20 6-11 11-5-5"/></svg>
+            <span data-i18n="id.p1"></span>
+          </li>
+          <li>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m20 6-11 11-5-5"/></svg>
+            <span data-i18n="id.p2"></span>
+          </li>
+          <li>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m20 6-11 11-5-5"/></svg>
+            <span data-i18n="id.p3"></span>
+          </li>
+        </ul>
+      </div>
     </section>
   </main>
 
-  <div id="menu-root"></div>
-  <div id="fab-root"></div>
-  <nav id="bottom-nav" aria-label="التنقل السريع"></nav>
-  <div id="toast" class="toast" hidden></div>
-  <footer id="site-footer"></footer>
+  <!-- ============================ Pied de page ============================ -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <img src="assets/logo.svg" alt="" width="42" height="42">
+          <span class="hand">Unesstudy</span>
+          <p data-i18n="ft.tagline"></p>
+        </div>
+        <div class="footer-col">
+          <h4 data-i18n="ft.explore"></h4>
+          <ul>
+            <li><a href="#formats"><span data-i18n="nav.formats"></span></a></li>
+            <li><a href="#catalogue"><span data-i18n="nav.catalogue"></span></a></li>
+            <li><a href="algo.html"><span data-i18n="hero2.cta1"></span></a></li>
+            <li><a href="ASSET-LICENSES.md" target="_blank" rel="noopener"><span data-i18n="ft.licences"></span></a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4 data-i18n="ft.info"></h4>
+          <ul>
+            <li><a href="about.html"><span data-i18n="nav.about"></span></a></li>
+            <li><a href="contact.html"><span data-i18n="nav.contact"></span></a></li>
+            <li><a href="privacy.html">سياسة الخصوصية</a></li>
+            <li><a href="terms.html">شروط الاستخدام</a></li>
+          </ul>
+          <a class="footer-wa" href="https://chat.whatsapp.com/EiLBxikYgSx48D5xlfBTtr" target="_blank" rel="noopener noreferrer">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            <span data-i18n="ft.wa"></span>
+          </a>
+        </div>
+      </div>
+      <div class="footer-base">
+        <span><span data-i18n="ft.base"></span> — <span id="ft-year">2026</span></span>
+        <span data-i18n="ft.rights"></span>
+      </div>
+    </div>
+  </footer>
 
+  <!-- ============================ Dialogue QCM ============================ -->
+  <dialog class="qcm-modal" id="qcm-dialog" aria-labelledby="qcm-dlg-title" aria-describedby="qcm-dlg-sub">
+    <div class="qcm-head">
+      <div>
+        <span class="hand" id="qcm-dlg-title" data-i18n="qcm.dlg.title"></span>
+        <div class="qcm-head-sub" id="qcm-dlg-sub" data-i18n="qcm.dlg.sub"></div>
+      </div>
+      <button type="button" class="qcm-close" data-i18n-aria="qcm.dlg.close" aria-label="إغلاق الاختبار">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="qcm-body" id="qcm-body">
+      <!-- Rempli par js/unes-home.js depuis js/content/chap1-qcm.js -->
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- ============================ Scripts ============================ -->
   <script src="js/config.js"></script>
   <script src="js/data.js"></script>
   <script src="js/contents.js"></script>
-  <script src="js/sha256.js"></script>
-  <script src="js/lock.js"></script>
   <script src="vendor/katex/katex.min.js" defer></script>
   <script src="vendor/katex/contrib/auto-render.min.js" defer></script>
-  <script src="js/ai-assistant.js" defer></script>
-  <script src="js/main.js" defer></script>
-  <script src="js/ad.js" defer></script>
-  <script src="js/home.js" defer></script>
-  <script src="js/space-accordion.js" defer></script>
-  <script src="js/lamp.js" defer></script>
-  <script src="js/auth.js" defer></script>
+  <script src="js/unes-i18n.js" defer></script>
+  <script src="js/unes-home.js" defer></script>
 </body>
 </html>

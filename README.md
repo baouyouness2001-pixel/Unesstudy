@@ -1,6 +1,6 @@
 # Unesstudy
 
-**Plateforme pédagogique pour l’apprentissage des mathématiques.**
+**Plateforme pédagogique pour l'apprentissage des mathématiques.**
 
 Unesstudy est une plateforme pédagogique indépendante proposant des cours, des exercices, des fiches de révision et des outils interactifs.
 
@@ -22,14 +22,18 @@ Selon les contenus et modules disponibles sur le site, on y trouve notamment :
 - des exercices et activités pédagogiques ;
 - des QCM et des cartes mémoire (*flashcards*) ;
 - des résumés de cours au format PDF ;
-- une interface adaptée aux écrans d’ordinateur et de téléphone.
+- une interface adaptée aux écrans d'ordinateur et de téléphone.
 
 ## Aperçu du dépôt
 
 | Dossier / fichier | Rôle |
 |---|---|
-| `index.html` | Page d’accueil |
-| `section.html`, `fiche.html`, `qcm.html`, `flashcards.html` | Pages d’apprentissage et de révision |
+| `index.html` | Page d'accueil (redesign éditorial : héros parallaxe, catalogue bilingue, QCM express, carte de révision) |
+| `css/unes.css` | Système visuel de la nouvelle page d'accueil (ivoire, marine, terracotta ; RTL/LTR) |
+| `js/unes-i18n.js` | Moteur bilingue arabe (RTL, défaut) / français (LTR) de l'accueil |
+| `js/unes-home.js` | Interactions de l'accueil : parallaxe, catalogue, recherche, filtres, QCM express, flashcard |
+| `ASSET-LICENSES.md` | Sources et licences des ressources tierces de l'accueil |
+| `section.html`, `fiche.html`, `qcm.html`, `flashcards.html` | Pages d'apprentissage et de révision |
 | `about.html`, `contact.html` | Présentation et contact |
 | `privacy.html`, `terms.html` | Informations de confidentialité et conditions |
 | `css/` | Feuilles de style |
@@ -45,8 +49,8 @@ Selon les contenus et modules disponibles sur le site, on y trouve notamment :
 ## Technologies
 
 - **HTML5, CSS3 et JavaScript** pour le site.
-- **KaTeX** pour l’affichage des expressions mathématiques.
-- **GitHub Pages** pour l’hébergement du site.
+- **KaTeX** pour l'affichage des expressions mathématiques.
+- **GitHub Pages** pour l'hébergement du site.
 - Des services externes peuvent être utilisés par certaines fonctionnalités ; leur disponibilité dépend de leur propre configuration.
 
 راجع [دليل المشروع](docs/PROJECT-README.md)، [قائمة التحقق](docs/MANUAL-TEST-CHECKLIST.md)، و[سجل التحقق](docs/VERIFICATION.md).
@@ -61,11 +65,11 @@ Selon les contenus et modules disponibles sur le site, on y trouve notamment :
    - لإضافة **بطاقة مراجعة**: انسخ قالباً في مصفوفة `flashcards` (`fr`, `defFr`, `ar`).
 3. لتحديث مسارات ملفات PDF الخاصة بالخوارزميات، عدّل `ALGO_CHAPTERS_CFG` في `js/data.js` فقط.
 
-Les dépendances front-end nécessaires à l’affichage des mathématiques et des polices sont conservées localement dans `vendor/`.
+Les dépendances front-end nécessaires à l'affichage des mathématiques et des polices sont conservées localement dans `vendor/`.
 
 ## Exécuter le site en local
 
-Aucune installation de dépendances n’est nécessaire pour lancer le serveur statique de prévisualisation.
+Aucune installation de dépendances n'est nécessaire pour lancer le serveur statique de prévisualisation.
 
 Avec Python 3 :
 
@@ -91,7 +95,7 @@ Vérifier la syntaxe JavaScript des fichiers concernés :
 find js tests -name '*.js' -print0 | xargs -0 -n1 node --check
 ```
 
-Les tests d’interface utilisent Playwright et sont exécutés par le workflow **UI smoke tests**. Consultez l’onglet **Actions** du dépôt pour connaître le résultat réel des exécutions.
+Les tests d'interface utilisent Playwright et sont exécutés par le workflow **UI smoke tests**. Consultez l'onglet **Actions** du dépôt pour connaître le résultat réel des exécutions.
 
 ## Contribuer au projet
 
@@ -99,7 +103,7 @@ Pour préserver la stabilité du site :
 
 1. Lire les consignes de [AGENTS.md](AGENTS.md).
 2. Créer une branche dédiée à la modification.
-3. Garder les changements limités à l’objectif demandé.
+3. Garder les changements limités à l'objectif demandé.
 4. Vérifier le diff et exécuter les contrôles pertinents.
 5. Ouvrir une Pull Request vers `main`.
 6. Attendre la revue et la validation avant toute fusion.
