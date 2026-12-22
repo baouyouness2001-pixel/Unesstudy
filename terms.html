@@ -1,9 +1,8 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-title-key="legal.meta.terms">
+<html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#131C33">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://www.gstatic.com https://apis.google.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://googleusercontent.com https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://firebaseinstallations.googleapis.com https://firebaselogging.googleapis.com https://uness-ai-backend.baouyouness2001.workers.dev; frame-src https://unesstudy.firebaseapp.com https://accounts.google.com; form-action 'self'; upgrade-insecure-requests">
   <meta name="description" content="شروط استخدام موقع Unesstudy — قبول الشروط، الغرض من الموقع، حقوق الملكية الفكرية، الاستخدام الممنوع، والتعديلات">
   <title>شروط الاستخدام — Unesstudy</title>
@@ -17,64 +16,30 @@
   <link rel="stylesheet" href="css/style-paper.css">
   <link rel="stylesheet" href="css/style-mobile.css">
   <link rel="stylesheet" href="css/ad.css">
-  <link rel="stylesheet" href="css/unes.css">
-  <link rel="stylesheet" href="css/unes-pages.css">
   <script src="js/maintenance.js"></script>
 </head>
 <body>
 
-  <a class="skip-link" href="#main-content" data-i18n="nav.skip">الانتقال إلى المحتوى</a>
+  <header id="site-header" data-header="terms"></header>
 
-  <!-- ============ Topbar éditoriale (statique — même identité que l'accueil) ============ -->
-  <header id="site-header" class="topbar" data-static="1">
-    <div class="container topbar-inner">
-      <a class="brand" href="index.html" aria-label="Unesstudy — accueil">
-        <img src="assets/logo.svg" alt="" width="34" height="34">
-        <span class="brand-name">Unesstudy</span>
-      </a>
-
-      <nav class="topnav" aria-label="Navigation principale">
-        <a href="index.html" data-i18n="nav.home">الرئيسية</a>
-        <a href="index.html#catalogue" data-i18n="nav.catalogue">المواد</a>
-        <a href="algo.html" data-i18n="nav.algo">الخوارزمية وبرمجة C</a>
-        <a href="about.html" data-i18n="nav.about">عن الموقع</a>
-        <a href="contact.html" data-i18n="nav.contact">تواصل</a>
-      </nav>
-
-      <div class="h-center" id="h-title" aria-live="polite"></div>
-
-      <div class="topbar-actions">
-        <button class="icon-btn" id="theme-btn" data-i18n-aria="nav.theme.aria" aria-label="تبديل الوضع الداكن / الفاتح" title="الوضع الداكن / الفاتح (D)">
-          <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-          <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-        </button>
-        <div class="lang-switch" role="group" data-i18n-aria="nav.lang.aria">
-          <button type="button" data-lang-btn="ar" aria-pressed="true" title="العربية">ع</button>
-          <button type="button" data-lang-btn="fr" aria-pressed="false" title="Français">FR</button>
-        </div>
-        <button class="icon-btn" id="menu-btn" data-i18n-aria="nav.menu.aria" aria-label="فتح القائمة والإعدادات" title="القائمة والإعدادات (M)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <main id="main-content" class="page">
+  <main class="page">
 
     <!-- بطاقة تعريف الصفحة -->
     <div class="hero card">
-      <span class="hero-badge"><span class="dot"></span> <span data-i18n="legal.terms.badge">شروط الاستخدام — آخر تحديث: ديسمبر 2026</span></span>
-      <h1 class="hero-title"><span data-i18n="legal.terms.t1">شروط</span> <span class="hand" data-i18n="legal.terms.t2">الاستخدام</span></h1>
-      <p class="hero-sub" data-i18n="legal.terms.sub"></p>
-      <p class="legal-notice" data-i18n="legal.notice"></p>
+      <span class="hero-badge"><span class="dot"></span> شروط الاستخدام — آخر تحديث: ديسمبر 2026</span>
+      <h1 class="hero-title">شروط <span class="hand">الاستخدام</span></h1>
+      <p class="hero-sub">
+        تحدد هذه الصفحة القواعد التي تحكم استخدام موقع Unesstudy
+        وخدماته الحالية، وحقوق وواجبات المستخدم وإدارة الموقع، بشكل مبسط ومفهوم للطلبة.
+      </p>
       <div class="hero-actions">
-        <a href="index.html" class="btn btn-primary btn-big" data-i18n="legal.back.home">العودة إلى الرئيسية</a>
-        <a href="privacy.html" class="btn btn-ghost btn-big" data-i18n="legal.link.privacy">سياسة الخصوصية</a>
+        <a href="index.html" class="btn btn-primary btn-big">العودة إلى الرئيسية</a>
+        <a href="privacy.html" class="btn btn-ghost btn-big">سياسة الخصوصية</a>
       </div>
     </div>
 
     <!-- قبول الشروط -->
-    <h2 class="section-title" data-i18n="legal.tm.s1">قبول الشروط</h2>
+    <h2 class="section-title">قبول الشروط</h2>
     <div class="card about-block">
       <p>
         باستخدامك لموقع Unesstudy، فإنك توافق على الالتزام بشروط الاستخدام وسياسة الخصوصية.
@@ -86,17 +51,17 @@
     </div>
 
     <!-- الغرض من الموقع -->
-    <h2 class="section-title" data-i18n="legal.tm.s2">الغرض من الموقع</h2>
+    <h2 class="section-title">الغرض من الموقع</h2>
     <div class="card about-block">
       <p>
         يهدف الموقع إلى توفير محتوى تعليمي ومساعدات دراسية، بما في ذلك الدروس والملخصات والتمارين والاختبارات والموارد التعليمية،
-        بشكل مجاني، ولا يتطلب التصفح والدراسة الأساسية إنشاء حساب. وقد يختار المستخدم تسجيل الدخول بواسطة Google اختيارياً عند توفر هذه الميزة، دون أن يصبح ذلك شرطاً لاستعمال المحتوى الأساسي. يُقدّم المحتوى لأغراض المراجعة والدراسة،
+        بشكل مجاني، ولا يتطلب التصفح والدراسة الأساسية إنشاء حساب. وقد يختار المستخدم تسجيل الدخول بواسطة Google اختيارياً عند توفر هذه الميزة، دون أن يصبح ذلك شرطاً لاستعمال المحتوى الأساسي. يُقدَّم المحتوى لأغراض المراجعة والدراسة،
         وهو مساعد تعليمي لا يُعد بديلاً عن الدروس الرسمية أو الوثائق المعتمدة في التخصص.
       </p>
     </div>
 
     <!-- تسجيل الدخول والمساعد الذكي -->
-    <h2 class="section-title" data-i18n="legal.tm.s3">تسجيل الدخول والمساعد الذكي Unesstudy AI</h2>
+    <h2 class="section-title">تسجيل الدخول والمساعد الذكي Unesstudy AI</h2>
     <div class="card about-block">
       <p>
         تصفح الموقع والدراسة الأساسية لا يتطلبان حساباً. تسجيل الدخول بواسطة Google اختياري،
@@ -120,7 +85,7 @@
     </div>
 
     <!-- مسؤولية المستخدم عن الملفات والمحتوى -->
-    <h2 class="section-title" data-i18n="legal.tm.s4">مسؤولية المستخدم عن الملفات والمحتوى الذي يرفعه أو يستخدمه</h2>
+    <h2 class="section-title">مسؤولية المستخدم عن الملفات والمحتوى الذي يرفعه أو يستخدمه</h2>
     <div class="card about-block">
       <p>
         لا توفر النسخة الحالية رفع ملفات مباشرة إلى الموقع أو إلى المساعد. وتظل هذه الفقرة سارية على أي محتوى يرسله المستخدم عبر ميزات الموقع الحالية، بما في ذلك الرسائل التي يكتبها إلى Unesstudy AI.
@@ -138,7 +103,7 @@
     </div>
 
     <!-- حقوق الملكية الفكرية -->
-    <h2 class="section-title" data-i18n="legal.tm.s5">حقوق الملكية الفكرية</h2>
+    <h2 class="section-title">حقوق الملكية الفكرية</h2>
     <div class="card about-block">
       <p>
         المحتوى الأصلي والتصميم والعلامة التجارية الخاصة بـ Unesstudy محمية بحقوق الملكية الفكرية،
@@ -150,7 +115,7 @@
     </div>
 
     <!-- الاستخدام الممنوع -->
-    <h2 class="section-title" data-i18n="legal.tm.s6">الاستخدام الممنوع</h2>
+    <h2 class="section-title">الاستخدام الممنوع</h2>
     <div class="card about-block">
       <p>يُمنع عند استخدام الموقع:</p>
       <ul class="about-steps" style="margin-top:10px;">
@@ -163,7 +128,7 @@
     </div>
 
     <!-- توفر الخدمات والتحديثات -->
-    <h2 class="section-title" data-i18n="legal.tm.s7">توفر الخدمات والتحديثات</h2>
+    <h2 class="section-title">توفر الخدمات والتحديثات</h2>
     <div class="card about-block">
       <p>
         قد يتم تحديث الموقع أو تعديل بعض الخدمات أو إيقافها مؤقتاً لأغراض الصيانة أو التطوير،
@@ -173,7 +138,7 @@
     </div>
 
     <!-- التعديلات على الشروط -->
-    <h2 class="section-title" data-i18n="legal.tm.s8">التعديلات على الشروط</h2>
+    <h2 class="section-title">التعديلات على الشروط</h2>
     <div class="card about-block">
       <p>
         يمكن تحديث شروط الاستخدام عند الحاجة، مع توضيح تاريخ آخر تحديث في أعلى هذه الصفحة.
@@ -194,56 +159,17 @@
   <div id="menu-root"></div>
   <div id="fab-root"></div>
   <div id="toast" class="toast" hidden></div>
-  <!-- ============ Pied de page éditorial (statique) ============ -->
-  <footer id="site-footer" class="site-footer" data-static="1">
-    <div class="container">
-      <div class="footer-grid">
-        <div class="footer-brand">
-          <img src="assets/logo.svg" alt="" width="42" height="42">
-          <span class="hand">Unesstudy</span>
-          <p data-i18n="ft.tagline"></p>
-        </div>
-        <div class="footer-col">
-          <h4 data-i18n="ft.explore"></h4>
-          <ul>
-            <li><a href="index.html"><span data-i18n="nav.home"></span></a></li>
-            <li><a href="index.html#catalogue"><span data-i18n="nav.catalogue"></span></a></li>
-            <li><a href="algo.html"><span data-i18n="nav.algo"></span></a></li>
-            <li><a href="ASSET-LICENSES.md" target="_blank" rel="noopener"><span data-i18n="ft.licences"></span></a></li>
-          </ul>
-        </div>
-        <div class="footer-col">
-          <h4 data-i18n="ft.info"></h4>
-          <ul>
-            <li><a href="about.html"><span data-i18n="nav.about"></span></a></li>
-            <li><a href="contact.html"><span data-i18n="nav.contact"></span></a></li>
-            <li><a href="privacy.html"><span data-i18n="legal.link.privacy"></span></a></li>
-            <li><a href="terms.html"><span data-i18n="legal.link.terms"></span></a></li>
-          </ul>
-          <a class="footer-wa" href="https://chat.whatsapp.com/EiLBxikYgSx48D5xlfBTtr" target="_blank" rel="noopener noreferrer">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-            <span data-i18n="ft.wa"></span>
-          </a>
-        </div>
-      </div>
-      <div class="footer-base">
-        <span><span data-i18n="ft.base"></span> — <span id="ft-year">2026</span></span>
-        <span data-i18n="ft.rights"></span>
-      </div>
-    </div>
-  </footer>
+  <footer id="site-footer"></footer>
 
   <script src="js/config.js"></script>
   <script src="js/data.js"></script>
   <script src="js/contents.js"></script>
   <script src="js/sha256.js"></script>
   <script src="js/lock.js"></script>
-  <script src="js/unes-i18n.js" defer></script>
   <script src="vendor/katex/katex.min.js" defer></script>
   <script src="vendor/katex/contrib/auto-render.min.js" defer></script>
   <script src="js/ai-assistant.js" defer></script>
   <script src="js/main.js" defer></script>
-  <script src="js/unes-pages-boot.js" defer></script>
   <script src="js/ad.js" defer></script>
 </body>
 </html>
