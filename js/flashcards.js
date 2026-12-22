@@ -27,6 +27,25 @@
   let cards = [];
   let cur = 0;
 
+  /* ---------- i18n (moteur de l'accueil ; repli FR si absent) ---------- */
+  const L = (k, fb) => {
+    try {
+      const v = window.UnesI18N && window.UnesI18N.t(k);
+      return (v && v !== k) ? v : fb;
+    } catch (e) { return fb; }
+  };
+  const Lf = (k, vars, fb) => {
+    let s = fb;
+    try {
+      if (window.UnesI18N && window.UnesI18N.tf) {
+        const v = window.UnesI18N.tf(k, vars);
+        if (v && v !== k) return v;
+      }
+    } catch (e) { /* repli */ }
+    if (vars) Object.keys(vars).forEach(k2 => { s = s.split("{" + k2 + "}").join(String(vars[k2])); });
+    return s;
+  };
+
   /* ---------- 1-ب) اكتشاف الاتجاه تلقائياً ----------
      الشابتر 1 بطاقاته عربية (RTL) والشابتر 2 فرنسية (LTR):
      ننظر إلى أول حرف له معنى في النص ونحدد الاتجاه، سطراً بسطر في الوجه الخلفي،
@@ -51,14 +70,14 @@
   /* ---------- 2) بناء بطاقة واحدة (وجهان) ---------- */
   function cardHTML(card, idx){
     return `
-      <div class="fc-card" id="fc-card" tabindex="0" role="button" aria-label="Carte ${idx + 1} : appuyez pour la retourner">
+      <div class="fc-card" id="fc-card" tabindex="0" role="button" aria-label="${Lf("fc.aria.card", { n: idx + 1 }, "Carte " + (idx + 1) + " : appuyez pour la retourner")}">
         <div class="fc-face fc-front">
           <span class="fc-tag" dir="${autoDir(card.tag)}">${ybSanitizeHTML(card.tag || "")}</span>
           <div class="fc-q" dir="${autoDir(card.q)}">${ybSanitizeHTML(card.q)}</div>
-          <div class="fc-hint">${ICON_TURN} Cliquez sur la carte pour afficher la réponse</div>
+          <div class="fc-hint">${ICON_TURN} ${L("fc.hint", "Cliquez sur la carte pour afficher la réponse")}</div>
         </div>
         <div class="fc-face fc-back">
-          <span class="fc-tag" style="color:var(--ex); background:var(--ex-bg); border-color:color-mix(in srgb, var(--ex) 30%, transparent);">Réponse</span>
+          <span class="fc-tag" style="color:var(--ex); background:var(--ex-bg); border-color:color-mix(in srgb, var(--ex) 30%, transparent);">${L("fc.answer", "Réponse")}</span>
           <div class="fc-a">${backHTML(card.a)}</div>
         </div>
         <span class="fc-corner">${idx + 1} / ${cards.length}</span>
@@ -83,7 +102,7 @@
     saveMarks(m);
     paintMark();
     paintScore();
-    showToast(kind === "known" ? "Bravo ! Carte marquée comme connue." : "Carte ajoutée à la liste « À revoir ».");
+    showToast(kind === "known" ? L("fc.toast.known", "Bravo ! Carte marquée comme connue.") : L("fc.toast.review", "Carte ajoutée à la liste « À revoir »."));
   }
 
   function paintMark(){
@@ -102,9 +121,9 @@
     const knownN   = (m.known   || []).length;
     const unknownN = (m.unknown || []).length;
     $("#fc-score-row").innerHTML = `
-      <span class="fc-pill good">Connues : ${knownN}</span>
-      <span class="fc-pill bad">À revoir : ${unknownN}</span>
-      <span class="fc-pill">Total : ${cards.length}</span>`;
+      <span class="fc-pill good">${Lf("fc.pill.known", { n: knownN }, "Connues : " + knownN)}</span>
+      <span class="fc-pill bad">${Lf("fc.pill.review", { n: unknownN }, "À revoir : " + unknownN)}</span>
+      <span class="fc-pill">${Lf("fc.pill.total", { n: cards.length }, "Total : " + cards.length)}</span>`;
   }
 
   /* ---------- 5) عرض البطاقة الحالية ---------- */
@@ -132,7 +151,7 @@
     if(cur === cards.length - 1){
       const m = loadMarks();
       const k = (m.known || []).length, u = (m.unknown || []).length;
-      showToast(`Série terminée — ${k} connues, ${u} à revoir. Cliquez sur « Recommencer » pour une nouvelle session.`);
+      showToast(Lf("fc.toast.session", { k: k, u: u }, `Série terminée — ${k} connues, ${u} à revoir. Cliquez sur « Recommencer » pour une nouvelle session.`));
     }
 
     /* تحويل الصيغ الرياضية */
@@ -230,14 +249,14 @@
       }
       cur = 0;
       render();
-      showToast("Cartes mélangées — bonne révision !");
+      showToast(L("fc.toast.shuffle", "Cartes mélangées — bonne révision !"));
     });
 
     $("#restart-btn").addEventListener("click", () => {
       /* إعادة من الأول مع مسح العلامات? نحافظ على العلامات ونبدأ الجولة من الأول */
       cur = 0;
       render();
-      showToast("Nouvelle session depuis la première carte");
+      showToast(L("fc.toast.restart", "Nouvelle session depuis la première carte"));
     });
 
     /* أسهم الحاسوب */
