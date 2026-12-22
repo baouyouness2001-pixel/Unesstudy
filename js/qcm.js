@@ -29,6 +29,25 @@
 
   const LETTERS = ["A", "B", "C", "D"];
 
+  /* ---------- i18n (moteur de l'accueil ; repli FR si absent) ---------- */
+  const L = (k, fb) => {
+    try {
+      const v = window.UnesI18N && window.UnesI18N.t(k);
+      return (v && v !== k) ? v : fb;
+    } catch (e) { return fb; }
+  };
+  const Lf = (k, vars, fb) => {
+    let s = fb;
+    try {
+      if (window.UnesI18N && window.UnesI18N.tf) {
+        const v = window.UnesI18N.tf(k, vars);
+        if (v && v !== k) return v;
+      }
+    } catch (e) { /* repli */ }
+    if (vars) Object.keys(vars).forEach(k2 => { s = s.split("{" + k2 + "}").join(String(vars[k2])); });
+    return s;
+  };
+
   /* ---------- 2) شاشة النتيجة النهائية ---------- */
   function resultHTML(){
     const pct = Math.round(score / questions.length * 100);
@@ -37,14 +56,14 @@
     if(isBest) lsSet(bestKey, pct);
 
     let msg;
-    if(pct === 100)      msg = "Score parfait ! Excellente maîtrise du chapitre.";
-    else if(pct >= 70)   msg = "Très bon résultat — révisez uniquement les questions incorrectes.";
-    else if(pct >= 40)   msg = "Bon début — relisez les parties indiquées dans les explications en arabe.";
-    else                 msg = "Continuez vos efforts : relisez le cours, puis refaites le QCM.";
+    if(pct === 100)      msg = L("qcm.msg.100", "Score parfait ! Excellente maîtrise du chapitre.");
+    else if(pct >= 70)   msg = L("qcm.msg.70", "Très bon résultat — révisez uniquement les questions incorrectes.");
+    else if(pct >= 40)   msg = L("qcm.msg.40", "Bon début — relisez les parties indiquées dans les explications en arabe.");
+    else                 msg = L("qcm.msg.0", "Continuez vos efforts : relisez le cours, puis refaites le QCM.");
 
     return `
       <div class="qcm-card qcm-result">
-        ${(!isBest && best !== null) ? `<span class="qcm-best">Meilleur score précédent : ${best}%</span>` : (isBest ? `<span class="qcm-best">Nouveau record ✓</span>` : "")}
+        ${(!isBest && best !== null) ? `<span class="qcm-best">${Lf("qcm.best.prev", { n: best }, "Meilleur score précédent : " + best + "%")}</span>` : (isBest ? `<span class="qcm-best">${L("qcm.best.new", "Nouveau record ✓")}</span>` : "")}
         <div class="qcm-score-ring">
           <svg viewBox="0 0 130 130" aria-hidden="true">
             <circle class="ring-bg"  cx="65" cy="65" r="54"></circle>
@@ -54,11 +73,11 @@
           </svg>
           <span class="score-txt">${pct}%</span>
         </div>
-        <h2 class="hand">Résultat : ${score} / ${questions.length}</h2>
+        <h2 class="hand">${Lf("qcm.result.title", { a: score, b: questions.length }, "Résultat : " + score + " / " + questions.length)}</h2>
         <p>${msg}</p>
         <div class="qr-actions">
-          <button id="qr-retry" class="btn btn-primary btn-big">Recommencer</button>
-          <a class="btn btn-ghost btn-big" href="index.html">Retour à l’accueil</a>
+          <button id="qr-retry" class="btn btn-primary btn-big">${L("tools.restart", "Recommencer")}</button>
+          <a class="btn btn-ghost btn-big" href="index.html">${L("tools.back.home", "Retour à l’accueil")}</a>
         </div>
       </div>`;
   }
@@ -70,7 +89,7 @@
     if(cur >= questions.length){
       stage.innerHTML = resultHTML();
       $("#t-fill").style.width = "100%";
-      $("#q-counter").textContent = "Terminé";
+      $("#q-counter").textContent = L("qcm.done.counter", "Terminé");
       /* حركة حلقة النتيجة */
       requestAnimationFrame(() => {
         const rv = stage.querySelector(".ring-val");
@@ -94,7 +113,7 @@
         </div>
         <div class="qcm-explain" id="qcm-explain" hidden></div>
         <button id="qcm-next" class="btn btn-primary qcm-next" hidden>
-          ${cur === questions.length - 1 ? "Voir le résultat" : "Question suivante"}
+          ${cur === questions.length - 1 ? L("qcm.see.result", "Voir le résultat") : L("qcm.next.q", "Question suivante")}
         </button>
       </div>`;
 
@@ -118,7 +137,7 @@
 
         /* الشرح */
         const ex = $("#qcm-explain");
-        ex.innerHTML = (ok ? "<b>Bonne réponse !</b> " : "<b>Mauvaise réponse.</b> ") + `<div class="qcm-explain-label" dir="rtl">Explication en arabe :</div><div dir="rtl" class="qcm-explain-ar">${ybSanitizeHTML(Q.why || "")}</div>`;
+        ex.innerHTML = (ok ? "<b>" + L("qcm.explain.ok", "Bonne réponse !") + "</b> " : "<b>" + L("qcm.explain.bad", "Mauvaise réponse.") + "</b> ") + `<div class="qcm-explain-label" dir="rtl">${L("qcm.explain.label", "Explication en arabe :")}</div><div dir="rtl" class="qcm-explain-ar">${ybSanitizeHTML(Q.why || "")}</div>`;
         ex.hidden = false;
         $("#qcm-next").hidden = false;
         $("#t-fill").style.width = ((cur + 1) / questions.length * 100) + "%";
@@ -194,7 +213,7 @@
       questions = data.questions.slice();
       const best = lsGet(bestKey, null);
       startQuiz();
-      if(best !== null) showToast("Votre meilleur score précédent : " + best + "% — À vous de battre ce record !");
+      if(best !== null) showToast(Lf("qcm.best.prev", { n: best }, "Votre meilleur score précédent : " + best + "% — À vous de battre ce record !"));
     };
     s.onerror = () => {
       $("#qcm-stage").innerHTML = `<div class="card ph-card"><span class="ph-badge">Erreur</span><h2>Impossible de charger les questions</h2></div>`;

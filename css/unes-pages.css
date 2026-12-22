@@ -1,0 +1,290 @@
+/* ==========================================================================
+   unes-pages.css — pont de design des pages internes Unesstudy
+   -------------------------------------------------------------------------
+   Rôle : étendre l'identité éditoriale de la nouvelle page d'accueil
+   (ivoire chaud, marine/indigo profond, bleu atténué, terracotta — Cairo
+   + Caveat) à toutes les pages du site, SANS réécrire les feuilles
+   historiques ni toucher aux moteurs JS (slides, QCM, flashcards, fiche,
+   algo, menu, FAB, IA).
+
+   Méthode :
+     1) remappage des variables historiques de style.css vers la palette
+        éditoriale → toute l'interface existante prend la nouvelle couleur ;
+     2) adaptation du mode sombre historique aux tokens unes ;
+     3) styles de la coquille éditoriale statique (topbar + pied de page)
+        et de ses interactions avec les styles historiques (#site-header,
+        #site-footer, .h-center, #group-invite-bar) ;
+     4) retouches ciblées des rares dégradés codés en dur.
+
+   Cette feuille est chargée APRÈS unes.css et les feuilles historiques :
+   elle a le dernier mot.
+   ========================================================================== */
+
+/* --------------------- 1. Remappage des couleurs (mode clair) ------------ */
+:root:not([data-theme="dark"]){
+  /* Palette historique → identité éditoriale */
+  --navy:        #1E2A4A;              /* marine profond (était #16265b) */
+  --navy-2:      #2E3E6E;              /* indigo (était #1e3a7a) */
+  --red:         #B65C3B;              /* terracotta (était #e02027) */
+  --red-2:       #9A4A2D;              /* terracotta profond */
+  --gold:        #C08A4C;              /* ocre adoucie (était #f5b301) */
+
+  --bg:          #F6F1E7;              /* ivoire chaud */
+  --bg-soft:     #EFE8D9;              /* ivoire profond */
+  --card:        #FFFCF5;              /* papier */
+  --text:        #232B3E;              /* encre */
+  --muted:       #5A6478;              /* encre douce */
+  --border:      rgba(30, 42, 74, .14);
+
+  --primary-soft: rgba(30, 42, 74, .07);
+  --accent-soft:  #F1DFD2;             /* terracotta doux (était #fdecec) */
+
+  /* Boîtes de contenu : mêmes familles de teintes, encre sur papier ivoire */
+  --def:  #3B5BA5;  --def-bg:  #EDF1FA;
+  --thm:  #6D5AA8;  --thm-bg:  #F1EDF9;
+  --prop: #5E7699;  --prop-bg: #EEF2F7;
+  --ex:   #2E7D5B;  --ex-bg:   #EAF4EF;
+  --rem:  #A8762A;  --rem-bg:  #F8F1E2;
+  --err:  #B33A3A;  --err-bg:  #F9EAEA;
+  --ast:  #3E7E74;  --ast-bg:  #EAF3F1;
+  --proof:#5A6478;  --proof-bg:#EFF1F4;
+  --meth: #2E3E6E;  --meth-bg: #ECEFF7;
+  --atten:#B65C3B;  --atten-bg:#F7EAE2;
+  --exr:  #B65C3B;  --exr-bg:  #F7EAE2;
+  --sol:  #2E3E6E;  --sol-bg:  #ECEFF7;
+
+  --shadow:    0 1px 2px rgba(19,28,51,.05), 0 14px 34px -18px rgba(19,28,51,.22);
+  --shadow-sm: 0 1px 2px rgba(19,28,51,.04), 0 10px 24px -14px rgba(19,28,51,.18);
+}
+
+/* --------------------- 2. Mode sombre : tokens unes alignés -------------- */
+/* Le mode sombre historique (style.css) redéfinit les variables legacy.
+   En revanche unes.css définit ses propres tokens sur :root APRÈS style.css
+   et les écraserait : on les rend dark-aware ici. */
+[data-theme="dark"]{
+  --ivory:       #0D1220;              /* == --bg sombre historique */
+  --ivory-deep:  #121A2E;
+  --paper:       #182238;              /* == --card sombre historique */
+  --ink:         #E9EDF8;
+  --ink-soft:    #9AA5C4;
+  --line:        rgba(233, 236, 244, .14);
+  --line-strong: rgba(233, 236, 244, .28);
+  --terra-soft:  #33251D;
+  --card-shadow: 0 1px 2px rgba(0,0,0,.4), 0 14px 34px -18px rgba(0,0,0,.6);
+  --card-shadow-hover: 0 2px 4px rgba(0,0,0,.5), 0 22px 44px -18px rgba(0,0,0,.7);
+}
+[data-theme="dark"] ::selection{ background: #2E3E6E; color: #F2EFE6; }
+/* unes.css colore les titres avec --navy-deep (foncé) : illisible sur fond
+   sombre → titres clairs. */
+[data-theme="dark"] h1, [data-theme="dark"] h2,
+[data-theme="dark"] h3, [data-theme="dark"] h4{ color: #F2EFE6; }
+
+/* --------------------- 3. Coquille éditoriale statique ------------------- */
+
+/* — Topbar : les styles ID historiques (#site-header) ont priorité sur la
+   classe .topbar de unes.css → on ré-épingle le look éditorial ici. — */
+#site-header.topbar{
+  position: sticky;
+  top: 0;
+  z-index: 60; /* sous le fond du menu latéral (80), comme l'entête historique */
+  background: color-mix(in srgb, var(--ivory) 86%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+  box-shadow: none;
+}
+#site-header.topbar .topbar-inner{ min-height: 64px; }
+
+/* Groupe d'actions à droite : thème + langue + menu
+   (.topnav garde son margin-inline-start:auto de unes.css : nav et actions
+   sont repoussées vers le bord, comme sur l'accueil) */
+.topbar .topbar-actions{
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  flex-shrink: 0;
+}
+.topbar .icon-btn{
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  transition: background var(--t-fast), color var(--t-fast), border-color var(--t-fast);
+}
+.topbar .icon-btn:hover{
+  background: rgba(30, 42, 74, .07);
+  color: var(--navy-deep);
+}
+.topbar .icon-btn:active{ transform: scale(.94); }
+.topbar .icon-btn svg{ width: 18px; height: 18px; }
+#theme-btn .sun{ display: none; }
+[data-theme="dark"] #theme-btn .sun{ display: block; }
+[data-theme="dark"] #theme-btn .moon{ display: none; }
+
+/* Titre de section injecté par slides.js / qcm.js / fiche.js (h-center) :
+   les styles historiques .h-center/.h-sec-fr/.h-sec-ar restent valables. */
+.topbar .h-center{ min-width: 0; }
+
+/* Très petits écrans : trois contrôles + marque → on compacte pour garantir
+   zéro débordement à 320 px (exigence du test d'invitation mobile). */
+@media (max-width: 540px){
+  .topbar .brand .brand-name{ display: none; }
+  .topbar .icon-btn{ width: 34px; height: 34px; }
+  .topbar .topbar-actions{ gap: .35rem; }
+  .lang-switch button{ padding: .3rem .6rem; }
+}
+
+/* — Mode sombre du nouvel habillage — */
+[data-theme="dark"] #site-header.topbar{
+  background: color-mix(in srgb, #131C33 86%, transparent);
+  border-bottom-color: rgba(233, 236, 244, .12);
+}
+[data-theme="dark"] .topbar .brand{ color: #F2EFE6; }
+[data-theme="dark"] .topnav a{ color: #E9EDF8; }
+[data-theme="dark"] .topnav a:hover{ background: rgba(233, 236, 244, .08); color: #fff; }
+[data-theme="dark"] .topbar .icon-btn{
+  background: transparent;
+  color: #E9EDF8;
+  border-color: rgba(233, 236, 244, .16);
+}
+[data-theme="dark"] .topbar .icon-btn:hover{ background: rgba(233, 236, 244, .08); color: #fff; }
+[data-theme="dark"] .lang-switch{ background: rgba(233, 236, 244, .08); border-color: rgba(233, 236, 244, .14); }
+[data-theme="dark"] .lang-switch button{ color: #9AA5C4; }
+[data-theme="dark"] .lang-switch button[aria-pressed="true"]{ background: #E9EDF8; color: #131C33; }
+[data-theme="dark"] .skip-link{ background: #2E3E6E; }
+
+/* — Pied de page : la carte claire historique cède la place au pied
+   marine profond de l'identité éditoriale. — */
+#site-footer.site-footer{
+  margin-top: clamp(3rem, 7vw, 5rem);
+  border-top: 0;
+  background: var(--navy-deep);
+}
+
+/* — Lien d'évitement — */
+.skip-link{ text-decoration: none; }
+.skip-link:focus{ color: #fff; }
+
+/* --------------------- 4. Liens, titres, composants ---------------------- */
+/* unes.css colore les liens en indigo mais ne désactive pas le soulignement
+   par défaut du navigateur : on restaure le comportement historique du site,
+   et on réserve le soulignement terracotta aux liens de contenu éditorial. */
+a{ text-decoration: none; }
+a:hover{ text-decoration: none; }
+.about-block a, .legal-links a, .contact-note a, .about-steps a{
+  color: var(--red);
+  font-weight: 800;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+.about-block a:hover, .legal-links a:hover, .contact-note a:hover{ color: var(--red-2); }
+
+/* Notice des pages légales : visible uniquement en français (le corps des
+   pages juridiques reste rédigé en arabe, langue de référence). */
+.legal-notice{ display: none; }
+[dir="ltr"] .legal-notice{
+  display: block;
+  margin-top: .9rem;
+  font-size: .85rem;
+  color: rgba(247, 244, 236, .82);
+}
+
+/* Bidi : chaque paragraphe prend la direction de son premier caractère fort
+   (questions QCM en français, explications en arabe, leçons mixtes…) */
+.qcm-q, .qcm-choice, .qcm-explain,
+.fc-q, .fc-a, .fc-line,
+.nav-hint, .fiche-tip{
+  unicode-bidi: plaintext;
+}
+/* Compteurs « 1 / 22 » : toujours lus de gauche à droite */
+.slide-counter, .tool-counter{ direction: ltr; unicode-bidi: isolate; }
+
+/* Page flashcards : la face avant reprend la carte marine de l'accueil
+   (unes.css écrase le papier historique) → texte clair sur la face avant. */
+.fc-front .fc-q{ color: #F2EFE6; }
+.fc-front .fc-hint{ color: rgba(247, 244, 236, .75); }
+.fc-front .fc-corner{ color: rgba(247, 244, 236, .7); }
+.fc-front .fc-tag{ color: #F2EFE6; }
+
+/* --------------------- 5. Boutons des pages internes --------------------- */
+/* unes.css définit .btn-ghost en ivoire translucide : c'est fait pour le
+   héros marine de l'accueil. Sur les pages internes, les variantes
+   secondaires reprennent l'encre sur ivoire. */
+.btn{ border: 1px solid transparent; }
+.btn-ghost{
+  background: transparent;
+  border-color: var(--line-strong);
+  color: var(--navy);
+}
+.btn-ghost:hover{ background: rgba(30, 42, 74, .06); color: var(--navy-deep); }
+.btn-soft{
+  background: var(--bg-soft);
+  border-color: var(--border);
+  color: var(--navy);
+}
+.btn-soft:hover{ background: var(--primary-soft); color: var(--navy-deep); }
+.btn-done{
+  background: var(--ex-bg);
+  border-color: color-mix(in srgb, var(--ex) 35%, transparent);
+  color: var(--ex);
+}
+.btn-done.active, .btn-done:hover{ background: var(--ex); color: #fff; }
+.btn-wa{ background: #25D366; color: #06301B; }
+.btn-wa:hover{ background: #1FB857; color: #06301B; }
+[data-theme="dark"] .btn-ghost{
+  background: transparent;
+  border-color: rgba(233, 236, 244, .28);
+  color: #E9EDF8;
+}
+[data-theme="dark"] .btn-ghost:hover{ background: rgba(233, 236, 244, .08); color: #fff; }
+[data-theme="dark"] .btn-soft{
+  background: var(--bg-soft);
+  border-color: var(--border);
+  color: #E9EDF8;
+}
+
+/* --------------------- 6. Dégradés historiques codés en dur ------------- */
+/* .hero (style.css) se terminait par #2a4aa0, .welcome par un bleu clair :
+   on ré-épingle les dégradés sur la palette remappée. */
+.hero{ background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%); }
+.hero::after{ opacity: .05; }
+.welcome{ background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%); }
+/* unes.css colore tous les titres en marine profond : sur les cartes
+   sombres (héros, écran de bienvenue), on rétablit le texte clair. */
+.hero h1, .hero h2, .hero h3, .hero .hero-title,
+.welcome h1, .welcome h2, .welcome .welcome-title{ color: #F2EFE6; }
+
+/* Navigation basse mobile : fond ivoire flouté, cohérent avec la topbar */
+#bottom-nav{
+  background: color-mix(in srgb, var(--card) 92%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+.bn-item{ border-radius: 12px; transition: background var(--t-fast), color var(--t-fast); }
+@media (min-width: 821px){ #bottom-nav{ display: none !important; } }
+
+/* --------------------- 7. Impression (fiche) ----------------------------- */
+@media print{
+  #site-header.topbar, #site-footer.site-footer, .topnav, .topbar-actions,
+  .fab-stack, #fab-root, #bottom-nav{ display: none !important; }
+}
+
+/* --------------------- 8. Mouvement réduit ------------------------------- */
+@media (prefers-reduced-motion: reduce){
+  html{ scroll-behavior: auto; }
+  *, *::before, *::after{
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}

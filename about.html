@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-title-key="about.meta.title">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#131C33">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://www.gstatic.com https://apis.google.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://googleusercontent.com https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://firebaseinstallations.googleapis.com https://firebaselogging.googleapis.com https://uness-ai-backend.baouyouness2001.workers.dev; frame-src https://unesstudy.firebaseapp.com https://accounts.google.com; form-action 'self'; upgrade-insecure-requests">
   <meta name="description" content="تعرّف على Unesstudy: منصة تعليمية لمراجعة الدروس والتمارين والاختبارات، مع مساعد Unesstudy AI.">
   <title>عن الموقع — Unesstudy</title>
@@ -16,97 +17,114 @@
   <link rel="stylesheet" href="css/style-paper.css">
   <link rel="stylesheet" href="css/style-mobile.css">
   <link rel="stylesheet" href="css/ad.css">
+  <link rel="stylesheet" href="css/unes.css">
+  <link rel="stylesheet" href="css/unes-pages.css">
   <script src="js/maintenance.js"></script>
 </head>
 <body>
 
-  <header id="site-header" data-header="about"></header>
+  <a class="skip-link" href="#main-content" data-i18n="nav.skip">الانتقال إلى المحتوى</a>
 
-  <main class="page">
+  <!-- ============ Topbar éditoriale (statique — même identité que l'accueil) ============ -->
+  <header id="site-header" class="topbar" data-static="1">
+    <div class="container topbar-inner">
+      <a class="brand" href="index.html" aria-label="Unesstudy — accueil">
+        <img src="assets/logo.svg" alt="" width="34" height="34">
+        <span class="brand-name">Unesstudy</span>
+      </a>
+
+      <nav class="topnav" aria-label="Navigation principale">
+        <a href="index.html" data-i18n="nav.home">الرئيسية</a>
+        <a href="index.html#catalogue" data-i18n="nav.catalogue">المواد</a>
+        <a href="algo.html" data-i18n="nav.algo">الخوارزمية وبرمجة C</a>
+        <a href="about.html" data-i18n="nav.about">عن الموقع</a>
+        <a href="contact.html" data-i18n="nav.contact">تواصل</a>
+      </nav>
+
+      <div class="h-center" id="h-title" aria-live="polite"></div>
+
+      <div class="topbar-actions">
+        <button class="icon-btn" id="theme-btn" data-i18n-aria="nav.theme.aria" aria-label="تبديل الوضع الداكن / الفاتح" title="الوضع الداكن / الفاتح (D)">
+          <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+        <div class="lang-switch" role="group" data-i18n-aria="nav.lang.aria">
+          <button type="button" data-lang-btn="ar" aria-pressed="true" title="العربية">ع</button>
+          <button type="button" data-lang-btn="fr" aria-pressed="false" title="Français">FR</button>
+        </div>
+        <button class="icon-btn" id="menu-btn" data-i18n-aria="nav.menu.aria" aria-label="فتح القائمة والإعدادات" title="القائمة والإعدادات (M)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="page">
 
     <!-- التعريف بالمنصة -->
     <div class="hero card">
-      <span class="hero-badge"><span class="dot"></span> عن Unesstudy — <span id="a-year"></span></span>
-      <h1 class="hero-title">مرحباً بك في <span class="hand">Unesstudy</span></h1>
-      <p class="hero-sub">
-        منصة تعليمية رقمية هدفها تسهيل المراجعة وتنظيم التعلم، من خلال جمع الدروس
-        والملخصات والتمارين المصححة والاختبارات في فضاء واحد، بتصميم بسيط يساعدك
-        على التركيز والتقدم خطوة بخطوة.
-      </p>
+      <span class="hero-badge"><span class="dot"></span> <span data-i18n="about.hero.badge">عن Unesstudy</span></span>
+      <h1 class="hero-title"><span data-i18n="about.hero.t1">مرحباً بك في</span> <span class="hand">Unesstudy</span></h1>
+      <p class="hero-sub" data-i18n="about.hero.sub"></p>
       <div class="hero-actions">
-        <a href="contact.html" class="btn btn-ghost btn-big">تواصل معنا</a>
-        <a href="index.html" class="btn btn-primary btn-big">اكتشف الموقع</a>
+        <a href="contact.html" class="btn btn-ghost btn-big" data-i18n="about.cta.contact">تواصل معنا</a>
+        <a href="index.html" class="btn btn-primary btn-big" data-i18n="about.cta.home">اكتشف الموقع</a>
       </div>
     </div>
 
     <!-- ماذا يقدم الموقع؟ -->
-    <h2 class="section-title">ماذا ستجد في Unesstudy؟</h2>
+    <h2 class="section-title" data-i18n="about.find.title">ماذا ستجد في Unesstudy؟</h2>
     <div class="card about-block">
-      <p>
-        نوفر فضاءً منظماً للمراجعة، يضم موارد تعليمية تختلف حسب المادة، ومن بينها:
-      </p>
+      <p data-i18n="about.find.intro"></p>
       <ul class="about-steps">
-        <li><b>الدروس والملخصات:</b> محتوى مرتب يساعدك على فهم المفاهيم ومراجعتها.</li>
-        <li><b>التمارين المصححة:</b> حاول حل التمرين بنفسك، ثم اعرض التصحيح للتحقق من فهمك.</li>
-        <li><b>بطاقات المراجعة (Flashcards):</b> لتثبيت التعاريف والأفكار الأساسية.</li>
-        <li><b>اختبارات QCM:</b> اختبر معلوماتك وتعرّف على النقاط التي تحتاج إلى مراجعة.</li>
-        <li><b>أدوات مساعدة:</b> وسائل رقمية لتسهيل الدراسة والاستعداد للامتحانات.</li>
+        <li><b data-i18n="about.find.1.t"></b> <span data-i18n="about.find.1.d"></span></li>
+        <li><b data-i18n="about.find.2.t"></b> <span data-i18n="about.find.2.d"></span></li>
+        <li><b data-i18n="about.find.3.t"></b> <span data-i18n="about.find.3.d"></span></li>
+        <li><b data-i18n="about.find.4.t"></b> <span data-i18n="about.find.4.d"></span></li>
+        <li><b data-i18n="about.find.5.t"></b> <span data-i18n="about.find.5.d"></span></li>
       </ul>
     </div>
 
     <!-- المساعد الذكي -->
-    <h2 class="section-title">Unesstudy AI — مساعدك الذكي</h2>
+    <h2 class="section-title" data-i18n="about.ai.title">Unesstudy AI — مساعدك الذكي</h2>
     <div class="card about-block">
-      <p>
-        يتوفر الموقع على مساعد ذكي يمكنه مساعدتك في فهم المفاهيم، وشرح خطوات الحل،
-        والإجابة عن الأسئلة الدراسية. يمكنك محاورته باللغة التي تناسبك، مع إمكانية
-        الاستفادة من سجل المحادثات عند تسجيل الدخول.
-      </p>
-      <p style="margin-top:12px;">
-        تذكّر أن إجابات الذكاء الاصطناعي قد تخطئ أحياناً؛ لذلك راجع النتائج وقارنها
-        دائماً بالدروس والمراجع المعتمدة، خصوصاً في التمارين والحسابات.
-      </p>
+      <p data-i18n="about.ai.p1"></p>
+      <p style="margin-top:12px;" data-i18n="about.ai.p2"></p>
     </div>
 
     <!-- كيف تستفيد -->
-    <h2 class="section-title">كيف تستفيد من المنصة؟</h2>
+    <h2 class="section-title" data-i18n="about.how.title">كيف تستفيد من المنصة؟</h2>
     <div class="card about-block">
       <ul class="about-steps">
-        <li><b>1.</b> اختر المادة أو المسار الذي تريد مراجعته.</li>
-        <li><b>2.</b> ابدأ بقراءة الدرس أو الملخص وفهم الأفكار الأساسية.</li>
-        <li><b>3.</b> جرّب حل التمارين بنفسك قبل فتح التصحيح.</li>
-        <li><b>4.</b> استعمل بطاقات المراجعة واختبارات QCM لتقييم فهمك.</li>
-        <li><b>5.</b> استعِن بـ Unesstudy AI عند الحاجة إلى توضيح إضافي، ولا تعتمد عليه بديلاً عن المراجع.</li>
+        <li><b>1.</b> <span data-i18n="about.how.1"></span></li>
+        <li><b>2.</b> <span data-i18n="about.how.2"></span></li>
+        <li><b>3.</b> <span data-i18n="about.how.3"></span></li>
+        <li><b>4.</b> <span data-i18n="about.how.4"></span></li>
+        <li><b>5.</b> <span data-i18n="about.how.5"></span></li>
       </ul>
     </div>
 
     <!-- الهدف -->
-    <h2 class="section-title">رؤيتنا</h2>
+    <h2 class="section-title" data-i18n="about.vision.title">رؤيتنا</h2>
     <div class="card about-block">
-      <p>
-        نطمح إلى تطوير Unesstudy باستمرار ليكون فضاءً تعليمياً مفيداً وسهل الاستخدام،
-        يجمع الموارد والأدوات التي يحتاجها الطالب، ويجعل المراجعة أكثر تنظيماً
-        وتفاعلاً. نعمل على تحسين المحتوى والتجربة اعتماداً على الملاحظات والاقتراحات.
-      </p>
+      <p data-i18n="about.vision.p"></p>
     </div>
 
     <!-- الشفافية والخصوصية -->
-    <h2 class="section-title">الخصوصية والشفافية</h2>
+    <h2 class="section-title" data-i18n="about.priv.title">الخصوصية والشفافية</h2>
     <div class="card about-block">
-      <p>
-        بعض الخدمات والميزات، مثل تسجيل الدخول وحفظ المحادثات واستعمال المساعد الذكي،
-        تعتمد على خدمات خارجية لمعالجة البيانات اللازمة لتشغيلها. لا تشارك معلومات
-        حساسة داخل المحادثات، واطّلع على
-        <a href="privacy.html" style="font-weight:800; text-decoration:underline;">سياسة الخصوصية</a>
-        و<a href="terms.html" style="font-weight:800; text-decoration:underline;">شروط الاستخدام</a>
-        لمعرفة التفاصيل.
+      <p data-i18n="about.priv.p"></p>
+      <p class="legal-links" style="margin-top:10px;">
+        <a href="privacy.html" data-i18n="legal.link.privacy">سياسة الخصوصية</a>
+        ·
+        <a href="terms.html" data-i18n="legal.link.terms">شروط الاستخدام</a>
       </p>
     </div>
 
     <div class="contact-note">
-      <b>لديك اقتراح أو وجدت خطأ؟</b>
-      نرحب بملاحظاتك للمساهمة في تطوير المنصة. تواصل معنا عبر
-      <a href="contact.html" style="font-weight:800; text-decoration:underline;">صفحة التواصل</a>.
+      <b data-i18n="about.fb.t"></b>
+      <span data-i18n="about.fb.p"></span>
+      <a href="contact.html" data-i18n="nav.contact" style="margin-inline-start:.35rem;">تواصل</a>
     </div>
 
   </main>
@@ -115,17 +133,56 @@
   <div id="menu-root"></div>
   <div id="fab-root"></div>
   <div id="toast" class="toast" hidden></div>
-  <footer id="site-footer"></footer>
+  <!-- ============ Pied de page éditorial (statique) ============ -->
+  <footer id="site-footer" class="site-footer" data-static="1">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <img src="assets/logo.svg" alt="" width="42" height="42">
+          <span class="hand">Unesstudy</span>
+          <p data-i18n="ft.tagline"></p>
+        </div>
+        <div class="footer-col">
+          <h4 data-i18n="ft.explore"></h4>
+          <ul>
+            <li><a href="index.html"><span data-i18n="nav.home"></span></a></li>
+            <li><a href="index.html#catalogue"><span data-i18n="nav.catalogue"></span></a></li>
+            <li><a href="algo.html"><span data-i18n="nav.algo"></span></a></li>
+            <li><a href="ASSET-LICENSES.md" target="_blank" rel="noopener"><span data-i18n="ft.licences"></span></a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4 data-i18n="ft.info"></h4>
+          <ul>
+            <li><a href="about.html"><span data-i18n="nav.about"></span></a></li>
+            <li><a href="contact.html"><span data-i18n="nav.contact"></span></a></li>
+            <li><a href="privacy.html"><span data-i18n="legal.link.privacy"></span></a></li>
+            <li><a href="terms.html"><span data-i18n="legal.link.terms"></span></a></li>
+          </ul>
+          <a class="footer-wa" href="https://chat.whatsapp.com/EiLBxikYgSx48D5xlfBTtr" target="_blank" rel="noopener noreferrer">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            <span data-i18n="ft.wa"></span>
+          </a>
+        </div>
+      </div>
+      <div class="footer-base">
+        <span><span data-i18n="ft.base"></span> — <span id="ft-year">2026</span></span>
+        <span data-i18n="ft.rights"></span>
+      </div>
+    </div>
+  </footer>
 
   <script src="js/config.js"></script>
   <script src="js/data.js"></script>
   <script src="js/contents.js"></script>
   <script src="js/sha256.js"></script>
   <script src="js/lock.js"></script>
+  <script src="js/unes-i18n.js" defer></script>
   <script src="vendor/katex/katex.min.js" defer></script>
   <script src="vendor/katex/contrib/auto-render.min.js" defer></script>
   <script src="js/ai-assistant.js" defer></script>
   <script src="js/main.js" defer></script>
+  <script src="js/unes-pages-boot.js" defer></script>
   <script src="js/ad.js" defer></script>
 </body>
 </html>
