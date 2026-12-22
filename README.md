@@ -28,11 +28,7 @@ Selon les contenus et modules disponibles sur le site, on y trouve notamment :
 
 | Dossier / fichier | Rôle |
 |---|---|
-| `index.html` | Page d’accueil (redesign éditorial : héros parallaxe, catalogue bilingue, QCM express, carte de révision) |
-| `css/unes.css` | Système visuel de la nouvelle page d’accueil (ivoire, marine, terracotta ; RTL/LTR) |
-| `js/unes-i18n.js` | Moteur bilingue arabe (RTL, défaut) / français (LTR) de l’accueil |
-| `js/unes-home.js` | Interactions de l’accueil : parallaxe, catalogue, recherche, filtres, QCM express, flashcard |
-| `ASSET-LICENSES.md` | Sources et licences des ressources tierces de l’accueil |
+| `index.html` | Page d’accueil |
 | `section.html`, `fiche.html`, `qcm.html`, `flashcards.html` | Pages d’apprentissage et de révision |
 | `about.html`, `contact.html` | Présentation et contact |
 | `privacy.html`, `terms.html` | Informations de confidentialité et conditions |
