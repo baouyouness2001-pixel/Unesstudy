@@ -1,18 +1,45 @@
 /* ==========================================================================
    maintenance.js — Visitor-only maintenance screen.
-   Only the verified Google account listed below can bypass the screen.
+   Only the verified Google account listed in config.js can bypass the screen.
    This is a presentation gate for this static site, not server-side API access
    control. The Cloudflare Worker/API is intentionally left unchanged.
    ========================================================================== */
 (function () {
   "use strict";
 
-  const ADMIN_EMAIL = "baouyouness2001@gmail.com";
   const isFrench = document.documentElement.lang === "fr";
   let maintenanceScreen = null;
 
-  /* Prevent page flash while Firebase restores the existing login session. */
+  /* وضع الصيانة يُدار من config.js (CONFIG.MAINTENANCE.enabled).
+     إن كان الموقع مفتوحاً نُظهر الصفحة فوراً دون أي فحص أو وميض. */
+  function maintenanceEnabled(){
+    try{
+      return !!(typeof CONFIG !== "undefined" && CONFIG.MAINTENANCE && CONFIG.MAINTENANCE.enabled);
+    }catch(e){ return false; }
+  }
+
+  function adminEmail(){
+    try{
+      const email = CONFIG && CONFIG.MAINTENANCE && CONFIG.MAINTENANCE.adminEmail;
+      if(typeof email === "string" && email) return email;
+    }catch(e){}
+    return "baouyouness2001@gmail.com";
+  }
+
+  /* Prevent page flash while Firebase restores the existing login session.
+     maintenance.js يُحمَّل قبل config.js لذلك القرار النهائي يتأجل
+     إلى DOMContentLoaded حيث يكون CONFIG متاحاً. */
   document.documentElement.style.visibility = "hidden";
+
+  function revealSite() {
+    if (maintenanceScreen) {
+      maintenanceScreen.remove();
+      maintenanceScreen = null;
+    }
+    document.documentElement.style.visibility = "visible";
+  }
+
+  const ADMIN_EMAIL = adminEmail();
 
   function isAdmin(user) {
     return !!(
@@ -21,14 +48,6 @@
       user.email.trim().toLowerCase() === ADMIN_EMAIL &&
       user.emailVerified === true
     );
-  }
-
-  function revealSite() {
-    if (maintenanceScreen) {
-      maintenanceScreen.remove();
-      maintenanceScreen = null;
-    }
-    document.documentElement.style.visibility = "visible";
   }
 
   function showMaintenance(auth) {
@@ -154,6 +173,11 @@
   }
 
   async function checkAccess() {
+    /* الموقع مفتوح (CONFIG.MAINTENANCE.enabled = false): لا فحص ولا شاشة صيانة */
+    if(!maintenanceEnabled()){
+      revealSite();
+      return;
+    }
     try {
       const auth = await loadAuthModule();
       const user = await auth.getCurrentUser();

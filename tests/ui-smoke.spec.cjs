@@ -10,8 +10,21 @@ test.describe("Unesstudy UI smoke checks", () => {
     }));
   });
 
-  test("visitors receive the maintenance screen when no verified admin is signed in", async ({ page }) => {
+  test("default config keeps the site open for visitors (no maintenance screen)", async ({ page }) => {
     await page.unroute("**/js/maintenance.js");
+    await page.goto(`${BASE_URL}/`);
+    await expect(page.locator(".unes-maintenance")).toHaveCount(0);
+    await expect(page.locator("#gate")).toBeVisible();
+  });
+
+  test("visitors receive the maintenance screen when the admin enables it in config.js", async ({ page }) => {
+    await page.unroute("**/js/maintenance.js");
+    /* وضع الصيانة يُدار الآن من CONFIG.MAINTENANCE.enabled في js/config.js */
+    await page.route("**/js/config.js", route => route.fulfill({
+      status: 200,
+      contentType: "application/javascript",
+      body: 'const CONFIG = { siteName: "Unesstudy", logo: "assets/logo.svg", MAINTENANCE: { enabled: true, adminEmail: "baouyouness2001@gmail.com" } };'
+    }));
     await page.route("**/js/auth.js", route => route.fulfill({
       status: 200,
       contentType: "application/javascript",
@@ -704,7 +717,6 @@ test.describe("Chess removal guard", () => {
 
     expect((await page.request.get(`${BASE_URL}/chess.html`)).status()).toBe(404);
     expect((await page.request.get(`${BASE_URL}/js/chess-game.js`)).status()).toBe(404);
-
     expect((await page.request.get(`${BASE_URL}/tools.html`)).status()).toBe(404);
     expect((await page.request.get(`${BASE_URL}/uness-tools.html`)).status()).toBe(404);
 
