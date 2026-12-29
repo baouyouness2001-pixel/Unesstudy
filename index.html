@@ -5,26 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://www.gstatic.com https://apis.google.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://googleusercontent.com https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://firebaseinstallations.googleapis.com https://firebaselogging.googleapis.com https://uness-ai-backend.baouyouness2001.workers.dev; frame-src https://unesstudy.firebaseapp.com https://accounts.google.com; form-action 'self'; upgrade-insecure-requests">
   <meta name="description" content="Unesstudy — plateforme pédagogique : cours, exercices et ressources de révision">
-  <title>Unesstudy — Algèbre 1 — ملخصات وتمارين</title>
+  <title>Unesstudy — ملخصات وتمارين واختبارات</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
   <link rel="stylesheet" href="vendor/fonts/fonts.css">
   <link rel="stylesheet" href="vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/style-step1.css">
+  <link rel="stylesheet" href="css/unes-core.css">
+  <link rel="stylesheet" href="css/unes-pages.css">
   <link rel="stylesheet" href="css/ai-assistant.css">
-  <link rel="stylesheet" href="css/style-paper.css">
-  <link rel="stylesheet" href="css/style-mobile.css">
-  <link rel="stylesheet" href="css/style-tools.css">
-  <link rel="stylesheet" href="css/ad.css">
-  <link rel="stylesheet" href="css/style-glass.css">
-  <link rel="stylesheet" href="css/algo.css">
-  <link rel="stylesheet" href="css/redesign.css">
-  <link rel="stylesheet" href="css/space-accordion.css">
-  <link rel="stylesheet" href="css/study-home.css">
   <script src="js/maintenance.js"></script>
 </head>
-<body class="entry-pending study-home">
+<body class="entry-pending">
 
   <header id="site-header" data-header="home"></header>
 
@@ -35,6 +26,7 @@
       <div class="gate-card">
         <img class="gate-logo" src="assets/logo.svg" alt="شعار Unesstudy">
         <h1 class="gate-title hand">Unesstudy</h1>
+        <p class="gate-sub">اقرا بفهم، وراجع بثقة.</p>
         <label class="gate-label" for="name-input">ما اسمك؟</label>
         <div class="gate-consent" aria-label="الموافقة على سياسة الخصوصية وشروط الاستخدام">
           <span>قبل المتابعة، يرجى الاطلاع على:</span>
@@ -61,37 +53,30 @@
     <section id="home" hidden>
 
       <div class="hero card">
-        <div class="study-art" aria-hidden="true">
-          <img src="assets/study/knot.png" width="637" height="464" alt="">
-          <canvas></canvas>
-          <span>f(x)</span><span>∑ x²</span>
-        </div>
-        <div class="study-intro">
-          <span class="hero-badge">Unesstudy <span id="hero-year"></span></span>
-          <p id="greeting">أهلاً بك</p>
-          <h1 class="hero-title">قرا بفهم،<br><span>وراجع بثقة.</span></h1>
-          <p class="hero-sub">
-            ملخصات الدروس وتمارين TD واختبارات QCM وبطاقات المراجعة في مكان واحد.
-            يُعرض المحتوى الدراسي الأساسي من ملفات الموقع، بينما يتطلب تسجيل الدخول وUnesstudy AI والخدمات المتصلة اتصالاً بالإنترنت.
-          </p>
-          <div class="hero-actions">
-            <button id="continue-btn" class="btn btn-primary btn-big">ابدأ الدراسة</button>
-            <a href="contact.html" class="btn btn-ghost btn-big">تواصل معي</a>
-            <a href="about.html" class="btn btn-ghost btn-big">عن الموقع</a>
-          </div>
+        <span class="hero-badge"><span class="dot"></span> Unesstudy <span id="hero-year"></span></span>
+        <p id="greeting">أهلاً بك</p>
+        <h1 class="hero-title">قرا بفهم،<br><span>وراجع بثقة.</span></h1>
+        <p class="hero-sub">
+          ملخصات الدروس وتمارين TD واختبارات QCM وبطاقات المراجعة في مكان واحد.
+          يُعرض المحتوى الدراسي الأساسي من ملفات الموقع، بينما يتطلب تسجيل الدخول وUnesstudy AI والخدمات المتصلة اتصالاً بالإنترنت.
+        </p>
+        <div class="hero-actions">
+          <button id="continue-btn" class="btn btn-primary btn-big">ابدأ الدراسة</button>
+          <a href="algo.html" class="btn btn-ghost btn-big">مسار الخوارزميات</a>
+          <a href="contact.html" class="btn btn-ghost btn-big">تواصل معي</a>
+          <a href="about.html" class="btn btn-ghost btn-big">عن الموقع</a>
         </div>
       </div>
 
       <h2 class="section-title">المسارات الدراسية</h2>
       <div class="spaces-grid" id="spaces-grid">
-        <!-- الجبر 1: خانة قابلة للفتح في مكانها — دروس الجبر تظهر داخلها (بدون نزول للأسفل) -->
-        <div class="space-card space-card-algebre is-active space-accordion" id="space-algebre-card">
+        <!-- الجبر 1: خانة قابلة للفتح في مكانها — دروس الجبر تظهر داخلها -->
+        <div class="space-card space-card-algebre space-accordion" id="space-algebre-card">
           <button type="button" class="space-card-head" id="algebre-toggle"
                   aria-expanded="false" aria-controls="algebre-lessons"
                   title="Ouvrir les cours — Algèbre 1">
             <span class="space-card-top">
               <img class="study-model" src="assets/study/0.png" width="130" height="110" alt="" loading="lazy">
-              
               <span class="space-pill">مفتوح</span>
             </span>
             <span class="space-title-ar" dir="ltr">Algèbre 1</span>
@@ -102,7 +87,7 @@
           <div class="space-lessons" id="algebre-lessons" aria-hidden="true">
             <div class="space-lessons-clip">
               <div class="space-lessons-inner">
-                <h2 class="section-title" id="algebre-space">Cours — Algèbre 1</h2>
+                <h3 class="section-title" id="algebre-space">Cours — Algèbre 1</h3>
                 <div id="chapters-grid" class="chapters-grid"></div>
               </div>
             </div>
@@ -110,59 +95,54 @@
         </div>
 
         <a href="algo.html" class="space-card space-card-algo" id="space-algo-card">
-          <div class="space-card-top">
-              <img class="study-model" src="assets/study/1.png" width="130" height="110" alt="" loading="lazy">
-            
+          <span class="space-card-top">
+            <img class="study-model" src="assets/study/1.png" width="130" height="110" alt="" loading="lazy">
             <span class="space-pill">مفتوح</span>
-          </div>
+          </span>
           <h3 class="space-title-ar" dir="ltr">Algorithmique &amp; Programmation en C</h3>
-          <p class="space-desc">فصلان فقط: Algorithmique و Langage C — دروس، تمارين TD، QCM، بطاقات مراجعة وملخصات PDF.</p>
+          <p class="space-desc">مسار تفاعلي: دروس، تمارين TD، QCM، بطاقات مراجعة وملخصات PDF.</p>
           <span class="space-cta">افتح مسار الخوارزميات ←</span>
         </a>
 
         <a href="#spaces-grid" class="space-card space-card-locked" id="space-analyse-card" data-locked-space="Analyse">
-          <div class="space-card-top">
-              <img class="study-model" src="assets/study/2.png" width="130" height="110" alt="" loading="lazy">
-            
+          <span class="space-card-top">
+            <img class="study-model" src="assets/study/2.png" width="130" height="110" alt="" loading="lazy">
             <span class="space-pill space-pill-locked">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
               مقفل
             </span>
-          </div>
+          </span>
           <h3 class="space-title-ar" dir="ltr">Analyse</h3>
           <p class="space-desc">هذه المادة ستُفتح قريباً — بانتظار المحتوى الدراسي الرسمي.</p>
           <span class="space-cta space-cta-locked">قريباً على Unesstudy</span>
         </a>
 
         <a href="#spaces-grid" class="space-card space-card-locked" id="space-mecanique-card" data-locked-space="Mécanique du point">
-          <div class="space-card-top">
-              <img class="study-model" src="assets/study/3.png" width="130" height="110" alt="" loading="lazy">
-            
+          <span class="space-card-top">
+            <img class="study-model" src="assets/study/3.png" width="130" height="110" alt="" loading="lazy">
             <span class="space-pill space-pill-locked">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
               مقفل
             </span>
-          </div>
+          </span>
           <h3 class="space-title-ar" dir="ltr">Mécanique du point et optique</h3>
           <p class="space-desc">هذه المادة ستُفتح قريباً — بانتظار المحتوى الدراسي الرسمي.</p>
           <span class="space-cta space-cta-locked">قريباً على Unesstudy</span>
         </a>
 
         <a href="#spaces-grid" class="space-card space-card-locked" id="space-thermo-card" data-locked-space="Thermodynamique">
-          <div class="space-card-top">
-              <img class="study-model" src="assets/study/4.png" width="130" height="110" alt="" loading="lazy">
-            
+          <span class="space-card-top">
+            <img class="study-model" src="assets/study/4.png" width="130" height="110" alt="" loading="lazy">
             <span class="space-pill space-pill-locked">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
               مقفل
             </span>
-          </div>
+          </span>
           <h3 class="space-title-ar" dir="ltr">Thermodynamique</h3>
           <p class="space-desc">هذه المادة ستُفتح قريباً — بانتظار المحتوى الدراسي الرسمي.</p>
           <span class="space-cta space-cta-locked">قريباً على Unesstudy</span>
         </a>
       </div>
-
 
     </section>
   </main>
@@ -183,7 +163,6 @@
   <script src="js/ai-assistant.js" defer></script>
   <script src="js/main.js" defer></script>
   <script src="js/ad.js" defer></script>
-  <script src="js/study-art.js" defer></script>
   <script src="js/home.js" defer></script>
   <script src="js/space-accordion.js" defer></script>
   <script src="js/lamp.js" defer></script>
