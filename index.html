@@ -21,9 +21,10 @@
   <link rel="stylesheet" href="css/algo.css">
   <link rel="stylesheet" href="css/redesign.css">
   <link rel="stylesheet" href="css/space-accordion.css">
+  <link rel="stylesheet" href="css/study-home.css">
   <script src="js/maintenance.js"></script>
 </head>
-<body class="entry-pending">
+<body class="entry-pending study-home">
 
   <header id="site-header" data-header="home"></header>
 
@@ -60,16 +61,24 @@
     <section id="home" hidden>
 
       <div class="hero card">
-        <span class="hero-badge">Unesstudy — <span id="hero-year"></span></span>
-        <h1 class="hero-title" id="greeting">أهلاً بك...</h1>
-        <p class="hero-sub">
-          ملخصات الدروس وتمارين TD واختبارات QCM وبطاقات المراجعة في مكان واحد.
-          يُعرض المحتوى الدراسي الأساسي من ملفات الموقع، بينما يتطلب تسجيل الدخول وUnesstudy AI والخدمات المتصلة اتصالاً بالإنترنت.
-        </p>
-        <div class="hero-actions">
-          <button id="continue-btn" class="btn btn-primary btn-big">ابدأ الدراسة</button>
-          <a href="contact.html" class="btn btn-ghost btn-big">تواصل معي</a>
-          <a href="about.html" class="btn btn-ghost btn-big">عن الموقع</a>
+        <div class="study-art" aria-hidden="true">
+          <img src="assets/study/knot.png" width="637" height="464" alt="">
+          <canvas></canvas>
+          <span>f(x)</span><span>∑ x²</span>
+        </div>
+        <div class="study-intro">
+          <span class="hero-badge">Unesstudy <span id="hero-year"></span></span>
+          <p id="greeting">أهلاً بك</p>
+          <h1 class="hero-title">قرا بفهم،<br><span>وراجع بثقة.</span></h1>
+          <p class="hero-sub">
+            ملخصات الدروس وتمارين TD واختبارات QCM وبطاقات المراجعة في مكان واحد.
+            يُعرض المحتوى الدراسي الأساسي من ملفات الموقع، بينما يتطلب تسجيل الدخول وUnesstudy AI والخدمات المتصلة اتصالاً بالإنترنت.
+          </p>
+          <div class="hero-actions">
+            <button id="continue-btn" class="btn btn-primary btn-big">ابدأ الدراسة</button>
+            <a href="contact.html" class="btn btn-ghost btn-big">تواصل معي</a>
+            <a href="about.html" class="btn btn-ghost btn-big">عن الموقع</a>
+          </div>
         </div>
       </div>
 
@@ -81,6 +90,7 @@
                   aria-expanded="false" aria-controls="algebre-lessons"
                   title="Ouvrir les cours — Algèbre 1">
             <span class="space-card-top">
+              <img class="study-model" src="assets/study/0.png" width="130" height="110" alt="" loading="lazy">
               
               <span class="space-pill">مفتوح</span>
             </span>
@@ -101,6 +111,7 @@
 
         <a href="algo.html" class="space-card space-card-algo" id="space-algo-card">
           <div class="space-card-top">
+              <img class="study-model" src="assets/study/1.png" width="130" height="110" alt="" loading="lazy">
             
             <span class="space-pill">مفتوح</span>
           </div>
@@ -111,6 +122,7 @@
 
         <a href="#spaces-grid" class="space-card space-card-locked" id="space-analyse-card" data-locked-space="Analyse">
           <div class="space-card-top">
+              <img class="study-model" src="assets/study/2.png" width="130" height="110" alt="" loading="lazy">
             
             <span class="space-pill space-pill-locked">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
@@ -124,6 +136,7 @@
 
         <a href="#spaces-grid" class="space-card space-card-locked" id="space-mecanique-card" data-locked-space="Mécanique du point">
           <div class="space-card-top">
+              <img class="study-model" src="assets/study/3.png" width="130" height="110" alt="" loading="lazy">
             
             <span class="space-pill space-pill-locked">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
@@ -137,6 +150,7 @@
 
         <a href="#spaces-grid" class="space-card space-card-locked" id="space-thermo-card" data-locked-space="Thermodynamique">
           <div class="space-card-top">
+              <img class="study-model" src="assets/study/4.png" width="130" height="110" alt="" loading="lazy">
             
             <span class="space-pill space-pill-locked">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
@@ -169,6 +183,7 @@
   <script src="js/ai-assistant.js" defer></script>
   <script src="js/main.js" defer></script>
   <script src="js/ad.js" defer></script>
+  <script src="js/study-art.js" defer></script>
   <script src="js/home.js" defer></script>
   <script src="js/space-accordion.js" defer></script>
   <script src="js/lamp.js" defer></script>
