@@ -111,7 +111,7 @@ const CONFIG = {
      enabled: false → الموقع مفتوح للجميع (الوضع الافتراضي).
      ========================================================================= */
   MAINTENANCE: {
-    enabled: false,
+    enabled: true,
     adminEmail: "baouyouness2001@gmail.com",
   },
 
