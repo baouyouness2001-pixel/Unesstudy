@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="css/unes-core.css">
   <link rel="stylesheet" href="css/unes-pages.css">
   <link rel="stylesheet" href="css/ai-assistant.css">
+  <link rel="stylesheet" href="css/unes-studio.css">
   <script src="js/maintenance.js"></script>
 </head>
 <body class="entry-pending">
@@ -22,11 +23,15 @@
   <main class="page">
 
     <!-- ============ شاشة الدخول بالاسم (Unesstudy) ============ -->
-    <section id="gate" class="gate" hidden>
+    <section id="gate" class="gate next-entry" hidden>
+      <div class="next-intro">
+        <span class="next-eyebrow"><i></i> UNESSTUDY · STUDY WORKSPACE</span>
+        <h1>دراستك الجامعية،<br><span>في مكان واحد.</span></h1>
+      </div>
+      <div class="entry-layout">
       <div class="gate-card">
         <img class="gate-logo" src="assets/logo.svg" alt="شعار Unesstudy">
-        <h1 class="gate-title hand">Unesstudy</h1>
-        <p class="gate-sub">اقرا بفهم، وراجع بثقة.</p>
+        <h2 class="gate-title">ابدأ الآن</h2>
         <label class="gate-label" for="name-input">ما اسمك؟</label>
         <div class="gate-consent" aria-label="الموافقة على سياسة الخصوصية وشروط الاستخدام">
           <span>قبل المتابعة، يرجى الاطلاع على:</span>
@@ -37,6 +42,31 @@
         <input id="name-input" class="gate-input" type="text" maxlength="30"
                placeholder="اكتب اسمك هنا..." autocomplete="off">
         <button id="start-btn" class="btn btn-primary btn-big">ابدأ</button>
+      </div>
+      <section class="product-preview entry-preview" aria-label="معاينة مكتبة الدروس">
+          <div class="preview-window"><span><i></i><i></i><i></i></span><span dir="ltr">unesstudy / espace étudiant</span><b>معاينة المنصة</b></div>
+          <div class="entry-library">
+            <div class="library-intro">
+              <span class="next-eyebrow"><i></i> ESPACE ÉTUDIANT</span>
+              <h2>مكتبة الدروس</h2>
+              <p>مساراتك الدراسية، مرتّبة في فضاء واحد.</p>
+            </div>
+            <div class="library-preview-list">
+              <div class="library-preview-card">
+                <img src="assets/study/0.png" width="64" height="64" alt="">
+                <div><strong dir="ltr">Algèbre 1</strong><small>المنطق، المجموعات والتطبيقات</small></div><span class="library-preview-label">دروس</span>
+              </div>
+              <div class="library-preview-card">
+                <img src="assets/study/1.png" width="64" height="64" alt="">
+                <div><strong dir="ltr">Algorithmique &amp; C</strong><small>الخوارزميات والبرمجة</small></div><span class="library-preview-label">دروس</span>
+              </div>
+              <div class="library-preview-card library-preview-paper">
+                <div class="preview-sheet" aria-hidden="true"><span>PDF</span><i></i><i></i><i></i></div>
+                <div><strong>ملخصات دراسية</strong><small>ملفات مرتبة للمراجعة</small></div><span class="library-preview-label">PDF</span>
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
     </section>
 
@@ -52,20 +82,42 @@
     <!-- ============ الصفحة الرئيسية ============ -->
     <section id="home" hidden>
 
-      <div class="hero card">
-        <span class="hero-badge"><span class="dot"></span> Unesstudy <span id="hero-year"></span></span>
-        <p id="greeting">أهلاً بك</p>
-        <h1 class="hero-title">قرا بفهم،<br><span>وراجع بثقة.</span></h1>
-        <p class="hero-sub">
-          ملخصات الدروس وتمارين TD واختبارات QCM وبطاقات المراجعة في مكان واحد.
-          يُعرض المحتوى الدراسي الأساسي من ملفات الموقع، بينما يتطلب تسجيل الدخول وUnesstudy AI والخدمات المتصلة اتصالاً بالإنترنت.
-        </p>
-        <div class="hero-actions">
-          <button id="continue-btn" class="btn btn-primary btn-big">ابدأ الدراسة</button>
-          <a href="algo.html" class="btn btn-ghost btn-big">مسار الخوارزميات</a>
-          <a href="contact.html" class="btn btn-ghost btn-big">تواصل معي</a>
-          <a href="about.html" class="btn btn-ghost btn-big">عن الموقع</a>
+      <div class="next-home-hero">
+        <div class="next-home-copy">
+          <span class="next-eyebrow"><i></i> UNESSTUDY <span id="hero-year"></span></span>
+          <p id="greeting">أهلاً بك</p>
+          <h1>دراستك الجامعية،<br><span>في مكان واحد.</span></h1>
+          <div class="hero-actions">
+            <button id="continue-btn" class="btn btn-primary btn-big">استكشف الدروس <span aria-hidden="true">←</span></button>
+            <a href="algo.html" class="btn btn-ghost btn-big">مسار الخوارزميات</a>
+            <a href="contact.html" class="next-text-link">تواصل معي</a>
+            <a href="about.html" class="next-text-link">عن الموقع</a>
+          </div>
         </div>
+        <section class="product-preview" data-mini-quiz aria-label="تجربة تمرين تفاعلي">
+          <div class="preview-window"><span><i></i><i></i><i></i></span><span dir="ltr">unesstudy / Algèbre 1</span><b>تجربة حية</b></div>
+          <div class="preview-grid">
+            <div class="preview-sidebar" aria-hidden="true"><span class="preview-brand">u.</span><span>مساحة الطالب</span><b class="preview-active">◉ &nbsp; الدروس</b><span>◫ &nbsp; الملخصات</span><span>✓ &nbsp; QCM</span><span>◇ &nbsp; Flashcards</span></div>
+            <div class="preview-main">
+              <div class="quiz-kicker"><span>تحدّي سريع</span><span dir="ltr">01 / 02</span></div>
+              <h2 data-quiz-question>ما جذرا المعادلة؟</h2>
+              <div class="quiz-math" data-quiz-math dir="ltr">x² − 5x + 6 = 0</div>
+              <div class="quiz-options" role="group" aria-label="اختر الإجابة">
+                <button type="button" data-quiz-option="0"><span>A</span><b dir="ltr">1, 6</b></button>
+                <button type="button" data-quiz-option="1"><span>B</span><b dir="ltr">2, 3</b></button>
+                <button type="button" data-quiz-option="2"><span>C</span><b dir="ltr">−2, −3</b></button>
+              </div>
+              <p class="quiz-feedback" data-quiz-feedback aria-live="polite">جرّب تختار الجواب الصحيح.</p>
+              <button type="button" class="quiz-next" data-quiz-next hidden>السؤال التالي ←</button>
+            </div>
+          </div>
+        </section>
+      </div>
+      <div class="next-tools" aria-label="موارد الدراسة">
+        <div><span class="next-tool-icon">§</span><b>الدروس</b><small>مرجع منظم</small></div>
+        <div><span class="next-tool-icon">∑</span><b>تمارين TD</b><small>تدريب عملي</small></div>
+        <div><span class="next-tool-icon">✓</span><b>اختبارات QCM</b><small>اختبر فهمك</small></div>
+        <div><span class="next-tool-icon">◇</span><b>Flashcards</b><small>مراجعة مركّزة</small></div>
       </div>
 
       <h2 class="section-title">المسارات الدراسية</h2>
@@ -164,6 +216,7 @@
   <script src="js/main.js" defer></script>
   <script src="js/ad.js" defer></script>
   <script src="js/home.js" defer></script>
+  <script src="js/mini-quiz.js" defer></script>
   <script src="js/space-accordion.js" defer></script>
   <script src="js/lamp.js" defer></script>
   <script src="js/auth.js" defer></script>

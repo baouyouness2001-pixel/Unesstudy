@@ -10,8 +10,16 @@ test.describe("Unesstudy UI smoke checks", () => {
     }));
   });
 
-  test("default config keeps the site open for visitors (no maintenance screen)", async ({ page }) => {
+  test("maintenance disabled keeps the site open for visitors", async ({ page }) => {
     await page.unroute("**/js/maintenance.js");
+    // Exercise the open-state configuration independently of the live launch switch.
+    await page.route("**/js/config.js", async route => {
+      const response = await route.fetch();
+      const original = await response.text();
+      const openConfig = original.replace(/(MAINTENANCE\s*:\s*\{\s*enabled\s*:\s*)(true|false)/, "$1false");
+      expect(openConfig).toMatch(/MAINTENANCE\s*:\s*\{\s*enabled\s*:\s*false/);
+      await route.fulfill({ response, body: openConfig });
+    });
     await page.goto(`${BASE_URL}/`);
     await expect(page.locator(".unes-maintenance")).toHaveCount(0);
     await expect(page.locator("#gate")).toBeVisible();
@@ -81,6 +89,36 @@ test.describe("Unesstudy UI smoke checks", () => {
     await expect(page.locator(".h-logo")).toHaveAttribute("src", "assets/logo.svg");
     await expect.poll(() => page.locator(".h-logo").evaluate(img => img.complete && img.naturalWidth === 512)).toBe(true);
     expect(await page.evaluate(()=>localStorage.getItem("yb-name"))).toBeTruthy();
+  });
+
+  test("NEXT design keeps the challenge after entry and offers accessible cursor fallbacks", async ({ page }) => {
+    await page.setViewportSize({ width: 1365, height: 900 });
+    await page.goto(`${BASE_URL}/`);
+    await expect(page.locator("#gate")).toBeVisible();
+    await expect(page.locator("#gate [data-mini-quiz]")).toHaveCount(0);
+    await expect(page.locator("#gate .entry-preview")).toBeVisible();
+    await expect(page.locator("#home [data-mini-quiz]")).toBeHidden();
+    await expect(page.locator("#name-input")).toHaveCSS("cursor", "text");
+    await expect(page.locator("body")).toHaveCSS("cursor", /unes-cursor\.svg/);
+    await page.locator("#name-input").fill("Design Tester");
+    await page.locator("#start-btn").click();
+    await expect(page.locator("#home")).toBeVisible({ timeout: 10000 });
+    await expect(page.locator("#welcome")).toBeHidden();
+    const q = page.locator("#home [data-mini-quiz]");
+    await expect(q).toBeVisible();
+    await q.locator('[data-quiz-option="0"]').click();
+    await expect(q.locator("[data-quiz-feedback]")).toContainText("مرة أخرى");
+    await q.locator('[data-quiz-option="1"]').click();
+    await expect(q.locator("[data-quiz-feedback]")).toContainText("صحيح");
+    await q.locator("[data-quiz-next]").click();
+    await expect(q.locator("[data-quiz-question]")).toContainText("الدالة");
+    await q.locator('[data-quiz-option="2"]').click();
+    await expect(q.locator("[data-quiz-feedback]")).toContainText("ممتاز");
+    await q.locator("[data-quiz-next]").click();
+    await expect(q.locator("[data-quiz-question]")).toContainText("جذرا");
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.locator("body")).not.toHaveCSS("cursor", /unes-cursor\.svg/);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
   });
 
   test("Contact page displays the banner and unchanged Instagram reel", async ({ page }) => {
@@ -653,6 +691,11 @@ test.describe("Algèbre accordion", () => {
     await expect(page.locator(".chapters-grid")).toBeHidden();
     await expect(page.locator("#algebre-toggle")).toHaveAttribute("aria-expanded", "false");
 
+    /* The redesigned homepage has a taller product preview. Bring the
+       control into view first, then test the accordion's own scroll effect
+       rather than counting the browser's necessary pre-click scroll. */
+    await page.locator("#algebre-toggle").scrollIntoViewIfNeeded();
+    const scrollBefore = await page.evaluate(() => window.scrollY);
     /* One click opens the panel in place. */
     await page.locator("#algebre-toggle").click();
     await expect(page.locator("#space-algebre-card")).toHaveClass(/is-open/);
@@ -665,7 +708,7 @@ test.describe("Algèbre accordion", () => {
     /* The URL must not change and the page must not jump to the bottom. */
     expect(page.url()).toBe(urlBefore);
     const scrollAfter = await page.evaluate(() => window.scrollY);
-    expect(scrollAfter).toBeLessThan(300);
+    expect(Math.abs(scrollAfter - scrollBefore)).toBeLessThanOrEqual(32);
 
     /* A second click closes the panel again. */
     await page.locator("#algebre-toggle").click();
