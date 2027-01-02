@@ -8,7 +8,7 @@
 
   document.addEventListener("DOMContentLoaded", () => {
 
-    $("#c-year").textContent    = CONFIG.academicYear;
+    const $ = selector => document.querySelector(selector);
     $("#wa-display").textContent  = CONFIG.phoneDisplay;
     $("#tel-display").textContent = CONFIG.phoneDisplay;
     $("#mail-display").textContent= CONFIG.email;
@@ -24,12 +24,16 @@
     $("#tel-btn").href = "tel:" + CONFIG.phoneIntl;
 
     /* البريد */
-    const subject = encodeURIComponent("سؤال من موقع الجبر 1 — Algèbre 1");
+    const subject = encodeURIComponent("سؤال من موقع Unesstudy");
     $("#mail-btn").href = "mailto:" + CONFIG.email + "?subject=" + subject;
 
     /* نسخ البريد بنقرة واحدة */
     $("#copy-mail-btn").addEventListener("click", () => {
-      copyText(CONFIG.email, "تم نسخ البريد: " + CONFIG.email);
+      const button = $("#copy-mail-btn");
+      navigator.clipboard?.writeText(CONFIG.email).then(
+        () => button.textContent = "تم النسخ",
+        () => button.textContent = "انسخ البريد يدوياً"
+      );
     });
 
   });

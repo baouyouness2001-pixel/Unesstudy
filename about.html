@@ -4,89 +4,24 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://www.gstatic.com https://apis.google.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://googleusercontent.com https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://firebaseinstallations.googleapis.com https://firebaselogging.googleapis.com https://uness-ai-backend.baouyouness2001.workers.dev; frame-src https://unesstudy.firebaseapp.com https://accounts.google.com; form-action 'self'; upgrade-insecure-requests">
-  <meta name="description" content="تعرّف على Unesstudy: منصة تعليمية لمراجعة الدروس والتمارين والاختبارات، مع مساعد Unesstudy AI.">
+  <meta name="description" content="تعرّف على مساحة الدراسة Unesstudy.">
   <title>عن الموقع — Unesstudy</title>
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
-  <link rel="stylesheet" href="vendor/fonts/fonts.css">
-  <link rel="stylesheet" href="vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="css/unes-core.css">
+  <link rel="icon" href="assets/logo.svg">
+  <link rel="stylesheet" href="css/entry.css">
   <link rel="stylesheet" href="css/unes-pages.css">
-  <link rel="stylesheet" href="css/ai-assistant.css">
+  <script src="js/config.js"></script>
   <script src="js/maintenance.js"></script>
+  <script src="js/main.js" defer></script>
 </head>
 <body>
-
-  <header id="site-header" data-header="about"></header>
-
+  <header class="topbar"><a class="brand" href="index.html" aria-label="Unesstudy"><img src="assets/logo.svg" alt="">nesstudy</a></header>
   <main class="page">
 
-    <!-- التعريف بالمنصة -->
-    <div class="hero card">
-      <span class="hero-badge"><span class="dot"></span> عن Unesstudy — <span id="a-year"></span></span>
-      <h1 class="hero-title">مرحباً بك في <span class="hand">Unesstudy</span></h1>
-      <p class="hero-sub">
-        منصة تعليمية رقمية هدفها تسهيل المراجعة وتنظيم التعلم، من خلال جمع الدروس
-        والملخصات والتمارين المصححة والاختبارات في فضاء واحد، بتصميم بسيط يساعدك
-        على التركيز والتقدم خطوة بخطوة.
-      </p>
-      <div class="hero-actions">
-        <a href="contact.html" class="btn btn-ghost btn-big">تواصل معنا</a>
-        <a href="index.html" class="btn btn-primary btn-big">اكتشف الموقع</a>
-      </div>
-    </div>
-
-    <!-- ماذا يقدم الموقع؟ -->
-    <h2 class="section-title">ماذا ستجد في Unesstudy؟</h2>
-    <div class="card about-block">
-      <p>
-        نوفر فضاءً منظماً للمراجعة، يضم موارد تعليمية تختلف حسب المادة، ومن بينها:
-      </p>
-      <ul class="about-steps">
-        <li><b>الدروس والملخصات:</b> محتوى مرتب يساعدك على فهم المفاهيم ومراجعتها.</li>
-        <li><b>التمارين المصححة:</b> حاول حل التمرين بنفسك، ثم اعرض التصحيح للتحقق من فهمك.</li>
-        <li><b>بطاقات المراجعة (Flashcards):</b> لتثبيت التعاريف والأفكار الأساسية.</li>
-        <li><b>اختبارات QCM:</b> اختبر معلوماتك وتعرّف على النقاط التي تحتاج إلى مراجعة.</li>
-        <li><b>أدوات مساعدة:</b> وسائل رقمية لتسهيل الدراسة والاستعداد للامتحانات.</li>
-      </ul>
-    </div>
-
-    <!-- المساعد الذكي -->
-    <h2 class="section-title">Unesstudy AI — مساعدك الذكي</h2>
-    <div class="card about-block">
-      <p>
-        يتوفر الموقع على مساعد ذكي يمكنه مساعدتك في فهم المفاهيم، وشرح خطوات الحل،
-        والإجابة عن الأسئلة الدراسية. يمكنك محاورته باللغة التي تناسبك، مع إمكانية
-        الاستفادة من سجل المحادثات عند تسجيل الدخول.
-      </p>
-      <p style="margin-top:12px;">
-        تذكّر أن إجابات الذكاء الاصطناعي قد تخطئ أحياناً؛ لذلك راجع النتائج وقارنها
-        دائماً بالدروس والمراجع المعتمدة، خصوصاً في التمارين والحسابات.
-      </p>
-    </div>
-
-    <!-- كيف تستفيد -->
-    <h2 class="section-title">كيف تستفيد من المنصة؟</h2>
-    <div class="card about-block">
-      <ul class="about-steps">
-        <li><b>1.</b> اختر المادة أو المسار الذي تريد مراجعته.</li>
-        <li><b>2.</b> ابدأ بقراءة الدرس أو الملخص وفهم الأفكار الأساسية.</li>
-        <li><b>3.</b> جرّب حل التمارين بنفسك قبل فتح التصحيح.</li>
-        <li><b>4.</b> استعمل بطاقات المراجعة واختبارات QCM لتقييم فهمك.</li>
-        <li><b>5.</b> استعِن بـ Unesstudy AI عند الحاجة إلى توضيح إضافي، ولا تعتمد عليه بديلاً عن المراجع.</li>
-      </ul>
-    </div>
-
-    <!-- الهدف -->
-    <h2 class="section-title">رؤيتنا</h2>
-    <div class="card about-block">
-      <p>
-        نطمح إلى تطوير Unesstudy باستمرار ليكون فضاءً تعليمياً مفيداً وسهل الاستخدام،
-        يجمع الموارد والأدوات التي يحتاجها الطالب، ويجعل المراجعة أكثر تنظيماً
-        وتفاعلاً. نعمل على تحسين المحتوى والتجربة اعتماداً على الملاحظات والاقتراحات.
-      </p>
-    </div>
-
+    <h1>عن Unesstudy</h1>
+    <p>مساحة للدراسة بالعربية والفرنسية والإنجليزية. ابدأ بسؤال، وضع إشارة على الأسئلة التي تريد الرجوع إليها خلال الجلسة.</p>
+    <h2>كيف أبدأ؟</h2>
+    <p>الدخول بالاسم يفتح مساحة محلية للتجربة دون إرسال أسئلتك. اختر الدخول عبر Google للحصول على إجابات من المساعد والرجوع إلى المحادثات المحفوظة من قائمة الحساب.</p>
+    <p>تُعرض أسماء الملفات محلياً دون رفع محتواها. البحث في الويب متاح للمعاينة فقط. تحقّق من الإجابات بالرجوع إلى مراجعك الدراسية.</p>
     <!-- الشفافية والخصوصية -->
     <h2 class="section-title">الخصوصية والشفافية</h2>
     <div class="card about-block">
@@ -107,22 +42,12 @@
     </div>
 
   </main>
-
-  <nav id="bottom-nav" aria-label="التنقل السريع"></nav>
-  <div id="menu-root"></div>
-  <div id="fab-root"></div>
-  <div id="toast" class="toast" hidden></div>
-  <footer id="site-footer"></footer>
-
-  <script src="js/config.js"></script>
-  <script src="js/data.js"></script>
-  <script src="js/contents.js"></script>
-  <script src="js/sha256.js"></script>
-  <script src="js/lock.js"></script>
-  <script src="vendor/katex/katex.min.js" defer></script>
-  <script src="vendor/katex/contrib/auto-render.min.js" defer></script>
-  <script src="js/ai-assistant.js" defer></script>
-  <script src="js/main.js" defer></script>
-  <script src="js/ad.js" defer></script>
+  <footer id="site-footer">
+    <a href="index.html">Unesstudy</a>
+    <nav class="footer-links" aria-label="معلومات">
+      <a href="about.html">عن الموقع</a><a href="privacy.html">الخصوصية</a>
+      <a href="terms.html">الشروط</a><a href="contact.html">اتصل بنا</a>
+    </nav>
+  </footer>
 </body>
 </html>

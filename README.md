@@ -1,67 +1,16 @@
 # Unesstudy
 
-**Plateforme pédagogique pour l’apprentissage des mathématiques.**
+## Migration de l’interface
 
-Unesstudy est une plateforme pédagogique indépendante proposant des cours, des exercices, des fiches de révision et des outils interactifs.
+Cette branche prépare le remplacement de l’accueil et des anciens parcours de cours par un espace de conversation en arabe, français et anglais. La maintenance reste active. Le site officiel conserve sa version actuelle jusqu’à validation et déploiement.
 
-<p align="center">
-  <a href="https://baouyouness2001-pixel.github.io/Unesstudy/"><strong>Ouvrir le site Unesstudy</strong></a>
-  ·
-  <a href="https://github.com/baouyouness2001-pixel/Unesstudy">Dépôt GitHub</a>
-</p>
+- `index.html`, `css/entry.css` et `js/entry.js` gèrent l’entrée par prénom ou par Google.
+- `css/workspace.css` et `js/workspace.js` gèrent les questions, les favoris temporaires, les sources et le menu de compte.
+- L’entrée par prénom reste locale. Aucune réponse IA n’est simulée. Les fichiers restent sur l’appareil et seuls leurs noms sont affichés. Le bouton de recherche web est une prévisualisation sans requête.
+- L’entrée Google utilise le module Firebase existant. `js/ai-assistant.js` appelle le service configuré pour les réponses et l’historique du compte. Pendant la maintenance, seul l’administrateur vérifié peut accéder à l’interface.
+- Les pages de contact, de confidentialité et de conditions restent accessibles depuis l’accueil après le contrôle de maintenance. Les documents dans `docs/` décrivent encore les anciens parcours.
 
----
-
-## Présentation
-
-Le dépôt contient le code source du site web Unesstudy, publié avec **GitHub Pages**. Le projet utilise une architecture simple en HTML, CSS et JavaScript, sans framework de build.
-
-Selon les contenus et modules disponibles sur le site, on y trouve notamment :
-
-- des supports de cours et fiches de révision ;
-- des exercices et activités pédagogiques ;
-- des QCM et des cartes mémoire (*flashcards*) ;
-- des résumés de cours au format PDF ;
-- une interface adaptée aux écrans d’ordinateur et de téléphone.
-
-## Aperçu du dépôt
-
-| Dossier / fichier | Rôle |
-|---|---|
-| `index.html` | Page d’accueil |
-| `section.html`, `fiche.html`, `qcm.html`, `flashcards.html` | Pages d’apprentissage et de révision |
-| `about.html`, `contact.html` | Présentation et contact |
-| `privacy.html`, `terms.html` | Informations de confidentialité et conditions |
-| `css/` | Feuilles de style |
-| `js/` | Logique du site et configuration |
-| `js/content/` | Contenus pédagogiques organisés par chapitre |
-| `assets/` | Logos, icônes, images et documents PDF |
-| `vendor/` | Bibliothèques et ressources locales tierces |
-| `tests/` | Tests automatisés |
-| `.github/workflows/` | Workflows de vérification GitHub Actions |
-| `docs/` | Documentation technique et listes de vérification |
-| `AGENTS.md` | Instructions de contribution et règles de sécurité |
-
-## Technologies
-
-- **HTML5, CSS3 et JavaScript** pour le site.
-- **KaTeX** pour l’affichage des expressions mathématiques.
-- **GitHub Pages** pour l’hébergement du site.
-- Des services externes peuvent être utilisés par certaines fonctionnalités ; leur disponibilité dépend de leur propre configuration.
-
-راجع [دليل المشروع](docs/PROJECT-README.md)، [قائمة التحقق](docs/MANUAL-TEST-CHECKLIST.md)، و[سجل التحقق](docs/VERIFICATION.md).
-
-## إضافة محتوى لمسار الخوارزميات (`Algorithmique`)
-لإضافة درس أو تمرين أو سؤال QCM أو بطاقة مراجعة جديدة بدون تعديل منطق الموقع:
-1. افتح الملف `js/algo-data.js`.
-2. داخل الفصل المناسب (`chapters[0..2]`):
-   - لإضافة **درس**: انسخ قالباً من مصفوفة `lessons` وعدّل `id`, `titleFr`, `titleAr`, `defFr`, `syntaxFr`, `arExplain`, `exampleCode`, `quiz`.
-   - لإضافة **تمرين TD**: انسخ قالباً في مصفوفة `exercices` (`tag`, `titleFr`, `statementFr`, `solutionCode`, `solutionAr`).
-   - لإضافة **سؤال QCM**: انسخ قالباً في مصفوفة `qcm` (`qFr`, `choices`, `correct`, `ar`, `source`).
-   - لإضافة **بطاقة مراجعة**: انسخ قالباً في مصفوفة `flashcards` (`fr`, `defFr`, `ar`).
-3. لتحديث مسارات ملفات PDF الخاصة بالخوارزميات، عدّل `ALGO_CHAPTERS_CFG` في `js/data.js` فقط.
-
-Les dépendances front-end nécessaires à l’affichage des mathématiques et des polices sont conservées localement dans `vendor/`.
+Les contrôles locaux simulent Firebase et les réponses du service. Avant la mise en ligne, vérifier la connexion Google, la persistance des conversations et les limites du service dans un environnement autorisé. Revoir les références aux anciens parcours et au traitement des données dans les textes légaux.
 
 ## Exécuter le site en local
 
@@ -88,7 +37,15 @@ Les principaux contrôles automatisés sont définis dans `.github/workflows/`.
 Vérifier la syntaxe JavaScript des fichiers concernés :
 
 ```bash
-find js tests -name '*.js' -print0 | xargs -0 -n1 node --check
+find js tests \( -name '*.js' -o -name '*.cjs' \) -print0 | xargs -0 -n1 node --check
+```
+
+Dans un autre terminal, avec le serveur local en marche, lancer les tests du dépôt.
+
+```bash
+npm install --no-save --no-package-lock @playwright/test
+npx playwright install chromium
+BASE_URL=http://127.0.0.1:4173 npx playwright test tests/ui-smoke.spec.cjs tests/security-sanitizer.spec.cjs --reporter=list --workers=1
 ```
 
 Les tests d’interface utilisent Playwright et sont exécutés par le workflow **UI smoke tests**. Consultez l’onglet **Actions** du dépôt pour connaître le résultat réel des exécutions.
