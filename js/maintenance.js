@@ -50,6 +50,19 @@
     );
   }
 
+  function admitAdmin(auth) {
+    // A session can end in another tab, even on a standalone policy page.
+    // Reload behind the gate so a subsequent login cannot see the old view.
+    auth.onAuthStateChanged(user => {
+      if (isAdmin(user)) {
+        revealSite();
+      } else {
+        document.documentElement.style.visibility = "hidden";
+        location.reload();
+      }
+    });
+  }
+
   function showMaintenance(auth) {
     if (maintenanceScreen) {
       document.documentElement.style.visibility = "visible";
@@ -128,18 +141,26 @@
            browser's transient user activation and cause the Google popup to be
            blocked before it opens. The auth module requests account selection. */
         const user = await auth.signInWithGoogle();
-        if (isAdmin(user)) {
-          revealSite();
+        if (isAdmin(user) && isAdmin(await auth.getCurrentUser())) {
+          admitAdmin(auth);
           return;
         }
         status.textContent = isFrench
           ? "Ce compte Google n'a pas l'autorisation administrateur."
           : "هاد الحساب ما عندوش صلاحية Admin.";
       } catch (error) {
-        status.textContent = isFrench
-          ? "Échec de connexion. Réessayez."
-          : "تعذر تسجيل الدخول. حاول مرة أخرى.";
-        console.error("[Unesstudy Maintenance Auth]", error);
+        if (error?.code === "auth/popup-blocked") {
+          status.textContent = isFrench
+            ? "Autorisez les fenêtres pop-up pour ce site, puis réessayez."
+            : "اسمح بالنوافذ المنبثقة لهذا الموقع ثم حاول مرة أخرى.";
+        } else if (error?.code === "auth/popup-closed-by-user") {
+          status.textContent = isFrench ? "Connexion annulée." : "تم إلغاء تسجيل الدخول.";
+        } else {
+          status.textContent = isFrench
+            ? "Échec de connexion. Réessayez."
+            : "تعذر تسجيل الدخول. حاول مرة أخرى.";
+          console.warn("[Unesstudy Maintenance Auth]", error?.code || "Sign-in failed");
+        }
       } finally {
         loginButton.disabled = false;
       }
@@ -181,12 +202,12 @@
     try {
       const auth = await loadAuthModule();
       const user = await auth.getCurrentUser();
-      if (isAdmin(user)) revealSite();
+      if (isAdmin(user)) admitAdmin(auth);
       else showMaintenance(auth);
     } catch (error) {
       /* Fail closed: no verified identity means the maintenance screen stays. */
       showMaintenance(window.UnesstudyAuth || null);
-      console.error("[Unesstudy Maintenance Check]", error);
+      console.warn("[Unesstudy Maintenance Check]", error?.code || "Session unavailable");
     }
   }
 

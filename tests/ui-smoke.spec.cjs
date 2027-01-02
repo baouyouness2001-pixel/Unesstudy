@@ -36,6 +36,59 @@ test.beforeEach(async ({ page }) => {
 test.afterEach(async ({ page }) => expect(errors.get(page)).toEqual([]));
 
 test.describe('Maintenance gate', () => {
+  // Run the site's real auth module, replacing only SDK loading in this
+  // isolated browser. No Google account, ID token or network request is used.
+  async function localSdk(page,failFirst,blocked = false) {
+    await page.unroute('**/js/auth.js');
+    await page.addInitScript(({fail,blocked}) => {
+      let user = null, notify;
+      const service = {
+        onAuthStateChanged(fn) { notify = fn; fn(user); },
+        async signInWithPopup() {
+          if (blocked) throw Object.assign(Error('Blocked'),{code:'auth/popup-blocked'});
+          user = {email:CONFIG.MAINTENANCE.adminEmail,emailVerified:true,uid:'local',displayName:'Local Admin'};
+          notify?.(user);
+          return {user};
+        },
+        async signOut() { user = null; notify(null); }
+      };
+      window.firebase = {
+        apps:[],initializeApp:()=>({auth:()=>service}),
+        auth:{GoogleAuthProvider:class { setCustomParameters() {} }}
+      };
+      const append = HTMLHeadElement.prototype.appendChild;
+      HTMLHeadElement.prototype.appendChild = function(el) {
+        if (!el.dataset.unessFirebase) return append.call(this,el);
+        el.removeAttribute('src');
+        append.call(this,el);
+        const event = fail ? 'error' : 'load';
+        fail = false;
+        queueMicrotask(()=>el.dispatchEvent(new Event(event)));
+        return el;
+      };
+    },{fail:failFirst,blocked});
+    await page.goto(BASE_URL+'/');
+    await expect(page.locator('.unes-maintenance')).toBeVisible();
+    await page.locator('.unes-maintenance-login').click();
+    if (!blocked) await expect(page.locator('#entry-form')).toBeVisible();
+  }
+  test('blocked popup leaves maintenance intact with an actionable retry',async ({page}) => {
+    await localSdk(page,false,true);
+    await expect(page.locator('.unes-maintenance-status')).toContainText('النوافذ المنبثقة');
+    await expect(page.locator('.unes-maintenance-login')).toBeEnabled();
+    await expect(page.locator('#entry-form')).toBeHidden();
+  });
+  test('Google entry recovers from a transient SDK download error',async ({page}) => {
+    await localSdk(page,true);
+    await page.locator('#google').click();
+    await expect(page.locator('#study-heading')).toContainText('Local Admin');
+  });
+  test('maintenance returns when the verified session ends before workspace entry',async ({page}) => {
+    await localSdk(page,false);
+    await page.evaluate(()=>window.UnesstudyAuth.signOut());
+    await expect(page.locator('.unes-maintenance')).toBeVisible();
+    await expect(page.locator('#entry-form')).toBeHidden();
+  });
   test('checked-in visitor configuration covers all pages, including keyboard access',async ({page}) => {
     for (const path of ['','privacy.html','terms.html','contact.html','about.html']) {
       await page.goto(BASE_URL+'/'+path);
@@ -215,6 +268,28 @@ test.describe('Workspace', () => {
     await expect(page.locator("main [data-ad-video-link]")).toHaveAttribute("href","https://www.instagram.com/reel/DgFS92AC_5Y/");
   });
 
+  test('a late profile save cannot restore a signed-out user',async ({page}) => {
+    await page.unroute('**/js/auth.js');
+    await page.goto(BASE_URL+'/');
+    const state = await page.evaluate(async () => {
+      const service = {
+        onAuthStateChanged(fn) {
+          fn({uid:'local',updateProfile:async () => fn(null)});
+        }
+      };
+      window.firebase = {apps:[],initializeApp:()=>({auth:()=>service})};
+      const append = document.head.appendChild.bind(document.head);
+      document.head.appendChild = el => {
+        if (!el.dataset.unessFirebase) return append(el);
+        queueMicrotask(()=>el.dispatchEvent(new Event('load')));
+        return el;
+      };
+      const auth = window.UnesstudyAuth;
+      const failed = await auth.updateProfile('New Name').then(()=>false,()=>true);
+      return {failed,signedIn:Boolean(await auth.getCurrentUser())};
+    });
+    expect(state).toEqual({failed:true,signedIn:false});
+  });
   test('Google cancellation leaves entry available without a simulated login',async ({page}) => {
     await page.route('**/js/auth.js',r => r.fulfill(script(mockAuth+
       'window.UnesstudyAuth.signInWithGoogle = async () => {throw Error("cancelled")};')));

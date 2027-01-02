@@ -43,7 +43,11 @@
         script.dataset.loaded = "true";
         resolve();
       };
-      script.onerror = () => reject(new Error("Firebase SDK could not be loaded"));
+      script.onerror = () => {
+        // A failed script will never dispatch another load event on retry.
+        script.remove();
+        reject(new Error("Firebase SDK could not be loaded"));
+      };
       document.head.appendChild(script);
     });
   }
@@ -87,12 +91,15 @@
   let currentUser = null;
   let authStateSettled = false;
   let resolveAuthState;
-  const authStateReady = new Promise((resolve) => { resolveAuthState = resolve; });
+  let authStateReady;
   const authStateListeners = new Set();
 
   function startAuthObserver() {
     if (authObserverStarted) return;
     authObserverStarted = true;
+    authObserverError = null;
+    authStateSettled = false;
+    authStateReady = new Promise((resolve) => { resolveAuthState = resolve; });
     initFirebase().then((auth) => {
       auth.onAuthStateChanged((user) => {
         currentUser = user || null;
@@ -106,22 +113,20 @@
             console.error("[Unesstudy Auth Listener]", error);
           }
         });
-      }, (error) => {
-        authObserverError = error;
-        authStateSettled = true;
-        if (resolveAuthState) {
-          resolveAuthState(null);
-          resolveAuthState = null;
-        }
-      });
-    }).catch((error) => {
-      authObserverError = error;
-      authStateSettled = true;
-      if (resolveAuthState) {
-        resolveAuthState(null);
-        resolveAuthState = null;
-      }
-    });
+      }, observerFailed);
+    }).catch(observerFailed);
+  }
+
+  function observerFailed(error) {
+    authObserverError = error;
+    currentUser = null;
+    authObserverStarted = false;
+    authStateSettled = false;
+    resolveAuthState?.(null);
+    resolveAuthState = null;
+    for (const listener of authStateListeners) {
+      try { listener(null); } catch (err) { console.error("[Unesstudy Auth Listener]", err); }
+    }
   }
 
   async function waitForAuthState() {
@@ -170,7 +175,8 @@
       throw error;
     }
     await user.updateProfile({ displayName: name });
-    currentUser = user;
+    // An outstanding profile update must never restore a signed-out user.
+    if (currentUser !== user) throw new Error("Session changed");
     authStateListeners.forEach((listener) => {
       try { listener(user); } catch (error) { console.error("[Unesstudy Auth Listener]", error); }
     });

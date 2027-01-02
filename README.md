@@ -1,8 +1,8 @@
 # Unesstudy
 
-## Migration de l’interface
+## Espace de conversation
 
-Cette branche prépare le remplacement de l’accueil et des anciens parcours de cours par un espace de conversation en arabe, français et anglais. La maintenance reste active. Le site officiel conserve sa version actuelle jusqu’à validation et déploiement.
+Le site officiel utilise l’espace de conversation en arabe, français et anglais. La maintenance reste active.
 
 - `index.html`, `css/entry.css` et `js/entry.js` gèrent l’entrée par prénom ou par Google.
 - `css/workspace.css` et `js/workspace.js` gèrent les questions, les favoris temporaires, les sources et le menu de compte.
@@ -10,7 +10,7 @@ Cette branche prépare le remplacement de l’accueil et des anciens parcours de
 - L’entrée Google utilise le module Firebase existant. `js/ai-assistant.js` appelle le service configuré pour les réponses et l’historique du compte. Pendant la maintenance, seul l’administrateur vérifié peut accéder à l’interface.
 - Les pages de contact, de confidentialité et de conditions restent accessibles depuis l’accueil après le contrôle de maintenance. Les documents dans `docs/` décrivent encore les anciens parcours.
 
-Les contrôles locaux simulent Firebase et les réponses du service. Avant la mise en ligne, vérifier la connexion Google, la persistance des conversations et les limites du service dans un environnement autorisé. Revoir les références aux anciens parcours et au traitement des données dans les textes légaux.
+Les contrôles locaux simulent Firebase et les réponses du service. Avant la réouverture, vérifier la connexion Google, la persistance des conversations et les limites du service dans un environnement autorisé.
 
 ## Exécuter le site en local
 
