@@ -100,6 +100,9 @@ const w = {
     appearance:'Apparence', language:'Langue'
   }
 };
+Object.assign(w.ar,{editName:'اسم العرض',saveName:'حفظ',nameSaved:'تم تحديث اسم العرض.',nameProblem:'أدخل اسماً من 3 حروف على الأقل دون أرقام أو رموز.',manageData:'طلب إدارة أو حذف بيانات الحساب'});
+Object.assign(w.en,{editName:'Display name',saveName:'Save',nameSaved:'Display name updated.',nameProblem:'Enter at least 3 letters without numbers or symbols.',manageData:'Request account data management or deletion'});
+Object.assign(w.fr,{editName:'Nom affiché',saveName:'Enregistrer',nameSaved:'Nom affiché mis à jour.',nameProblem:'Saisissez au moins 3 lettres, sans chiffres ni symboles.',manageData:'Demander la gestion ou la suppression des données'});
 function wt() {
   const t = w[lang];
   if (!signedUid) return {...t,workspaceFoot:t.guest};
@@ -173,6 +176,9 @@ document.addEventListener('open-study',event => {
   signedUid = event.detail.uid || null;
   resetSession();
   $('history').hidden = !signedUid;
+  $('account-controls').hidden = !signedUid;
+  $('profile-feedback').hidden = true;
+  $('profile-name').value = signedUid ? event.detail.name : '';
   $('session-error').hidden = true;
   displayName = event.detail.name;
   $('welcome-title').textContent = dict[lang].welcome + displayName + '!';
@@ -199,6 +205,37 @@ document.addEventListener('open-study',event => {
   },matchMedia('(prefers-reduced-motion: reduce)').matches ? 50 : 820);
 });
 $('welcome').addEventListener('cancel',event => event.preventDefault());
+$('profile-form').addEventListener('submit',async event => {
+  event.preventDefault();
+  if (!signedUid) return;
+  const field = $('profile-name'), notice = $('profile-feedback');
+  const button = event.currentTarget.querySelector('button');
+  const name = field.value.normalize('NFC').trim().replace(/ +/g,' ');
+  const uid = signedUid;
+  notice.hidden = false;
+  if (nameProblem(name)) {
+    notice.textContent = wt().nameProblem;
+    field.setAttribute('aria-invalid','true');
+    field.focus();return;
+  }
+  field.removeAttribute('aria-invalid');button.disabled = true;
+  notice.textContent = wt().loading;
+  try {
+    const current = await window.UnesstudyAuth.getCurrentUser();
+    if (current?.uid !== uid || signedUid !== uid) return;
+    const user = await window.UnesstudyAuth.updateProfile(name);
+    if (user?.uid !== uid || signedUid !== uid) return;
+    displayName = user.displayName || name;
+    field.value = displayName;
+    refreshWorkspace();
+    notice.textContent = wt().nameSaved;
+  } catch {
+    if (signedUid === uid) notice.textContent = wt().failed;
+  } finally {
+    button.disabled = false;
+  }
+});
+
 $('exit-study').addEventListener('click',async () => {
   if (!signedUid) return leaveWorkspace();
   $('exit-study').disabled = true;
@@ -216,6 +253,9 @@ function leaveWorkspace() {
   unsubscribe?.();
   unsubscribe = null;
   signedUid = null;
+  $('account-controls').hidden = true;
+  $('profile-name').value = '';
+  $('profile-feedback').hidden = true;
   resetSession();
   setDock(false);
   selectDock('profile');

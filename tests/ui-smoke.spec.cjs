@@ -11,6 +11,7 @@ const mockAuth = `
     getApiBaseUrl:() => CONFIG.AUTH.API_BASE_URL,
     signInWithGoogle:async () => account = testUser,
     signOut:async () => { account = null; listener?.(account); },
+    updateProfile:async name => { if(!account) throw Error('no account'); account = {...account,displayName:name}; listener?.(account); return account; },
     onAuthStateChanged:fn => { listener = fn; fn(account); return () => {listener = null}; }
   }; `;
 const script = body => ({status:200,contentType:'application/javascript',body});
@@ -222,6 +223,27 @@ test.describe('Workspace', () => {
     await expect(page.locator('#feedback')).toBeVisible();
     await expect(page.locator('#google')).toBeEnabled();
     await expect(page.locator('#study-view')).toBeHidden();
+  });
+  test('account profile editing validates name and offers a data request route',async ({page}) => {
+    await login(page);
+    await page.locator('#study-avatar').click();
+    await expect(page.locator('#account-controls')).toBeHidden();
+    await page.locator('#exit-study').click();
+    await page.locator('#google').click();
+    await expect(page.locator('#study-view')).toBeVisible();
+    await page.locator('#study-avatar').click();
+    await expect(page.locator('#account-controls')).toBeVisible();
+    await page.locator('#profile-name').fill('A1');
+    await page.locator('#profile-form button').click();
+    await expect(page.locator('#profile-name')).toHaveAttribute('aria-invalid','true');
+    await page.locator('#profile-name').fill('New Name');
+    await page.locator('#profile-form button').click();
+    await expect(page.locator('#profile-feedback')).toHaveText('Display name updated.');
+    await expect(page.locator('#study-user')).toHaveText('New Name');
+    await expect(page.locator('#study-heading')).toContainText('New Name');
+    await expect(page.locator('.account-data-link')).toHaveAttribute('href','contact.html');
+    await page.locator('#exit-study').click();
+    await expect(page.locator('#profile-name')).toHaveValue('');
   });
   test('signed-in questions, quota retry, history, confirmed removal and logout',async ({page}) => {
     const requests = [];
