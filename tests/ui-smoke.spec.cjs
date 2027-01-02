@@ -89,6 +89,14 @@ test.describe('Maintenance gate', () => {
     await expect(page.locator('.unes-maintenance')).toBeVisible();
     await expect(page.locator('#entry-form')).toBeHidden();
   });
+  test('maintenance isolates controls even without the entry stylesheet', async ({page}) => {
+    await page.route('**/css/entry.css',route => route.fulfill({contentType:'text/css',body:''}));
+    await page.goto(BASE_URL+'/');
+    await expect(page.locator('.unes-maintenance')).toBeVisible();
+    await expect(page.locator('#entry-form')).toBeHidden();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('.unes-maintenance-login')).toBeFocused();
+  });
   test('checked-in visitor configuration covers all pages, including keyboard access',async ({page}) => {
     for (const path of ['','privacy.html','terms.html','contact.html','about.html']) {
       await page.goto(BASE_URL+'/'+path);

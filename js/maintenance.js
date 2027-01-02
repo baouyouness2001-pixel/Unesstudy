@@ -33,6 +33,7 @@
 
   function revealSite() {
     if (maintenanceScreen) {
+      document.body.classList.remove("unes-gated");
       maintenanceScreen.remove();
       maintenanceScreen = null;
     }
@@ -70,7 +71,9 @@
     }
 
     const style = document.createElement("style");
+    // Keep the underlying controls unreachable if entry.css fails to load.
     style.textContent = [
+      "body.unes-gated > :not(.unes-maintenance){display:none!important}",
       "html,body{min-height:100%;margin:0!important;}",
       ".unes-maintenance{position:fixed;inset:0;z-index:2147483647;min-height:100vh;box-sizing:border-box;display:flex;align-items:center;justify-content:center;overflow:auto;padding:24px;text-align:center;direction:rtl;background:#f4f6fb;color:#17233d;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;}",
       ".unes-maintenance-card{width:min(520px,100%);box-sizing:border-box;padding:42px 28px;border:1px solid #e1e7f0;border-radius:24px;background:#fff;box-shadow:0 18px 55px rgba(24,42,76,.09);}",
@@ -168,6 +171,7 @@
 
     card.append(logo, heading, message, mark, loginButton, status);
     maintenanceScreen.appendChild(card);
+    document.body.classList.add("unes-gated");
     document.body.appendChild(maintenanceScreen);
     document.documentElement.style.visibility = "visible";
   }
