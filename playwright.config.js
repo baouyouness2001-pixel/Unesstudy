@@ -3,7 +3,7 @@
    against a locally served static site (python3 -m http.server 4173).
 
    reducedMotion: 'reduce' emulates users who prefer reduced motion. The site
-   already honors the media query (css/unes-pages.css disables
+   already honors the media query (css/workspace.css disables
    continuous animations), so emulating it keeps Playwright actionability checks
    (visible, enabled, stable) deterministic on elements that float or pulse. */
 module.exports = {

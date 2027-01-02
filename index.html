@@ -1,171 +1,224 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://www.gstatic.com https://apis.google.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://googleusercontent.com https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://firebaseinstallations.googleapis.com https://firebaselogging.googleapis.com https://uness-ai-backend.baouyouness2001.workers.dev; frame-src https://unesstudy.firebaseapp.com https://accounts.google.com; form-action 'self'; upgrade-insecure-requests">
-  <meta name="description" content="Unesstudy — plateforme pédagogique : cours, exercices et ressources de révision">
-  <title>Unesstudy — ملخصات وتمارين واختبارات</title>
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
-  <link rel="stylesheet" href="vendor/fonts/fonts.css">
-  <link rel="stylesheet" href="vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="css/unes-core.css">
-  <link rel="stylesheet" href="css/unes-pages.css">
-  <link rel="stylesheet" href="css/ai-assistant.css">
-  <script src="js/maintenance.js"></script>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://www.gstatic.com https://apis.google.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://googleusercontent.com https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://firebaseinstallations.googleapis.com https://firebaselogging.googleapis.com https://uness-ai-backend.baouyouness2001.workers.dev; frame-src https://unesstudy.firebaseapp.com https://accounts.google.com; form-action 'self'; upgrade-insecure-requests">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Unesstudy — a study workspace for your questions and conversations.">
+<title>Unesstudy — Study workspace</title>
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/entry.css">
+<link rel="stylesheet" href="css/workspace.css">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<script src="js/config.js"></script>
+<script src="js/maintenance.js"></script>
+<script src="js/auth.js" defer></script>
+<script src="vendor/katex/katex.min.js" defer></script>
+<script src="vendor/katex/contrib/auto-render.min.js" defer></script>
+<script src="js/ai-assistant.js" defer></script>
+<script src="js/entry.js" defer></script>
+<script src="js/workspace.js" defer></script>
 </head>
-<body class="entry-pending">
-
-  <header id="site-header" data-header="home"></header>
-
-  <main class="page">
-
-    <!-- ============ شاشة الدخول بالاسم (Unesstudy) ============ -->
-    <section id="gate" class="gate" hidden>
-      <div class="gate-card">
-        <img class="gate-logo" src="assets/logo.svg" alt="شعار Unesstudy">
-        <h1 class="gate-title hand">Unesstudy</h1>
-        <p class="gate-sub">اقرا بفهم، وراجع بثقة.</p>
-        <label class="gate-label" for="name-input">ما اسمك؟</label>
-        <div class="gate-consent" aria-label="الموافقة على سياسة الخصوصية وشروط الاستخدام">
-          <span>قبل المتابعة، يرجى الاطلاع على:</span>
-          <a href="privacy.html">سياسة الخصوصية</a>
-          <span>و</span>
-          <a href="terms.html">شروط الاستخدام</a>
-        </div>
-        <input id="name-input" class="gate-input" type="text" maxlength="30"
-               placeholder="اكتب اسمك هنا..." autocomplete="off">
-        <button id="start-btn" class="btn btn-primary btn-big">ابدأ</button>
+<body>
+<header class="topbar">
+ <a class="brand" href="#" aria-label="Unesstudy"><svg class="brand-dove" viewBox="88 196 320 398" aria-hidden="true"><path class="brand-wing" fill="#2457F5" d="M125 208 C139 250 166 275 204 304 C249 339 268 395 240 470 C210 432 167 425 130 392 C82 348 84 270 125 208Z"/><path fill="#2457F5" d="M111 393 C133 416 152 428 180 446 C210 465 207 500 224 525 C233 542 270 530 291 505 C305 488 306 454 317 435 C326 420 341 416 353 411 C349 405 340 401 331 394 C316 379 297 379 278 391 C300 327 348 288 398 280 L398 445 C398 520 334 581 254 581 C174 581 111 519 111 445Z"/></svg><span class="brand-word">nesstudy</span></a>
+ <div class="header-controls"><button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Dark mode" title="Dark mode"><svg class="theme-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13.35A9 9 0 0 1 10.65 3.1 9 9 0 1 0 20.9 13.35Z"/></svg><svg class="theme-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button><nav class="languages" aria-label="Language" data-active="ar"><span class="language-glass" aria-hidden="true"></span><button type="button" data-lang="ar" aria-pressed="true" lang="ar">العربية</button><button type="button" data-lang="en" aria-pressed="false" lang="en">EN</button><button type="button" data-lang="fr" aria-pressed="false" lang="fr">FR</button></nav></div>
+</header>
+<main class="layout" id="login-view">
+ <section class="entry" aria-labelledby="entry-title">
+  <div class="entry-inner">
+  <div class="form-heading"><button class="mark" id="replay-logo" type="button" aria-label="إعادة حركة الشعار"><svg viewBox="88 196 320 398" class="entry-dove entrance-logo" aria-hidden="true" focusable="false"><path class="entrance-wing" fill="#2457F5" d="M125 208 C139 250 166 275 204 304 C249 339 268 395 240 470 C210 432 167 425 130 392 C82 348 84 270 125 208Z"/><path fill="#2457F5" d="M111 393 C133 416 152 428 180 446 C210 465 207 500 224 525 C233 542 270 530 291 505 C305 488 306 454 317 435 C326 420 341 416 353 411 C349 405 340 401 331 394 C316 379 297 379 278 391 C300 327 348 288 398 280 L398 445 C398 520 334 581 254 581 C174 581 111 519 111 445Z"/></svg></button><h1 id="entry-title" data-i18n="title">مرحبا بك.</h1><p data-i18n="subtitle">قرا بذكاء، ماشي بجهد.</p></div>
+  <form id="entry-form" novalidate>
+    <label for="name" data-i18n="nameLabel">اسمك</label>
+    <input id="name" type="text" maxlength="30" minlength="3" autocomplete="off" autocapitalize="words" spellcheck="false" required aria-describedby="name-error" data-placeholder="namePlaceholder" placeholder="اكتب اسمك">
+    <p class="name-error" id="name-error" role="alert" hidden></p>
+    <button type="submit" class="primary" data-i18n="start">ابدأ الدراسة</button>
+  </form>
+  <button type="button" class="google" id="google"><svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M43.6 20.5H42V20H24v8h11.3A12 12 0 0 1 24 36a12 12 0 1 1 0-24c3.1 0 5.9 1.2 8 3l5.7-5.6A20 20 0 1 0 44 24c0-1.2-.1-2.3-.4-3.5Z"/><path fill="#34A853" d="M8.9 36.9a20 20 0 0 0 28 0L30.7 31.7A12 12 0 0 1 12 24Z"/><path fill="#FBBC05" d="M6.3 14.7A20 20 0 0 0 6.3 33.3L13 28a12 12 0 0 1 0-8Z"/><path fill="#EA4335" d="M24 4a20 20 0 0 0-17.7 10.7L13 20A12 12 0 0 1 32 15l5.7-5.6A20 20 0 0 0 24 4Z"/></svg><span data-i18n="google">المتابعة باستخدام Google</span></button>
+  <div class="feedback" id="feedback" aria-live="polite" hidden></div>
+  <div class="privacy"><svg width="14" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="4" y="8" width="12" height="10" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M7 8V6a3 3 0 0 1 6 0v2" stroke="currentColor" stroke-width="1.5"/></svg><span data-i18n="privacy">الدخول بالاسم محلي. محادثات Google تُحفظ في حسابك.</span></div>
+  </div>
+ </section>
+</main>
+<main class="study-workspace" id="study-view" hidden aria-labelledby="conversation-title">
+ <section class="study-main">
+  <h2 id="conversation-title" dir="auto" aria-live="polite"></h2>
+  <div class="chat-scroll" id="chat-scroll">
+   <div class="desk-intro" id="desk-intro">
+    <button type="button" class="mascot" id="mascot" aria-pressed="false">
+     <svg class="dove-bot" viewBox="0 0 240 172" fill="none" aria-hidden="true">
+      <defs>
+       <radialGradient id="shell" cx=".58" cy=".26" r=".78"><stop stop-color="#fff"/><stop offset=".51" stop-color="#f3f9ff"/><stop offset=".8" stop-color="#cfe2ff"/><stop offset="1" stop-color="#88abeb"/></radialGradient>
+       <linearGradient id="cobalt" x2=".4" y2="1"><stop stop-color="#80bfff"/><stop offset=".43" stop-color="#417bff"/><stop offset="1" stop-color="#1c45d5"/></linearGradient>
+       <linearGradient id="screen" x2=".55" y2="1"><stop stop-color="#455f99"/><stop offset=".52" stop-color="#142b59"/><stop offset="1" stop-color="#081733"/></linearGradient>
+       <linearGradient id="lid" x1=".2" x2=".8" y2="1"><stop stop-color="#9dc4ff"/><stop offset=".5" stop-color="#5d8eff"/><stop offset="1" stop-color="#254fdf"/></linearGradient>
+       <radialGradient id="desk-shadow"><stop stop-color="#3468db" stop-opacity=".35"/><stop offset="1" stop-color="#3468db" stop-opacity="0"/></radialGradient>
+      </defs>
+      <ellipse cx="125" cy="155" rx="110" ry="13" fill="url(#desk-shadow)"/>
+      <g stroke-linejoin="round" stroke-linecap="round">
+       <path d="M81 142C49 156 23 146 15 117Q31 125 51 121Q66 120 81 142Z" fill="url(#cobalt)" stroke="#275ae8" stroke-width="1.5"/>
+       <path d="M76 141Q35 141 31 103C43 112 61 100 76 141Z" fill="url(#lid)" stroke="#376ff0" stroke-width="1.4"/>
+       <path d="M78 82C60 93 48 117 59 137C68 154 116 154 126 136Q135 118 113 88Z" fill="url(#shell)" stroke="#8aaae9" stroke-width="1.5"/>
+       <path d="M78 93Q94 110 119 102" stroke="#779ce3" stroke-width="6"/>
+       <path d="M86 101Q108 112 124 103" stroke="#3063eb" stroke-width="5"/>
+       <g class="bot-head">
+        <path d="M74 43Q48 33 55 10Q61 18 76 20Q87 22 90 36" fill="url(#cobalt)" stroke="#3f73ec" stroke-width="1.7"/>
+        <path d="M89 36Q70 21 79 5Q84 14 98 18Q108 22 107 35" fill="url(#lid)" stroke="#3f73ec" stroke-width="1.7"/>
+        <path d="M49 65C49 35 71 24 98 24C133 24 148 42 148 66Q148 100 105 102C72 104 49 91 49 65Z" fill="url(#shell)" stroke="#92b0ed" stroke-width="1.6"/>
+        <path d="M72 41Q88 28 113 32" stroke="white" stroke-width="4"/>
+        <g transform="rotate(4 111 70)">
+         <rect x="74" y="43" width="72" height="49" rx="23" fill="url(#screen)" stroke="#aac8ff" stroke-width="2.7"/>
+         <path d="M84 59Q89 49 101 50" stroke="#9dbbff" stroke-width="2.8" opacity=".45"/>
+         <g class="bot-eyes">
+          <rect x="96" y="60" width="9" height="16" rx="4.5" fill="#87edff"/>
+          <rect x="126" y="60" width="9" height="16" rx="4.5" fill="#87edff"/>
+          <path d="M100 64v3m30-3v3" stroke="white" stroke-width="3"/>
+         </g>
+         <path d="M109 76Q115 69 123 76L116 82Z" fill="#ffae40" stroke="#ffdb8c"/>
+        </g>
+        <ellipse cx="57" cy="70" rx="13" ry="16" fill="url(#cobalt)" stroke="#b7d3ff" stroke-width="2.2"/>
+        <ellipse cx="56" cy="70" rx="6.4" ry="8.5" stroke="#a5eeff" stroke-width="2.2"/>
+       </g>
+       <path d="M45 152H219" stroke="#7299eb" stroke-width="2" opacity=".65"/>
+       <path d="M89 142L104 133H191L198 142Z" fill="#bcd7ff" stroke="#6087df" stroke-width="1.5"/>
+       <path d="M102 139h7m5 0h6m5 0h4m-20-3h5m5 0h8" stroke="#4065bd" stroke-width="1.5"/>
+       <path class="back-wing" d="M119 107Q145 112 137 135Q121 135 115 110Z" fill="url(#cobalt)" stroke="#487cff" stroke-width="1.5"/>
+       <g class="front-wing">
+        <path d="M67 113C63 124 75 141 108 136C107 125 99 115 91 111C79 105 71 105 67 113Z" fill="url(#cobalt)" stroke="#275be4" stroke-width="1.5"/>
+        <path d="M75 113Q83 109 95 120" stroke="#bcdaff" stroke-width="2.4"/>
+        <path d="M81 127Q87 133 99 133" stroke="#89bdff" stroke-width="2.4"/>
+       </g>
+       <path d="M88 142H201V146Q201 151 195 151H96Q88 151 88 142Z" fill="url(#lid)" stroke="#3a61c6" stroke-width="1.6"/>
+       <path d="M103 145h13" stroke="#c6e1ff" stroke-width="2"/>
+       <path d="M128 141L140 95Q141 89 147 89H208Q215 89 213 96L201 142Q200 146 195 146H130Z" fill="url(#lid)" stroke="#b6d3ff" stroke-width="2.2"/>
+       <path d="M133 140L145 96Q146 94 150 94H203" stroke="#dcefff" stroke-width="1.5" opacity=".55"/>
+       <g transform="translate(164 106) skewX(-14) scale(.058) translate(-88 -196)" fill="#f7fcff">
+        <use href="#welcome-wing"/><use href="#welcome-body"/>
+       </g>
+       <g class="code-glyph" stroke="#679bff" stroke-width="3.5"><path d="M175 48l-8 7 8 7m23-14 8 7-8 7m-9-18-6 22"/></g>
+      </g>
+     </svg>
+     <span class="motion-indicator" aria-hidden="true"></span>
+    </button>
+    <h1 id="study-heading" tabindex="-1"></h1>
+    <p class="desk-description" data-w="description"></p>
+   </div>
+   <div id="chat-feed" class="chat-feed" role="log"></div>
+  </div>
+  <div class="composer-zone">
+   <form id="ask-form" class="composer" novalidate>
+    <label class="sr-only" for="study-prompt" data-w="promptLabel"></label>
+    <textarea id="study-prompt" dir="auto" data-w-placeholder="placeholder" rows="1" maxlength="3000" required aria-describedby="study-foot" autocomplete="off"></textarea>
+    <div class="composer-bottom">
+     <div class="tool-wrap">
+      <button class="attach-btn" id="composer-attach" type="button" aria-expanded="false" aria-controls="tool-list">
+       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M3 12h14"/><path d="M3 18h10"/></svg>
+      </button>
+      <div class="tool-list" id="tool-list" role="group" aria-labelledby="composer-attach" hidden>
+       <button type="button" id="web-switch" role="switch" aria-checked="false" aria-labelledby="web-label" aria-describedby="web-note">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
+        <span><strong id="web-label" data-w="web"></strong><small id="web-note" data-w="webNote"></small></span>
+        <span class="switch-track" aria-hidden="true"></span>
+       </button>
+       <button type="button" id="tool-source">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h5l3 3h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8Zm5 5h6m-3-3v6"/></svg>
+        <span><strong data-w="add"></strong><small data-w="fileNote"></small></span>
+       </button>
       </div>
-    </section>
-
-    <!-- ============ حركة الترحيب (مرحباً [الاسم]) ============ -->
-    <div id="welcome" class="welcome" hidden>
-      <div class="welcome-inner">
-        <img src="assets/logo.svg" alt="Logo Unesstudy">
-        <h2 class="welcome-title hand"><span id="welcome-pre">مرحباً</span> <span class="w-name" id="welcome-name"></span></h2>
-        <p class="welcome-sub">جاهز(ة) للمراجعة؟ هيا نبدأ</p>
-      </div>
+     </div>
+     <button type="button" id="web-active" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
+      <span data-w="webChip"></span><span aria-hidden="true">×</span>
+     </button>
+     <button type="button" id="attach-count" hidden></button>
+     <button class="ask-button" id="ask-button" type="submit"><svg viewBox="82 200 190 280" aria-hidden="true"><path fill="currentColor" d="M125 208 C139 250 166 275 204 304 C249 339 268 395 240 470 C210 432 167 425 130 392 C82 348 84 270 125 208Z"/></svg></button>
     </div>
-
-    <!-- ============ الصفحة الرئيسية ============ -->
-    <section id="home" hidden>
-
-      <div class="hero card">
-        <span class="hero-badge"><span class="dot"></span> Unesstudy <span id="hero-year"></span></span>
-        <p id="greeting">أهلاً بك</p>
-        <h1 class="hero-title">قرا بفهم،<br><span>وراجع بثقة.</span></h1>
-        <p class="hero-sub">
-          ملخصات الدروس وتمارين TD واختبارات QCM وبطاقات المراجعة في مكان واحد.
-          يُعرض المحتوى الدراسي الأساسي من ملفات الموقع، بينما يتطلب تسجيل الدخول وUnesstudy AI والخدمات المتصلة اتصالاً بالإنترنت.
-        </p>
-        <div class="hero-actions">
-          <button id="continue-btn" class="btn btn-primary btn-big">ابدأ الدراسة</button>
-          <a href="algo.html" class="btn btn-ghost btn-big">مسار الخوارزميات</a>
-          <a href="contact.html" class="btn btn-ghost btn-big">تواصل معي</a>
-          <a href="about.html" class="btn btn-ghost btn-big">عن الموقع</a>
-        </div>
-      </div>
-
-      <h2 class="section-title">المسارات الدراسية</h2>
-      <div class="spaces-grid" id="spaces-grid">
-        <!-- الجبر 1: خانة قابلة للفتح في مكانها — دروس الجبر تظهر داخلها -->
-        <div class="space-card space-card-algebre space-accordion" id="space-algebre-card">
-          <button type="button" class="space-card-head" id="algebre-toggle"
-                  aria-expanded="false" aria-controls="algebre-lessons"
-                  title="Ouvrir les cours — Algèbre 1">
-            <span class="space-card-top">
-              <img class="study-model" src="assets/study/0.png" width="130" height="110" alt="" loading="lazy">
-              <span class="space-pill">مفتوح</span>
-            </span>
-            <span class="space-title-ar" dir="ltr">Algèbre 1</span>
-            <span class="space-desc">المنطق، المجموعات، التطبيقات، المتعددات الحدودية، التمارين، QCM وملخصات PDF.</span>
-            <span class="space-cta">تصفح دروس الجبر ↓</span>
-          </button>
-
-          <div class="space-lessons" id="algebre-lessons" aria-hidden="true">
-            <div class="space-lessons-clip">
-              <div class="space-lessons-inner">
-                <h3 class="section-title" id="algebre-space">Cours — Algèbre 1</h3>
-                <div id="chapters-grid" class="chapters-grid"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <a href="algo.html" class="space-card space-card-algo" id="space-algo-card">
-          <span class="space-card-top">
-            <img class="study-model" src="assets/study/1.png" width="130" height="110" alt="" loading="lazy">
-            <span class="space-pill">مفتوح</span>
-          </span>
-          <h3 class="space-title-ar" dir="ltr">Algorithmique &amp; Programmation en C</h3>
-          <p class="space-desc">مسار تفاعلي: دروس، تمارين TD، QCM، بطاقات مراجعة وملخصات PDF.</p>
-          <span class="space-cta">افتح مسار الخوارزميات ←</span>
-        </a>
-
-        <a href="#spaces-grid" class="space-card space-card-locked" id="space-analyse-card" data-locked-space="Analyse">
-          <span class="space-card-top">
-            <img class="study-model" src="assets/study/2.png" width="130" height="110" alt="" loading="lazy">
-            <span class="space-pill space-pill-locked">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-              مقفل
-            </span>
-          </span>
-          <h3 class="space-title-ar" dir="ltr">Analyse</h3>
-          <p class="space-desc">هذه المادة ستُفتح قريباً — بانتظار المحتوى الدراسي الرسمي.</p>
-          <span class="space-cta space-cta-locked">قريباً على Unesstudy</span>
-        </a>
-
-        <a href="#spaces-grid" class="space-card space-card-locked" id="space-mecanique-card" data-locked-space="Mécanique du point">
-          <span class="space-card-top">
-            <img class="study-model" src="assets/study/3.png" width="130" height="110" alt="" loading="lazy">
-            <span class="space-pill space-pill-locked">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-              مقفل
-            </span>
-          </span>
-          <h3 class="space-title-ar" dir="ltr">Mécanique du point et optique</h3>
-          <p class="space-desc">هذه المادة ستُفتح قريباً — بانتظار المحتوى الدراسي الرسمي.</p>
-          <span class="space-cta space-cta-locked">قريباً على Unesstudy</span>
-        </a>
-
-        <a href="#spaces-grid" class="space-card space-card-locked" id="space-thermo-card" data-locked-space="Thermodynamique">
-          <span class="space-card-top">
-            <img class="study-model" src="assets/study/4.png" width="130" height="110" alt="" loading="lazy">
-            <span class="space-pill space-pill-locked">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-              مقفل
-            </span>
-          </span>
-          <h3 class="space-title-ar" dir="ltr">Thermodynamique</h3>
-          <p class="space-desc">هذه المادة ستُفتح قريباً — بانتظار المحتوى الدراسي الرسمي.</p>
-          <span class="space-cta space-cta-locked">قريباً على Unesstudy</span>
-        </a>
-      </div>
-
-    </section>
-  </main>
-
-  <div id="menu-root"></div>
-  <div id="fab-root"></div>
-  <nav id="bottom-nav" aria-label="التنقل السريع"></nav>
-  <div id="toast" class="toast" hidden></div>
-  <footer id="site-footer"></footer>
-
-  <script src="js/config.js"></script>
-  <script src="js/data.js"></script>
-  <script src="js/contents.js"></script>
-  <script src="js/sha256.js"></script>
-  <script src="js/lock.js"></script>
-  <script src="vendor/katex/katex.min.js" defer></script>
-  <script src="vendor/katex/contrib/auto-render.min.js" defer></script>
-  <script src="js/ai-assistant.js" defer></script>
-  <script src="js/main.js" defer></script>
-  <script src="js/ad.js" defer></script>
-  <script src="js/home.js" defer></script>
-  <script src="js/space-accordion.js" defer></script>
-  <script src="js/lamp.js" defer></script>
-  <script src="js/auth.js" defer></script>
+   </form>
+   <div class="study-bottom" id="study-foot"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg><span data-w="workspaceFoot"></span></div>
+  </div>
+  <div class="profile-area">
+   <button class="study-avatar" id="study-avatar" aria-expanded="false" aria-haspopup="dialog" aria-controls="profile-menu" type="button">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="11" r="5"/><path d="M6.5 26c0-4.4 4.1-7.3 9.5-7.3s9.5 2.9 9.5 7.3"/><path class="account-arc" d="M2 16a14 14 0 0 1 28 0"/></svg>
+   </button>
+   <section class="profile-menu" role="dialog" aria-modal="true" id="profile-menu" aria-label="Profile menu" hidden>
+    <div class="dock-content" aria-live="polite"><div class="dock-heading"><h3 id="dock-title"></h3><button id="dock-close" class="dock-close" type="button" aria-label="Close">×</button></div>
+     <div id="dock-profile" class="dock-view"><strong dir="auto" id="study-user"></strong><p data-w="localProfile"></p><div id="account-controls" hidden><form id="profile-form" novalidate><label for="profile-name" data-w="editName">Display name</label><div class="profile-edit-row"><input id="profile-name" type="text" maxlength="50" autocomplete="off" dir="auto"><button class="quiet-button" type="submit" data-w="saveName">Save</button></div><p id="profile-feedback" role="status" hidden></p></form><a class="account-data-link" href="contact.html" data-w="manageData">Manage or request deletion of account data</a></div><details id="history" hidden><summary data-w="history"></summary><div id="history-list"></div></details><p id="session-error" role="alert" hidden></p><button id="exit-study" class="quiet-button" type="button" data-w="exit">Exit</button></div>
+     <div id="dock-usage" class="dock-view" hidden><div class="usage-stats"><div><strong id="question-count">0</strong><span data-w="questions"></span></div><div><strong id="usage-sources">0</strong><span data-w="attachedSources"></span></div></div><p data-w="usageNotice"></p></div>
+     <div id="dock-settings" class="dock-view" hidden><div class="dock-settings-row"><span data-w="appearance"></span><button id="dock-theme" type="button" class="quiet-button"></button></div><div class="dock-settings-row"><span data-w="language"></span><div class="dock-lang"><button type="button" data-dock-lang="ar" lang="ar">ع</button><button type="button" data-dock-lang="en">EN</button><button type="button" data-dock-lang="fr">FR</button></div></div></div>
+    </div>
+    <div class="dock-wheel" role="group"><div class="dock-orbit" aria-hidden="true"><span class="dock-needle"></span></div>
+     <button class="radial-choice" data-dock="profile" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8" r="3"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/></svg><span data-w="profileShort"></span></button>
+     <button class="radial-choice" data-dock="usage" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 19v-5m7 5V8m7 11V4"/></svg><span data-w="usage"></span></button>
+     <button class="radial-choice" data-dock="settings" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="var(--field)"/><circle cx="15" cy="12" r="2" fill="var(--field)"/><circle cx="9" cy="17" r="2" fill="var(--field)"/></svg><span data-w="settings"></span></button>
+     <button class="radial-choice" data-dock="newChat" id="new-chat" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span data-w="newChat"></span></button>
+    </div>
+   </section>
+  </div>
+ </section>
+ <button class="rail-toggle" id="toggle-output" type="button" aria-controls="output-rail" aria-expanded="true">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+   <rect x="2.5" y="4" width="19" height="16" rx="4"/>
+   <path class="pane-fill" d="M13 4h4.5a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H13Z"/>
+   <path class="pane-line" d="M13 4v16"/>
+   <path d="M6 9h3m-3 3h2" opacity=".7"/>
+  </svg>
+ </button>
+ <div class="scrim" aria-hidden="true"></div>
+ <aside class="study-rail" id="output-rail" aria-labelledby="panel-title">
+  <h2 id="panel-title" class="sr-only"></h2>
+  <div class="rail-top">
+   <div class="panel-tabs" role="tablist">
+    <button id="output-tab" type="button" role="tab" aria-controls="output-view">
+     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 9h6M9 13h6M9 17h3"/></svg><span data-w="output"></span>
+    </button>
+    <button id="source-tab" type="button" role="tab" aria-controls="source-view">
+     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V6a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8Zm0 2h18"/></svg><span data-w="sources"></span>
+    </button>
+   </div>
+   <button id="close-panel" class="panel-close" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+  </div>
+  <div id="output-view" class="panel-view" role="tabpanel" aria-labelledby="output-tab" tabindex="0">
+   <div class="output-empty" id="output-empty">
+    <svg class="pages" viewBox="0 0 122 98" fill="none" aria-hidden="true">
+     <rect x="27" y="17" width="53" height="67" rx="7" transform="rotate(-13 53 50)" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.5"/>
+     <rect x="35" y="14" width="53" height="67" rx="7" transform="rotate(-5 62 48)" fill="var(--page)" stroke="var(--edge)" stroke-width="1.5"/>
+     <g transform="rotate(8 70 46)">
+      <rect x="43" y="12" width="53" height="67" rx="7" fill="var(--page)" stroke="var(--edge)" stroke-width="1.5"/>
+      <path d="M75 12h12v23l-6-4-6 4z" fill="#487aff"/>
+      <path d="M54 29h10" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>
+      <path d="M54 44h30M54 52h30M54 60h19" stroke="var(--edge)" stroke-width="2.5" stroke-linecap="round"/>
+     </g>
+    </svg>
+    <h3 data-w="outputEmpty"></h3><p data-w="outputDetail"></p>
+   </div>
+   <ul id="bookmarks" hidden></ul>
+  </div>
+  <div id="source-view" class="panel-view" role="tabpanel" aria-labelledby="source-tab" tabindex="0" hidden>
+   <div class="sources-head"><h3 data-w="sources"></h3><span id="source-count" class="source-count">0</span></div>
+   <button id="source-add" type="button" class="source-add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-w="add"></span></button>
+   <input id="source-files" type="file" accept=".pdf,.txt,.docx,.pptx,.md" multiple hidden>
+   <div id="source-empty" class="source-empty">PDF, DOCX, PPTX, TXT, MD</div>
+   <ul id="source-list" class="source-list" hidden></ul><div class="rail-note" data-w="localNotice"></div>
+  </div>
+ </aside>
+</main>
+<footer id="login-footer"><span class="footer-brand">© Unesstudy</span><nav class="footer-links" aria-label="Information" id="footer-links"><a href="privacy.html" target="_blank" rel="noopener noreferrer" data-i18n="privacyLink">الخصوصية</a><a href="terms.html" target="_blank" rel="noopener noreferrer" data-i18n="termsLink">الشروط</a><a href="contact.html" target="_blank" rel="noopener noreferrer" data-i18n="contactLink">اتصل بنا</a></nav><span class="preview-label" data-i18n="preview">مساحة الدراسة</span></footer>
+<dialog id="welcome" aria-labelledby="welcome-title"><div class="welcome-motion" id="welcome-motion" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="88 196 320 398" class="welcome-dove assembly-logo" aria-hidden="true" focusable="false">
+  <defs>
+    <path id="welcome-wing" d="M125 208 C139 250 166 275 204 304 C249 339 268 395 240 470 C210 432 167 425 130 392 C82 348 84 270 125 208Z"/>
+    <path id="welcome-body" d="M111 393 C133 416 152 428 180 446 C210 465 207 500 224 525 C233 542 270 530 291 505 C305 488 306 454 317 435 C326 420 341 416 353 411 C349 405 340 401 331 394 C316 379 297 379 278 391 C300 327 348 288 398 280 L398 445 C398 520 334 581 254 581 C174 581 111 519 111 445Z"/>
+    <clipPath id="welcome-base"><rect x="80" y="477" width="330" height="120"/></clipPath>
+    <clipPath id="welcome-left"><rect x="80" y="196" width="171" height="283"/></clipPath>
+    <clipPath id="welcome-right"><rect x="249" y="196" width="161" height="283"/></clipPath>
+  </defs>
+  <g class="logo-whole" fill="#2457F5"><use href="#welcome-wing"/><use href="#welcome-body"/></g>
+  <g class="logo-parts" fill="#2457F5">
+    <g class="part part-base"><use href="#welcome-body" clip-path="url(#welcome-base)"/></g>
+    <g class="part part-left"><use href="#welcome-body" clip-path="url(#welcome-left)"/></g>
+    <g class="part part-right"><use href="#welcome-body" clip-path="url(#welcome-right)"/></g>
+    <g class="part part-wing"><use href="#welcome-wing"/></g>
+  </g>
+</svg></div><h2 id="welcome-title"></h2><p data-i18n="opening">جاري فتح مساحة دراستك…</p></dialog>
 </body>
 </html>

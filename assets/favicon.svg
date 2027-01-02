@@ -1,7 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Favicon Unesstudy — ألوان اللوغو: كحلي 16265B / أحمر E02027 / أصفر F5B301 -->
-  <rect x="2" y="2" width="60" height="60" rx="16" fill="#16265b"/>
-  <rect x="2" y="2" width="60" height="60" rx="16" fill="none" stroke="#f5b301" stroke-width="3"/>
-  <text x="32" y="44" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="36" font-weight="bold" fill="#ffffff">U</text>
-  <circle cx="49" cy="17" r="6" fill="#e02027"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="88 196 320 398" role="img" aria-label="Unesstudy dove U logo"><path fill="#2457F5" d="M125 208 C139 250 166 275 204 304 C249 339 268 395 240 470 C210 432 167 425 130 392 C82 348 84 270 125 208Z"/><path fill="#2457F5" d="M111 393 C133 416 152 428 180 446 C210 465 207 500 224 525 C233 542 270 530 291 505 C305 488 306 454 317 435 C326 420 341 416 353 411 C349 405 340 401 331 394 C316 379 297 379 278 391 C300 327 348 288 398 280 L398 445 C398 520 334 581 254 581 C174 581 111 519 111 445Z"/></svg>

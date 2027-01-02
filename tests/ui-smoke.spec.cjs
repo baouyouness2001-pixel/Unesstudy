@@ -1,88 +1,199 @@
-const { test, expect } = require("@playwright/test");
-const BASE_URL = process.env.BASE_URL || "http://127.0.0.1:4173";
-
-test.describe("Unesstudy UI smoke checks", () => {
-  test.beforeEach(async ({ page }) => {
-    /* Keep the existing product smoke suite independent from the production
-       visitor maintenance gate. A dedicated test below exercises that gate. */
-    await page.route("**/js/maintenance.js", route => route.fulfill({
-      status: 200, contentType: "application/javascript", body: ""
-    }));
+const { test, expect } = require('@playwright/test');
+const BASE_URL = process.env.BASE_URL || 'http://127.0.0.1:4173';
+const API = 'https://uness-ai-backend.baouyouness2001.workers.dev';
+const mockAuth = `
+  const testUser = {uid:'fixture',displayName:'Test User',emailVerified:true,email:'test@example.invalid'};
+  let account = null;
+  let listener;
+  window.UnesstudyAuth = {
+    getCurrentUser:async () => account,
+    getIdToken:async () => account && 'fixture-only',
+    getApiBaseUrl:() => CONFIG.AUTH.API_BASE_URL,
+    signInWithGoogle:async () => account = testUser,
+    signOut:async () => { account = null; listener?.(account); },
+    updateProfile:async name => { if(!account) throw Error('no account'); account = {...account,displayName:name}; listener?.(account); return account; },
+    onAuthStateChanged:fn => { listener = fn; fn(account); return () => {listener = null}; }
+  }; `;
+const script = body => ({status:200,contentType:'application/javascript',body});
+const errors = new WeakMap();
+test.beforeEach(async ({ page }) => {
+  const failures = [];
+  errors.set(page,failures);
+  page.on('pageerror',error => failures.push(error.message));
+  page.on('console',msg => { if(msg.type() === 'error' && !/status of 429/.test(msg.text())) failures.push(msg.text()); });
+  page.on('requestfailed',r => {
+    if (r.failure()?.errorText !== 'net::ERR_ABORTED') failures.push(r.url());
   });
-
-  test("default config keeps the site open for visitors (no maintenance screen)", async ({ page }) => {
-    await page.unroute("**/js/maintenance.js");
-    await page.goto(`${BASE_URL}/`);
-    await expect(page.locator(".unes-maintenance")).toHaveCount(0);
-    await expect(page.locator("#gate")).toBeVisible();
+  page.on('response',r => { if (r.status() >= 400 && r.status() !== 429) failures.push(r.url()); });
+  // No remote Firebase or Worker calls in the suite. Specific mocks override this guard.
+  await page.route(/^https?:\/\//, route => {
+    if (new URL(route.request().url()).origin === new URL(BASE_URL).origin) return route.continue();
+    failures.push('Unexpected external request: '+route.request().url());
+    return route.abort();
   });
+  await page.route('**/js/auth.js',route => route.fulfill(script(mockAuth)));
+});
+test.afterEach(async ({ page }) => expect(errors.get(page)).toEqual([]));
 
-  test("visitors receive the maintenance screen when the admin enables it in config.js", async ({ page }) => {
-    await page.unroute("**/js/maintenance.js");
-    /* وضع الصيانة يُدار الآن من CONFIG.MAINTENANCE.enabled في js/config.js */
-    await page.route("**/js/config.js", route => route.fulfill({
-      status: 200,
-      contentType: "application/javascript",
-      body: 'const CONFIG = { siteName: "Unesstudy", logo: "assets/logo.svg", MAINTENANCE: { enabled: true, adminEmail: "baouyouness2001@gmail.com" } };'
-    }));
-    await page.route("**/js/auth.js", route => route.fulfill({
-      status: 200,
-      contentType: "application/javascript",
-      body: 'window.UnesstudyAuth = { getCurrentUser: async () => null };'
-    }));
-    await page.goto(`${BASE_URL}/`);
-    await expect(page.locator(".unes-maintenance")).toBeVisible();
-    await expect(page.locator("#unes-maintenance-title")).toHaveText("مغلق للصيانة");
-    // The original app DOM is deliberately preserved behind the maintenance overlay.
-    await expect(page.locator("#gate")).toHaveCount(1);
-    // The AI control remains in the preserved DOM but is covered by the full-screen maintenance layer.
-    await expect(page.locator("#uness-ai-open")).toHaveCount(1);
+test.describe('Maintenance gate', () => {
+  test('checked-in visitor configuration covers all pages, including keyboard access',async ({page}) => {
+    for (const path of ['','privacy.html','terms.html','contact.html','about.html']) {
+      await page.goto(BASE_URL+'/'+path);
+      await expect(page.locator('#unes-maintenance-title')).toHaveText('مغلق للصيانة');
+      await expect(page.locator('main:not(.unes-maintenance):visible')).toHaveCount(0);
+      await page.keyboard.press('Tab');
+      await expect(page.locator('.unes-maintenance-login')).toBeFocused();
+    }
+    await page.locator('.unes-maintenance-login').click();
+    await expect(page.locator('.unes-maintenance-status')).not.toBeEmpty();
+    await expect(page.locator('.unes-maintenance')).toBeVisible();
   });
-
-  test("first-visit gate, home cards, navigation, theme and ad banner", async ({ page }) => {
-    await page.setViewportSize({ width: 1365, height: 900 });
-    await page.goto(`${BASE_URL}/`);
-    await expect(page.locator("#gate")).toBeVisible();
-    await expect(page.locator(".gate-logo")).toHaveAttribute("src", "assets/logo.svg");
-    await expect.poll(() => page.locator(".gate-logo").evaluate(img => img.complete && img.naturalWidth === 512)).toBe(true);
-    await expect(page.locator("#uness-ai-open")).toBeHidden();
-    await page.locator("#name-input").fill("UI Tester");
-    await page.locator("#start-btn").click();
-    await expect(page.locator("#home")).toBeVisible({ timeout: 10000 });
-    await expect(page.locator("#welcome")).toBeHidden();
-    await expect(page.locator("#wa-fab")).toBeVisible();
-    await expect(page.locator("#uness-ai-open")).toBeVisible();
-    await expect(page.locator("#uness-ai-open")).toContainText("Unesstudy AI");
-    await page.locator("#uness-ai-open").click();
-    await expect(page.locator("#uness-ai-panel")).toBeVisible();
-    await page.locator("#uness-ai-close").click();
-    await expect(page.locator("#uness-ai-panel")).toBeHidden();
-    await expect(page.locator(".soon")).toHaveCount(0);
-    await expect(page.locator('.chap-card[data-chap="chap1"] a[download]')).toHaveAttribute("href", /Resume_Chap1_Youness_Baou\.pdf/);
-    await expect(page.locator('.chap-card[data-chap="chap2"] a[download]')).toHaveAttribute("href", /Resume_Chap2_Youness_Baou\.pdf/);
-    await expect(page.locator('.chap-card[data-chap="chap3"] a[href*="chap3"]')).toHaveCount(0);
-    await expect(page.locator('.chap-card[data-chap="chap4"] a[href*="chap4"]')).toHaveCount(0);
-
-    /* Contact details and the contact banner are restricted to contact.html. */
-    await expect(page.locator(".ad-banner, [data-ad-video]")).toHaveCount(0);
-    await expect(page.locator("#site-footer")).not.toContainText("0600622694");
-    await expect(page.locator("#site-footer")).not.toContainText("baouyouness3@gmail.com");
-
-    await page.locator("#menu-btn").click();
-    await expect(page.locator("#menu-panel")).toHaveClass(/show/);
-    await expect(page.locator("#menu-logout")).toBeHidden();
-    await page.locator("#menu-close").click();
-    await expect(page.locator("#menu-panel")).toHaveCSS("pointer-events","none");
-    await page.locator("#theme-btn").click();
-    await expect(page.locator("html")).toHaveAttribute("data-theme","dark");
-    await page.reload();
-    await expect(page.locator("html")).toHaveAttribute("data-theme","dark");
-    await expect(page.locator("#home")).toBeVisible();
-    await expect(page.locator(".h-logo")).toHaveAttribute("src", "assets/logo.svg");
-    await expect.poll(() => page.locator(".h-logo").evaluate(img => img.complete && img.naturalWidth === 512)).toBe(true);
-    expect(await page.evaluate(()=>localStorage.getItem("yb-name"))).toBeTruthy();
+  test('administrator can choose Google without a second sign-in prompt',async ({page}) => {
+    await page.route('**/js/auth.js',route => route.fulfill(script(mockAuth+`
+      account = {...testUser,email:CONFIG.MAINTENANCE.adminEmail};
+      window.UnesstudyAuth.signInWithGoogle = async () => { throw Error('Unexpected prompt'); };
+    `)));
+    await page.goto(BASE_URL+'/');
+    await page.locator('#google').click();
+    await expect(page.locator('#study-heading')).toContainText('Test User');
+    await page.locator('#study-avatar').click();
+    await expect(page.locator('#history')).toBeVisible();
   });
+  test('unverified matching email is refused and verified admin can enter', async ({page}) => {
+    await page.route('**/js/auth.js',route => route.fulfill(script(mockAuth+`
+      account = {...testUser,email:CONFIG.MAINTENANCE.adminEmail,emailVerified:false};
+      window.UnesstudyAuth.signInWithGoogle = async () => account = {...account,emailVerified:true};
+    `)));
+    await page.goto(BASE_URL+'/');
+    await expect(page.locator('.unes-maintenance')).toBeVisible();
+    await page.locator('.unes-maintenance-login').click();
+    await expect(page.locator('#entry-form')).toBeVisible();
+    await page.locator('#name').fill('Student');
+    await page.locator('#entry-form button').click();
+    await expect(page.locator('#study-view')).toBeVisible();
+    await expect(page.locator('#history')).toBeHidden();
+    await page.locator('#study-prompt').fill('Unauthenticated question');
+    await page.locator('#ask-button').click();
+    await expect(page.locator('.preview-notice')).toContainText('الجهاز');
+  });
+});
 
+test.describe('Workspace', () => {
+  test.beforeEach(async ({page}) => {
+    // Same isolation as the previous UI suite. The dedicated tests above use the real gate.
+    await page.route('**/js/maintenance.js',route => route.fulfill(script('CONFIG.MAINTENANCE.enabled = false;')));
+  });
+  async function login(page,google = false) {
+    await page.goto(BASE_URL+'/');
+    await page.locator('[data-lang=en]').click();
+    if (google) await page.locator('#google').click();
+    else {
+      await page.locator('#name').fill('Test Student');
+      await page.locator('#entry-form button').click();
+    }
+    await expect(page.locator('#study-view')).toBeVisible();
+  }
+  test('name validation, privacy links, theme, languages and logout',async ({page}) => {
+    await page.goto(BASE_URL+'/');
+    for (const name of ['','اب','aab2','a#b']) {
+      await page.locator('#name').fill(name);
+      await page.locator('#entry-form button').click();
+      await expect(page.locator('#name-error')).toBeVisible();
+    }
+    for (const path of ['privacy','terms','contact']) {
+      await expect(page.locator('#footer-links a[href="'+path+'.html"]')).toHaveCount(1);
+    }
+    await page.locator('#name').fill('يونس');
+    await page.locator('#entry-form button').click();
+    await expect(page.locator('#study-heading')).toContainText('يونس');
+    await expect(page.locator('#mascot')).toBeDisabled();
+    await page.locator('[data-lang=fr]').click();
+    await expect(page.locator('html')).toHaveAttribute('dir','ltr');
+    await expect(page.locator('#study-prompt')).toHaveAttribute('placeholder','Posez votre question…');
+    await page.locator('#theme-toggle').click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
+    await page.locator('#study-avatar').click();
+    await page.locator('#exit-study').click();
+    await expect(page.locator('#name')).toHaveValue('');
+    await expect(page.locator('#study-view')).toBeHidden();
+    await expect(page.locator('.topbar #toggle-output')).toHaveCount(0);
+    expect(await page.evaluate(()=>JSON.stringify(localStorage))).not.toContain('يونس');
+  });
+  test('local session handles tools, questions, bookmarks and new chat without external calls',async ({page}) => {
+    await login(page);
+    await page.locator('#ask-button').click();
+    await expect(page.locator('#study-prompt')).toBeFocused();
+    await page.locator('#composer-attach').click();
+    await page.locator('#web-switch').press('Space');
+    await expect(page.locator('#web-switch')).toBeChecked();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#composer-attach')).toBeFocused();
+    await page.locator('#web-active').click();
+    await expect(page.locator('#web-active')).toBeHidden();
+    await page.locator('#composer-attach').click();
+    const chooser = page.waitForEvent('filechooser');
+    await page.locator('#tool-source').click();
+    expect((await chooser).isMultiple()).toBe(true);
+    await expect(page.locator('#source-view')).toContainText('never read or uploaded');
+    await page.locator('#toggle-output').click();
+    await page.locator('#toggle-output').click();
+    await expect(page.locator('#source-tab')).toHaveAttribute('aria-selected','true');
+    await page.locator('#study-prompt').fill('First question');
+    await page.locator('#study-prompt').press('Enter');
+    await expect(page.locator('.preview-notice')).toContainText('device');
+    await page.locator('.question-row button').click();
+    await expect(page.locator('#bookmarks')).toHaveText(/First question/);
+    await page.locator('#study-prompt').fill('Follow up');
+    await page.locator('#ask-button').click();
+    await expect(page.locator('#conversation-title')).toHaveText('First question');
+    await page.locator('#study-avatar').click();
+    await page.keyboard.press('ArrowRight');
+    await expect(page.locator('#question-count')).toHaveText('2');
+    await page.locator('#new-chat').click();
+    await expect(page.locator('#chat-feed')).toBeEmpty();
+    await expect(page.locator('#bookmarks')).toContainText('First question');
+  });
+  test('normal motion assembles the welcome and retracts the wordmark',async ({page}) => {
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await page.goto(BASE_URL+'/');
+    await page.locator('#name').fill('Student');
+    await page.locator('#entry-form button').click();
+    await expect(page.locator('#welcome')).toBeVisible();
+    await expect(page.locator('#mascot')).toBeEnabled();
+    await expect(page.locator('.brand-word')).toHaveCSS('opacity','0');
+    await page.locator('#mascot').click();
+    await expect(page.locator('.bot-head')).toHaveCSS('animation-play-state','paused');
+  });
+  for(const width of [320,360,390,768,1018,1440]) {
+    test('responsive chat and account controls at '+width+'px',async ({page}) => {
+      await page.setViewportSize({width,height:width===1018?701:800});
+      await login(page);
+      await page.locator('#study-avatar').click();
+      await page.locator('[data-dock=settings]').click();
+      await page.locator('[data-dock-lang=ar]').click();
+      await page.keyboard.press('Escape');
+      await expect(page.locator('html')).toHaveAttribute('dir','rtl');
+      if(width<=760) await page.locator('#toggle-output').click();
+      const rail = await page.locator('#output-rail').boundingBox();
+      expect(Math.abs(rail.x+rail.width-width)).toBeLessThan(2);
+      await page.locator('#source-tab').click();
+      if(width<=760) await page.locator('#close-panel').click();
+      await expect(page.locator('#ask-button')).toBeInViewport();
+      await expect(page.locator('#study-avatar')).toBeInViewport();
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    });
+  }
+  test('policy and contact pages keep their content, local assets and navigation',async ({page}) => {
+    for(const path of ['privacy','terms','contact','about']) {
+      await page.setViewportSize({width:360,height:760});
+      await page.goto(BASE_URL+'/'+path+'.html');
+      await expect(page.locator('h1')).toBeVisible();
+      await expect(page.locator('.brand')).toHaveAttribute('href','index.html');
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+      await page.locator('.brand').click();
+      await expect(page.locator('#entry-form')).toBeVisible();
+    }
+  });
   test("Contact page displays the banner and unchanged Instagram reel", async ({ page }) => {
     await page.goto(`${BASE_URL}/contact.html`);
     await expect(page.locator("main .ad-banner")).toBeVisible();
@@ -104,626 +215,106 @@ test.describe("Unesstudy UI smoke checks", () => {
     await expect(page.locator("main [data-ad-video-link]")).toHaveAttribute("href","https://www.instagram.com/reel/DgFS92AC_5Y/");
   });
 
-  test("Chapter 2 QCM answers and advances", async ({ page }) => {
-    await page.goto(`${BASE_URL}/qcm.html?chap=chap2`);
-    await expect(page.locator(".qcm-choice").first()).toBeVisible({ timeout:10000 });
-    await expect(page.locator("#q-counter")).toContainText("1 / 22");
-    await page.locator(".qcm-choice").first().click();
-    await expect(page.locator("#qcm-explain")).toBeVisible();
-    await expect(page.locator("#qcm-next")).toBeVisible();
-    await page.locator("#qcm-next").click();
-    await expect(page.locator("#q-counter")).toContainText("2 / 22");
+  test('Google cancellation leaves entry available without a simulated login',async ({page}) => {
+    await page.route('**/js/auth.js',r => r.fulfill(script(mockAuth+
+      'window.UnesstudyAuth.signInWithGoogle = async () => {throw Error("cancelled")};')));
+    await page.goto(BASE_URL+'/');
+    await page.locator('#google').click();
+    await expect(page.locator('#feedback')).toBeVisible();
+    await expect(page.locator('#google')).toBeEnabled();
+    await expect(page.locator('#study-view')).toBeHidden();
   });
-
-  test("Chapter 2 flashcards flip and navigate", async ({ page }) => {
-    await page.goto(`${BASE_URL}/flashcards.html?chap=chap2`);
-    const card=page.locator("#fc-card");
-    await expect(card).toBeVisible({ timeout:10000 });
-    await expect(card.locator(".fc-q")).toBeVisible();
-    await page.locator("#fc-flip").click();
-    await expect(card).toHaveClass(/flipped/);
-    await expect(card.locator(".fc-a")).toBeVisible();
-    await page.locator("#fc-next").click();
-    await expect(card.locator(".fc-corner")).toContainText("2 / 29");
+  test('account profile editing validates name and offers a data request route',async ({page}) => {
+    await login(page);
+    await page.locator('#study-avatar').click();
+    await expect(page.locator('#account-controls')).toBeHidden();
+    await page.locator('#exit-study').click();
+    await page.locator('#google').click();
+    await expect(page.locator('#study-view')).toBeVisible();
+    await page.locator('#study-avatar').click();
+    await expect(page.locator('#account-controls')).toBeVisible();
+    await page.locator('#profile-name').fill('A1');
+    await page.locator('#profile-form button').click();
+    await expect(page.locator('#profile-name')).toHaveAttribute('aria-invalid','true');
+    await page.locator('#profile-name').fill('New Name');
+    await page.locator('#profile-form button').click();
+    await expect(page.locator('#profile-feedback')).toHaveText('Display name updated.');
+    await expect(page.locator('#study-user')).toHaveText('New Name');
+    await expect(page.locator('#study-heading')).toContainText('New Name');
+    await expect(page.locator('.account-data-link')).toHaveAttribute('href','contact.html');
+    await page.locator('#exit-study').click();
+    await expect(page.locator('#profile-name')).toHaveValue('');
   });
-
-  test("mobile layout has no horizontal overflow and keeps contact details off the home page", async ({ page }) => {
-    await page.setViewportSize({ width:390,height:844 });
-    await page.goto(`${BASE_URL}/`);
-    await page.locator("#name-input").fill("Mobile Tester");
-    await page.locator("#start-btn").click();
-    await expect(page.locator("#home")).toBeVisible({ timeout:10000 });
-    await expect(page.locator("#uness-ai-open")).toBeVisible();
-    const aiBox = await page.locator("#uness-ai-open").boundingBox();
-    const waBox = await page.locator("#wa-fab").boundingBox();
-    expect(aiBox.y).toBeLessThan(waBox.y);
-    const metrics=await page.evaluate(()=>({
-      width:document.documentElement.clientWidth,
-      scrollWidth:document.documentElement.scrollWidth
-    }));
-    expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.width+1);
-    /* Lessons live inside the Algèbre accordion: open it in place first. */
-    await page.locator("#algebre-toggle").click();
-    await expect(page.locator(".chapters-grid")).toBeVisible();
-    await expect(page.locator(".ad-banner")).toHaveCount(0);
-    await expect(page.locator("#site-footer")).not.toContainText("0600622694");
-    await expect(page.locator("#site-footer")).not.toContainText("baouyouness3@gmail.com");
-  });
-
-  test("site-wide Google sign-out from the menu clears the session and returns to the gate", async ({ page }) => {
-    await page.goto(`${BASE_URL}/`);
-    await page.evaluate(() => {
-      const box = { cb: null };
-      window.UnesstudyAuth = {
-        getIdToken: async () => "test-only-token",
-        getApiBaseUrl: () => "https://fake-uness-api.test",
-        getCurrentUser: async () => ({ displayName: "Auth Tester", email: "auth@example.com" }),
-        onAuthStateChanged: (cb) => { box.cb = cb; setTimeout(() => { try { cb({ displayName: "Auth Tester" }); } catch (e) {} }, 0); return () => {}; },
-        signInWithGoogle: async () => ({ displayName: "Auth Tester", email: "auth@example.com" }),
-        signOut: async () => { if (box.cb) box.cb(null); }
-      };
+  test('signed-in questions, quota retry, history, confirmed removal and logout',async ({page}) => {
+    const requests = [];
+    let attempts = 0;
+    await page.route(API+'/**',route => {
+      const req = route.request();
+      const path = new URL(req.url()).pathname;
+      const action = req.method()+' '+path;
+      requests.push([action,req.headers().authorization,req.postDataJSON()]);
+      const send = (json,status=200) => route.fulfill({status,json,headers:{'Access-Control-Allow-Origin':new URL(BASE_URL).origin}});
+      const conversation = {id:'7',title:'Question one'};
+      if (action === 'POST /conversations') return send({conversation});
+      if (action === 'POST /chat') return ++attempts === 1 ? send({},429) : send({answer:'**Worked** $1+1$'});
+      if (action === 'GET /conversations') return send({conversations:[conversation]});
+      if (action === 'GET /conversations/7/messages') return send({conversation,messages:[
+        {role:'user',content:'Question one'},{role:'assistant',content:'Restored answer'}
+      ]});
+      if (action === 'DELETE /conversations/7') return send({ok:true});
+      return route.abort();
     });
-    await page.locator("#name-input").fill("Signout Tester");
-    await page.locator("#start-btn").click();
-    await expect(page.locator("#home")).toBeVisible({ timeout: 10000 });
-    await page.locator("#menu-btn").click();
-    await page.locator("#menu-profile-trigger").click();
-    await expect(page.locator("#menu-logout")).toBeVisible();
-    await page.evaluate(() => { window.confirm = () => true; });
-    await page.locator("#menu-logout").click();
-    await expect(page.locator("#gate")).toBeVisible({ timeout: 10000 });
-    expect(await page.evaluate(() => localStorage.getItem("yb-name"))).toBeNull();
+    await login(page,true);
+    await page.locator('#composer-attach').click();
+    await page.locator('#web-switch').click();
+    await page.keyboard.press('Escape');
+    await page.locator('#study-prompt').fill('Question one');
+    await page.locator('#ask-button').click();
+    await expect(page.locator('[data-w=quota]')).toBeVisible();
+    await page.locator('[data-w=retry]').click();
+    await expect(page.locator('.ai-answer strong, .ai-answer b').first()).toHaveText('Worked');
+    await expect(page.locator('.ai-answer .katex')).toBeVisible();
+    await expect(page.locator('.question-row')).toHaveCount(1);
+    const ask = ['POST /chat','Bearer fixture-only',{message:'Question one',conversationId:7,modelPreference:'auto'}];
+    expect(requests).toEqual([['POST /conversations','Bearer fixture-only',{title:'Question one'}],ask,ask]);
+    await page.locator('#study-avatar').click();
+    await page.locator('#new-chat').click();
+    await page.locator('#study-avatar').click();
+    await page.locator('#history summary').click();
+    await page.locator('#history-list button').first().click();
+    await expect(page.locator('.ai-answer')).toContainText('Restored answer');
+    await page.locator('#study-avatar').click();
+    await page.locator('#history summary').click();
+    page.once('dialog',dialog => dialog.dismiss());
+    await page.locator('#history-list button').last().click();
+    expect(requests.some(([key])=>key.startsWith('DELETE'))).toBe(false);
+    page.once('dialog',dialog => dialog.accept());
+    await page.locator('#history-list button').last().click();
+    await expect(page.locator('#chat-feed')).toBeEmpty();
+    expect(requests.map(([key])=>key)).toContain('DELETE /conversations/7');
+    await page.locator('#exit-study').click();
+    await expect(page.locator('#entry-form')).toBeVisible();
+    await expect(page.locator('#chat-feed')).toBeEmpty();
   });
-
-  test("profile editor updates the signed-in name and stores a compressed local avatar", async ({ page }) => {
-    await page.goto(`${BASE_URL}/`);
-    await page.evaluate(() => {
-      let user = { uid: "profile-test-uid", displayName: "Profile Tester", email: "profile@example.com", photoURL: "" };
-      const listeners = [];
-      window.UnesstudyAuth = {
-        getCurrentUser: async () => user,
-        onAuthStateChanged: (cb) => { listeners.push(cb); cb(user); return () => {}; },
-        updateProfile: async (name) => { user = { ...user, displayName: name }; listeners.forEach(cb => cb(user)); return user; },
-        signOut: async () => { user = null; listeners.forEach(cb => cb(null)); }
-      };
-    });
-    await page.locator("#name-input").fill("Profile Tester");
-    await page.locator("#start-btn").click();
-    await expect(page.locator("#home")).toBeVisible({ timeout: 10000 });
-    await page.locator("#menu-btn").click();
-    await page.locator("#menu-profile-trigger").click();
-    await expect(page.locator("#profile-name-input")).toBeVisible();
-    await expect(page.locator("#menu-delete-account")).toBeVisible();
-    await page.locator("#profile-name-input").fill("Updated Profile");
-    await page.locator("#profile-save-button").click();
-    await expect(page.locator("#profile-display-name")).toContainText("Updated Profile");
-    await expect(page.locator("#greeting")).toContainText("Updated Profile");
-    await page.locator("#profile-photo-input").setInputFiles({
-      name: "avatar.png", mimeType: "image/png",
-      buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADUlEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC", "base64")
-    });
-    await expect(page.locator("#profile-status")).toContainText("تم حفظ الصورة على هذا المتصفح فقط.");
-    expect(await page.evaluate(() => localStorage.getItem("unesstudy-profile-avatar:profile-test-uid"))).toMatch(/^data:image\/jpeg;base64,/);
+  test('starting a fresh chat discards a pending response',async ({page}) => {
+    await page.route(API+'/conversations',r=>r.fulfill({json:{conversation:{id:12}}}));
+    let pending;
+    await page.route(API+'/chat',r=>{pending=r;});
+    await login(page,true);
+    await page.locator('#study-prompt').fill('A slow question');
+    await page.locator('#ask-button').click();
+    await expect.poll(()=>Boolean(pending)).toBe(true);
+    await page.locator('#study-avatar').click();
+    await page.locator('#new-chat').click();
+    await pending.fulfill({json:{answer:'Late reply'}});
+    await expect(page.locator('#chat-feed')).toBeEmpty();
+    await expect(page.locator('#ask-button')).toBeEnabled();
   });
-
-  test("account deletion warns that saved AI conversations are retained", async ({ page }) => {
-    await page.goto(`${BASE_URL}/`);
-    await page.evaluate(() => {
-      const user = { uid: "delete-test-uid", displayName: "Delete Tester", email: "delete@example.com" };
-      window.UnesstudyAuth = {
-        getCurrentUser: async () => user,
-        onAuthStateChanged: (cb) => { cb(user); return () => {}; },
-        deleteAccount: async () => { localStorage.setItem("test-account-deleted", "1"); return true; },
-        signOut: async () => {}
-      };
-    });
-    await page.locator("#name-input").fill("Delete Tester");
-    await page.locator("#start-btn").click();
-    await expect(page.locator("#home")).toBeVisible({ timeout: 10000 });
-    await page.locator("#menu-btn").click();
-    await page.locator("#menu-profile-trigger").click();
-    await expect(page.locator("#profile-delete-note")).toContainText("محادثاتك المحفوظة");
-    await expect(page.locator("#profile-delete-note")).toContainText("قد لا تتمكن من الوصول إليها");
-    await page.evaluate(() => { window.confirm = () => true; });
-    await page.locator("#menu-delete-account").click();
-    await expect.poll(() => page.evaluate(() => localStorage.getItem("test-account-deleted"))).toBe("1");
-  });
-
-  test("WhatsApp group invitation appears on every page and remembers dismissal", async ({ page }) => {
-    await page.setViewportSize({ width: 1365, height: 900 });
-    const paths = [
-      "/", "/section.html", "/qcm.html?chap=chap2", "/flashcards.html?chap=chap2",
-      "/fiche.html?chap=chap2", "/about.html", "/contact.html",
-      "/privacy.html", "/terms.html"
-    ];
-
-    for (const path of paths) {
-      await page.goto(BASE_URL + path);
-      const bar = page.locator("#group-invite-bar");
-      await expect(bar).toBeVisible();
-      const link = bar.locator(".group-invite-join");
-      await expect(link).toHaveAttribute("href", "https://chat.whatsapp.com/EiLBxikYgSx48D5xlfBTtr");
-      await expect(link).toHaveAttribute("target", "_blank");
-      await expect(link).toHaveAttribute("rel", "noopener noreferrer");
-      await expect(link).toContainText("انضم الآن");
-    }
-
-    await page.goto(BASE_URL + "/");
-    await page.locator("#group-invite-close").click();
-    await expect(page.locator("#group-invite-bar")).toHaveCount(0);
-    await page.reload();
-    await expect(page.locator("#group-invite-bar")).toHaveCount(0);
-    const dismissedUntil = Number(await page.evaluate(() => localStorage.getItem("uness-group-invite-dismissed-until")));
-    expect(dismissedUntil).toBeGreaterThan(Date.now() + 6 * 24 * 60 * 60 * 1000);
-
-    await page.evaluate(() => localStorage.removeItem("uness-group-invite-dismissed-until"));
-    await page.setViewportSize({ width: 320, height: 740 });
-    await page.reload();
-    const mobileBar = page.locator("#group-invite-bar");
-    await expect(mobileBar).toBeVisible();
-    const mobileMetrics = await page.evaluate(() => ({
-      width: document.documentElement.clientWidth,
-      scrollWidth: document.documentElement.scrollWidth,
-      barHeight: document.querySelector("#group-invite-bar").getBoundingClientRect().height,
-      barBottom: document.querySelector("#group-invite-bar").getBoundingClientRect().bottom,
-      headerTop: document.querySelector("#site-header").getBoundingClientRect().top
-    }));
-    expect(mobileMetrics.scrollWidth).toBeLessThanOrEqual(mobileMetrics.width + 1);
-    expect(mobileMetrics.barHeight).toBeLessThanOrEqual(48);
-    expect(mobileMetrics.headerTop).toBeGreaterThanOrEqual(mobileMetrics.barBottom - 1);
-  });
-
-});
-
-/* ==========================================================================
-   Unesstudy AI — «عالم المحادثة» (إعادة التصميم الكاملة)
-   كل اختبارات هذا المجموعة تستعمل وهمياً للمصادقة (window.UnesstudyAuth)
-   ووهمياً للخادم (اعتراض route على رابط chat): لا يوجد أي اتصال حقيقي بجوجل
-   أو بخدمة الذكاء الاصطناعي داخل CI أبداً.
-   ========================================================================== */
-
-const AI_AUTH_STUB = `
-  (() => {
-    let currentUser = { displayName: "Tester", email: "tester@example.com" };
-    let authListener = null;
-    sessionStorage.setItem("uness-ai-google-approved", "1");
-    const stub = {
-      getIdToken: async () => {
-        if (!currentUser) throw new Error("Google sign-in is required");
-        return "test-token";
-      },
-      getCurrentUser: async () => currentUser,
-      onAuthStateChanged: (cb) => {
-        authListener = cb;
-        setTimeout(() => { try { cb(currentUser); } catch (e) {} }, 0);
-        return () => { authListener = null; };
-      },
-      signInWithGoogle: async () => {
-        sessionStorage.setItem("uness-ai-google-approved", "1");
-        currentUser = { displayName: "Tester", email: "tester@example.com" };
-        if (authListener) authListener(currentUser);
-        return currentUser;
-      },
-      signOut: async () => {},
-      getApiBaseUrl: () => "https://uness-ai-backend.baouyouness2001.workers.dev",
-    };
-    window.__setAIAuthUser = (user) => {
-      currentUser = user;
-      if (authListener) authListener(currentUser);
-    };
-    try {
-      /* auth.js يحاول استبدال window.UnesstudyAuth عند تحميله — نُبقي الوهم فقط */
-      Object.defineProperty(window, "UnesstudyAuth", {
-        configurable: true,
-        get() { return stub; },
-        set() {},
-      });
-    } catch (e) {}
-  })();
-`;
-
-const AI_MOCK_ANSWER =
-  "هذا **شرح مبسط** لنظرية فيثاغورس.\n\n" +
-  "وسنطبق القانون على مثلث قائم بسيط داخل الامتحان دون تعقيد.\n\n" +
-  "Oui, bien sûr ! Youness Baou هو مؤسس Unesstudy، وكيهتم بتطوير موارد تعليمية للطلبة.\n\n" +
-  "$$a^2 + b^2 = c^2$$\n\n" +
-  "Et maintenant en français : la fonction $f(x)=2x+1$ est affine.";
-
-test.describe("Unesstudy AI chat world (redesign)", () => {
-  test.beforeEach(async ({ page }) => {
-    /* Existing AI feature tests exercise the app, not the production maintenance overlay. */
-    await page.route("**/js/maintenance.js", route => route.fulfill({ status: 200, contentType: "application/javascript", body: "" }));
-    await page.addInitScript(AI_AUTH_STUB);
-    await page.route("**/conversations", route => {
-      if (route.request().method() === "POST") {
-        const body = route.request().postDataJSON();
-        return route.fulfill({ status: 201, contentType: "application/json",
-          body: JSON.stringify({ conversation: { id: 101, title: body.title, created_at: "2026-12-09", updated_at: "2026-12-09" } }) });
-      }
-      return route.fulfill({ status: 200, contentType: "application/json",
-        body: JSON.stringify({ conversations: [{ id: 101, title: "اشرح لي نظرية فيثاغورس", message_count: 2 }] }) });
-    });
-    await page.route("**/conversations/*/messages", route => route.fulfill({
-      status: 200, contentType: "application/json",
-      body: JSON.stringify({ conversation: { id: 101, title: "محادثة محفوظة" }, messages: [
-        { id: 1, role: "user", content: "سؤال قديم", created_at: "2026-12-09" },
-        { id: 2, role: "assistant", content: "جواب قديم", created_at: "2026-12-09" }
-      ] })
-    }));
-    await page.route("**/chat", route => route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: JSON.stringify({ answer: AI_MOCK_ANSWER })
-    }));
-    await page.setViewportSize({ width: 1365, height: 900 });
-    await page.goto(`${BASE_URL}/`);
-    await page.locator("#name-input").fill("AI Tester");
-    await page.locator("#start-btn").click();
-    await expect(page.locator("#home")).toBeVisible({ timeout: 10000 });
-  });
-
-  test("Google sign-in from the site entry screen also unlocks Unesstudy AI", async ({ page }) => {
-    await page.evaluate(() => {
-      sessionStorage.removeItem("uness-ai-google-approved");
-      window.__setAIAuthUser({ displayName: "Tester", email: "tester@example.com" });
-      window.dispatchEvent(new CustomEvent("unesstudy:google-sign-in-success", {
-        detail: { user: { displayName: "Tester", email: "tester@example.com" } }
-      }));
-    });
-    await page.locator("#uness-ai-open").click();
-    await expect(page.locator("#uness-ai-auth")).toBeHidden();
-    await expect(page.locator("#uness-ai-form")).toBeVisible();
-    await expect(page.locator("#uness-ai-history-btn")).toBeVisible();
-  });
-
-  test("AI opens automatically for a remembered Firebase user and blocks name-only visitors", async ({ page }) => {
-    await page.evaluate(() => {
-      sessionStorage.removeItem("uness-ai-google-approved");
-      window.__setAIAuthUser({ displayName: "Tester", email: "tester@example.com" });
-    });
-    await page.locator("#uness-ai-open").click();
-    await expect(page.locator("#uness-ai-auth")).toBeHidden();
-    await expect(page.locator("#uness-ai-form")).toBeVisible();
-    await expect(page.locator("#uness-ai-history-btn")).toBeVisible();
-
-    let chatRequests = 0;
-    page.on("request", request => {
-      if (request.url().includes("/chat")) chatRequests++;
-    });
-    await page.locator("#uness-ai-input").fill("سؤال تجريبي");
-    await page.locator("#uness-ai-send").click();
-    await expect(page.locator(".ai-bubble-assistant").last()).toContainText("شرح مبسط", { timeout: 15000 });
-    expect(chatRequests).toBe(1);
-
-    await page.evaluate(() => window.__setAIAuthUser(null));
-    await expect(page.locator("#uness-ai-auth")).toBeVisible();
-    await expect(page.locator("#uness-ai-form")).toBeHidden();
-    await expect(page.locator("#uness-ai-messages")).toBeEmpty();
-  });
-
-  test("world opens, mocked answer reveals with math, copy/regen actions and mixed directions", async ({ page }) => {
-    await expect(page.locator("#uness-ai-open")).toBeVisible();
-    await expect(page.locator("#uness-ai-open")).toContainText("Unesstudy AI");
-    await page.locator("#uness-ai-open").click();
-    await expect(page.locator("#uness-ai-panel")).toBeVisible();
-    await expect(page.locator("#uness-ai-title")).toContainText("مساعد Unesstudy");
-
-    await page.locator("#uness-ai-input").fill("اشرح لي نظرية فيثاغورس");
-    await page.locator("#uness-ai-send").click();
-    await expect(page.locator(".ai-bubble-user")).toContainText("نظرية فيثاغورس");
-
-    const bubble = page.locator(".ai-bubble-assistant").last();
-    await expect(bubble).toContainText("شرح مبسط", { timeout: 15000 });
-    await expect(bubble).toContainText("Et maintenant en français");
-    await expect(bubble.locator(".katex").first()).toBeVisible();
-    await expect(page.locator(".ai-msg-actions").last()).toBeVisible();
-
-    /* كل فقرة تحمل dir="auto": العربية rtl والفرنسية ltr */
-    const dirs = await bubble.locator("[dir='auto']").evaluateAll(els =>
-      els.map(e => getComputedStyle(e).direction));
-    expect(dirs).toContain("rtl");
-    expect(dirs).toContain("ltr");
-
-    /* Latin/French runs embedded in one Arabic paragraph must be isolated LTR. */
-    const latinRuns = await bubble.locator(".ai-ltr").evaluateAll(els =>
-      els.map(el => ({ text: el.textContent, direction: getComputedStyle(el).direction,
-        unicodeBidi: getComputedStyle(el).unicodeBidi }))
-    );
-    for (const phrase of ["Oui, bien sûr !", "Youness Baou", "Unesstudy"]) {
-      expect(latinRuns.some(run => run.text.includes(phrase) &&
-        run.direction === "ltr" && run.unicodeBidi === "isolate")).toBeTruthy();
-    }
-  });
-
-  test("creates a titled conversation and restores it from saved history", async ({ page }) => {
-    await page.locator("#uness-ai-open").click();
-    await page.locator("#uness-ai-input").fill("اشرح لي نظرية فيثاغورس");
-    await page.locator("#uness-ai-send").click();
-    await expect(page.locator(".ai-bubble-assistant").last()).toContainText("شرح مبسط", { timeout: 15000 });
-    await page.locator("#uness-ai-history-btn").click();
-    await expect(page.locator("#uness-ai-history")).toBeVisible();
-    await expect(page.locator(".ai-history-item").first()).toContainText("اشرح لي نظرية فيثاغورس");
-    await page.locator(".ai-history-item").first().click();
-    await expect(page.locator(".ai-bubble-user")).toContainText("سؤال قديم");
-    await expect(page.locator(".ai-bubble-assistant").last()).toContainText("جواب قديم");
-  });
-
-  test("deletes a saved conversation through the authenticated DELETE endpoint", async ({ page }) => {
-    let deleteRequest = null;
-    await page.route("**/conversations/101", async route => {
-      if (route.request().method() === "DELETE") {
-        deleteRequest = {
-          method: route.request().method(),
-          authorization: route.request().headers().authorization
-        };
-        return route.fulfill({
-          status: 200, contentType: "application/json",
-          body: JSON.stringify({ success: true, deletedConversationId: 101 })
-        });
-      }
-      return route.continue();
-    });
-
-    await page.evaluate(() => { window.confirm = () => true; });
-    await page.locator("#uness-ai-open").click();
-    await page.locator("#uness-ai-history-btn").click();
-    await expect(page.locator(".ai-history-item").first()).toContainText("اشرح لي نظرية فيثاغورس");
-    await page.locator(".ai-history-delete").first().click();
-
-    await expect.poll(() => deleteRequest && deleteRequest.method).toBe("DELETE");
-    expect(deleteRequest.authorization).toBe("Bearer test-token");
-    await expect(page.locator(".ai-history-empty")).toContainText("مازال ما عندك حتى محادثة محفوظة.");
-  });
-
-  test("clicking the revealing bubble skips the typing animation instantly", async ({ browser }) => {
-    /* The progressive reveal only runs when motion is allowed. The global
-       playwright.config emulates reducedMotion to keep other suites
-       deterministic, so this test opts out with its own context and
-       replicates the describe-level mocked endpoints. */
-    const ctx = await browser.newContext({ reducedMotion: "no-preference", viewport: { width: 1365, height: 900 } });
-    const page = await ctx.newPage();
-    await page.route("**/js/maintenance.js", route => route.fulfill({ status: 200, contentType: "application/javascript", body: "" }));
-    await page.addInitScript(AI_AUTH_STUB);
-    await page.route("**/conversations", route => {
-      if (route.request().method() === "POST") {
-        const body = route.request().postDataJSON();
-        return route.fulfill({ status: 201, contentType: "application/json",
-          body: JSON.stringify({ conversation: { id: 201, title: body.title, created_at: "2026-12-18", updated_at: "2026-12-18" } }) });
-      }
-      return route.fulfill({ status: 200, contentType: "application/json",
-        body: JSON.stringify({ conversations: [] }) });
-    });
-    await page.route("**/conversations/*/messages", route => route.fulfill({
-      status: 200, contentType: "application/json",
-      body: JSON.stringify({ conversation: { id: 201, title: "محادثة تجريبية" }, messages: [] })
-    }));
-    const longAnswer = Array(160).fill("جملة تجريبية للكشف التدريجي الطويل في مساعد Unesstudy للجبر الأول.").join(" ");
-    await page.route("**/chat", route => route.fulfill({
-      status: 200, contentType: "application/json",
-      body: JSON.stringify({ answer: longAnswer })
-    }));
-    await page.goto(`${BASE_URL}/`);
-    await page.locator("#name-input").fill("AI Tester");
-    await page.locator("#start-btn").click();
-    await expect(page.locator("#home")).toBeVisible({ timeout: 10000 });
-    await page.locator("#uness-ai-open").click();
-    await expect(page.locator("#uness-ai-panel")).toBeVisible();
-    await page.locator("#uness-ai-input").fill("أعطني شرحاً طويلاً");
-    await page.locator("#uness-ai-send").click();
-
-    await expect(page.locator(".ai-bubble.is-revealing")).toBeVisible({ timeout: 10000 });
-    await page.locator(".ai-bubble.is-revealing").click();
-    await expect(page.locator(".ai-bubble.is-revealing")).toHaveCount(0, { timeout: 3000 });
-    await expect(page.locator(".ai-bubble-assistant").last()).toContainText("للجبر الأول.");
-    await ctx.close();
-  });
-
-  test("closing via the X button or Escape hides the world", async ({ page }) => {
-    await page.locator("#uness-ai-open").click();
-    await expect(page.locator("#uness-ai-panel")).toBeVisible();
-    await page.locator("#uness-ai-close").click();
-    await expect(page.locator("#uness-ai-panel")).toBeHidden();
-
-    await page.locator("#uness-ai-open").click();
-    await expect(page.locator("#uness-ai-panel")).toBeVisible();
-    await page.keyboard.press("Escape");
-    await expect(page.locator("#uness-ai-panel")).toBeHidden();
-    await expect(page.locator("#uness-ai-open")).toBeFocused();
-  });
-
-  test("no horizontal overflow with the world open at 360/390/768/1440", async ({ page }) => {
-    for (const width of [360, 390, 768, 1440]) {
-      await page.setViewportSize({ width, height: width >= 768 ? 900 : 780 });
-      await page.locator("#uness-ai-open").click();
-      await expect(page.locator("#uness-ai-panel")).toBeVisible();
-      const m = await page.evaluate(() => ({
-        w: document.documentElement.clientWidth,
-        sw: document.documentElement.scrollWidth
-      }));
-      expect(m.sw).toBeLessThanOrEqual(m.w + 1);
-      await page.locator("#uness-ai-close").click();
-      await expect(page.locator("#uness-ai-panel")).toBeHidden();
-    }
-  });
-
-  test("launcher works on inner pages and sits above the WhatsApp button", async ({ page }) => {
-    await page.goto(`${BASE_URL}/about.html`);
-    await expect(page.locator("#uness-ai-open")).toBeVisible();
-    const aiBox = await page.locator("#uness-ai-open").boundingBox();
-    const waBox = await page.locator("#wa-fab").boundingBox();
-    expect(aiBox.y).toBeLessThan(waBox.y);
-    await page.locator("#uness-ai-open").click();
-    await expect(page.locator("#uness-ai-panel")).toBeVisible();
-    await page.keyboard.press("Escape");
-    await expect(page.locator("#uness-ai-panel")).toBeHidden();
-  });
-
-});
-
-test.describe("Algorithmique & Programmation space", () => {
-  test.beforeEach(async ({ page }) => {
-    // This suite tests the app itself, not the visitor maintenance overlay.
-    await page.route("**/js/maintenance.js", route => route.fulfill({
-      status: 200, contentType: "application/javascript", body: ""
-    }));
-  });
-
-  test("home shows five study-space cards (2 open, 3 locked) and algo course works", async ({ page }) => {
-    test.setTimeout(60000);
-    await page.setViewportSize({ width: 1365, height: 900 });
-    await page.goto(`${BASE_URL}/`);
-    await page.locator("#name-input").fill("Algo Tester");
-    await page.locator("#start-btn").click();
-    await expect(page.locator("#home")).toBeVisible({ timeout: 10000 });
-
-    /* Five study-space cards: Algèbre 1 + Algorithmique open, three locked spaces. */
-    await expect(page.locator("#spaces-grid .space-card")).toHaveCount(5);
-    await expect(page.locator("#space-algebre-card")).toBeVisible();
-    await expect(page.locator("#space-algo-card")).toBeVisible();
-    for (const id of ["space-analyse-card", "space-mecanique-card", "space-thermo-card"]) {
-      const card = page.locator(`#${id}`);
-      await expect(card).toBeVisible();
-      await expect(card).toHaveClass(/space-card-locked/);
-    }
-
-    await page.locator("#space-algo-card").click();
-    await expect(page).toHaveURL(/algo\.html/);
-    await expect(page.locator("#hub-algo-btn")).toBeVisible();
-    await expect(page.locator("#hub-c-btn")).toBeVisible();
-
-    await page.locator("#hub-c-btn").click();
-    await expect(page.locator("#algo-c-modal")).toBeVisible();
-    await expect(page.locator("#algo-c-modal")).toContainText("اطلب فتحه");
-    await page.locator("#algo-c-close").click();
-
-    await page.locator("#hub-algo-btn").click();
-    await expect(page.locator(".algo-header-card .algo-teacher-line")).toHaveCount(0);
-    await expect(page.locator('.algo-chap-tools a[download][href*="Resume_Algo_Chap1_Youness_Baou.pdf"]')).toBeVisible();
-
-    /* Lesson path: chapter 1 lesson 1 is open, lesson 2 stays locked until 70%. */
-    const circles = page.locator(".path-circle");
-    await expect(circles.nth(0)).not.toBeDisabled();
-    await expect(circles.nth(1)).toBeDisabled();
-
-    /* Lessons are static course pages now — the interactive IDE was removed. */
-    await circles.nth(0).click();
-    const lessonArticle = page.locator("article.lesson-card");
-    await expect(lessonArticle).toBeVisible();
-    await expect(lessonArticle).toContainText("Définition");
-    await expect(page.locator("#ide-run")).toHaveCount(0);
-    await expect(page.locator("#ide-console")).toHaveCount(0);
-  });
-
-  test("algo space has no horizontal overflow on mobile and desktop", async ({ page }) => {
-    for (const width of [390, 1365]) {
-      await page.setViewportSize({ width, height: 844 });
-      await page.goto(`${BASE_URL}/algo.html?view=path`);
-      await expect(page.locator(".algo-header-card")).toBeVisible();
-      const m = await page.evaluate(() => ({
-        w: document.documentElement.clientWidth,
-        sw: document.documentElement.scrollWidth
-      }));
-      expect(m.sw).toBeLessThanOrEqual(m.w + 1);
-    }
-  });
-});
-
-/* ==========================================================================
-   Algèbre accordion — خانة الجبر 1 القابلة للفتح في مكانها
-   الضغط على بطاقة «الجبر 1» يفتح دروس الجبر داخلها في مكانها،
-   بدون أي تنقل في الرابط وبدون نزول إلى أسفل الصفحة.
-   ========================================================================== */
-test.describe("Algèbre accordion", () => {
-  test.beforeEach(async ({ page }) => {
-    await page.route("**/js/maintenance.js", route => route.fulfill({
-      status: 200, contentType: "application/javascript", body: ""
-    }));
-  });
-
-  test("clicking Algèbre opens the lessons in place without navigating or dropping below", async ({ page }) => {
-    test.setTimeout(60000);
-    await page.setViewportSize({ width: 1365, height: 900 });
-    await page.goto(`${BASE_URL}/`);
-    await page.locator("#name-input").fill("Accordion Tester");
-    await page.locator("#start-btn").click();
-    await expect(page.locator("#home")).toBeVisible({ timeout: 10000 });
-
-    /* Closed by default: no chapter cards visible, no navigation. */
-    const urlBefore = page.url();
-    await expect(page.locator(".chapters-grid")).toBeHidden();
-    await expect(page.locator("#algebre-toggle")).toHaveAttribute("aria-expanded", "false");
-
-    /* One click opens the panel in place. */
-    await page.locator("#algebre-toggle").click();
-    await expect(page.locator("#space-algebre-card")).toHaveClass(/is-open/);
-    await expect(page.locator("#algebre-toggle")).toHaveAttribute("aria-expanded", "true");
-    await expect(page.locator(".chapters-grid")).toBeVisible();
-    await expect(page.locator('.chap-card[data-chap="chap1"]')).toBeVisible();
-    await expect(page.locator('.chap-card[data-chap="chap2"]')).toBeVisible();
-    await expect(page.locator('.chap-card[data-chap="chap3"]')).toBeVisible();
-
-    /* The URL must not change and the page must not jump to the bottom. */
-    expect(page.url()).toBe(urlBefore);
-    const scrollAfter = await page.evaluate(() => window.scrollY);
-    expect(scrollAfter).toBeLessThan(300);
-
-    /* A second click closes the panel again. */
-    await page.locator("#algebre-toggle").click();
-    await expect(page.locator("#algebre-toggle")).toHaveAttribute("aria-expanded", "false");
-    await expect(page.locator(".chapters-grid")).toBeHidden();
-  });
-
-  test("links inside the opened Algèbre accordion keep working", async ({ page }) => {
-    test.setTimeout(60000);
-    await page.setViewportSize({ width: 1365, height: 900 });
-    await page.goto(`${BASE_URL}/`);
-    await page.locator("#name-input").fill("Accordion Tester 2");
-    await page.locator("#start-btn").click();
-    await expect(page.locator("#home")).toBeVisible({ timeout: 10000 });
-
-    await page.locator("#algebre-toggle").click();
-    await expect(page.locator(".chapters-grid")).toBeVisible();
-
-    /* A chapter chip inside the accordion navigates normally (no swallowed click). */
-    await page.locator('.chap-card[data-chap="chap1"] a.chip').first().click();
-    await expect(page).toHaveURL(/section\.html\?chap=chap1/);
-  });
-});
-
-/* ==========================================================================
-   Chess removal guard (2026-12) — the chess game was fully removed from the
-   site. This suite keeps that guarantee under test: no chess page, no chess
-   link and no chess script may remain anywhere on the site.
-   ========================================================================== */
-
-test.describe("Chess removal guard", () => {
-  test("no chess page, link or script remains anywhere on the site", async ({ page }) => {
-    // This suite tests the app itself, not the visitor maintenance overlay.
-    await page.route("**/js/maintenance.js", route => route.fulfill({
-      status: 200, contentType: "application/javascript", body: ""
-    }));
-
-    await page.setViewportSize({ width: 1365, height: 900 });
-    await page.goto(`${BASE_URL}/`);
-    await page.locator("#name-input").fill("Guard Tester");
-    await page.locator("#start-btn").click();
-    await expect(page.locator("#home")).toBeVisible({ timeout: 10000 });
-
-    await expect(page.locator('a[href="chess.html"]')).toHaveCount(0);
-    await expect(page.locator('script[src*="chess"]')).toHaveCount(0);
-
-    const home = await page.content();
-    expect(home).not.toMatch(/chess/i);
-
-    expect((await page.request.get(`${BASE_URL}/chess.html`)).status()).toBe(404);
-    expect((await page.request.get(`${BASE_URL}/js/chess-game.js`)).status()).toBe(404);
-    expect((await page.request.get(`${BASE_URL}/tools.html`)).status()).toBe(404);
-    expect((await page.request.get(`${BASE_URL}/uness-tools.html`)).status()).toBe(404);
-
-    for (const pagePath of ["/algo.html"]) {
-      await page.goto(`${BASE_URL}${pagePath}`);
-      const body = await page.content();
-      expect(body).not.toMatch(/chess/i);
+  test('retired lesson routes and chess controls are absent',async ({page,request}) => {
+    await login(page);
+    await expect(page.locator('[id*=chess], a[href*="qcm.html"], a[href*=".pdf"]')).toHaveCount(0);
+    for(const path of ['algo','qcm','section','fiche','flashcards','chess']) {
+      expect((await request.get(BASE_URL+'/'+path+'.html')).status()).toBe(404);
     }
   });
 });
